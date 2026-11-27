@@ -4,14 +4,30 @@
 <style>:root{--t:#24213a;--s:#5d5a72;--f:#f3f1ec;--c:#fff;--l:#e6e2d9}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t:#ece9f5;--s:#aaa6bd;--f:#18162a;--c:#221f36;--l:#34314a}}
 :root[data-theme="dark"]{--t:#ece9f5;--s:#aaa6bd;--f:#18162a;--c:#221f36;--l:#34314a}
-body{margin:0;background:var(--f);color:var(--t);font:15px/1.55 Inter,system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:32px 16px 60px}
-h1{font:700 34px 'Bricolage Grotesque',Inter;letter-spacing:-.035em;margin:0 0 6px}p.s{color:var(--s);margin:0 0 24px}
+body{margin:0;background:var(--f);color:var(--t);font:15px/1.55 Inter,system-ui,sans-serif}main{max-width:860px;margin:0 auto;padding:32px 16px 60px}
+h1{font:700 34px 'Bricolage Grotesque',Inter;letter-spacing:-.035em;margin:0 0 6px}h2{font:700 20px 'Bricolage Grotesque',Inter;margin:30px 0 10px}p.s{color:var(--s);margin:0 0 10px}
 a.b{display:block;text-decoration:none;color:inherit;background:var(--c);border:1px solid var(--l);border-radius:18px;padding:16px 18px;margin-bottom:12px}
-a.b b{font-size:17px}a.b span{display:block;color:var(--s);font-size:14px;margin-top:2px}a.b em{font-style:normal;font-size:12px;font-weight:600;color:#3f6d8c}</style></head><body><main>
-<h1>Mundo dentro de la red</h1><p class="s">Cinco formas de llevar la Facultad de «Mundo» al inicio de Alumniverse. En todas, los espacios se abren con un clic, como ahora. El contenido es inventado.</p>
-<a class="b" href="p1-maqueta.html"><b>1 · Maqueta en el hall</b><span>La cabecera es la Facultad en miniatura. Las salas con novedades tienen luz y figuritas. Al pasar por encima, la sala se levanta; con un clic se entra.</span><em>Coste medio-alto · 3D en el inicio</em></a>
-<a class="b" href="p2-plano.html"><b>2 · Plano vivo</b><span>Las puertas de los espacios se convierten en la planta de la Facultad, dibujada en plano. Los puntitos son las novedades de hoy.</span><em>Coste bajo · sin 3D · el más viable según Codex</em></a>
-<a class="b" href="p3-companero.html"><b>3 · Compañero</b><span>Tu muñeco vive en una esquina. Salta cuando publicas, lleva un café cuando respondes y guarda apuntes (los puntos) en su mochila.</span><em>Coste alto · hay que enlazarlo con los puntos</em></a>
-<a class="b" href="p4-ventana.html"><b>4 · Ventana al patio</b><span>Una tarjeta pequeña con el patio en vivo. Al tocarla se abre «Pasear», el juego de Mundo, como una actividad más del patio.</span><em>Coste medio si el juego va aparte</em></a>
-<a class="b" href="p5-estilo.html"><b>5 · Solo el estilo</b><span>Sin 3D en la red: cada espacio lleva como imagen su sala de la maqueta, con los colores pastel y la franja melocotón.</span><em>Coste bajo</em></a>
+a.b b{font-size:17px}a.b span{display:block;color:var(--s);font-size:14px;margin-top:2px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:8px;font-size:13px}.pc div::before{font-weight:700;margin-right:4px}.pc .mas::before{content:"+";color:#3e8a5a}.pc .menos::before{content:"−";color:#b4472f}
+@media(max-width:600px){.pc{grid-template-columns:1fr}}</style></head><body><main>
+<h1>Mundo dentro de la red</h1><p class="s">Formas de llevar la Facultad de «Mundo» al inicio de Alumniverse. En todas, los espacios se abren con un clic; nunca hace falta andar para entrar. El contenido es inventado.</p>
+
+<h2>Segunda tanda</h2>
+<a class="b" href="p6a-asomarse.html"><b>6a · La maqueta se asoma al patio</b><span>La cabecera es la maqueta. Con «Patio» (o tocando el patio), la cámara baja hasta él, y los paseantes dicen los últimos mensajes de la red.</span>
+<div class="pc"><div class="mas">Una sola pieza: limpio</div><div class="menos">El patio solo se ve si lo pides</div></div></a>
+<a class="b" href="p6b-partido.html"><b>6b · Plano y patio a la vez</b><span>La cabecera, partida: las salas a la izquierda y el patio en vivo a la derecha, con un mensaje cada vez.</span>
+<div class="pc"><div class="mas">Se ve todo de un vistazo</div><div class="menos">Dos dibujos 3D a la vez: más batería</div></div></a>
+<a class="b" href="p7a-fondo.html"><b>7a · El patio de fondo</b><span>Toda la página flota sobre la Facultad. En el margen derecho está el patio, y de la gente salen, poco a poco, los mensajes recientes.</span>
+<div class="pc"><div class="mas">Aprovecha el margen derecho</div><div class="menos">En pantallas estrechas no hay margen; en el móvil queda solo arriba</div></div></a>
+<a class="b" href="p7b-columna.html"><b>7b · La columna del patio</b><span>La columna derecha es una ventana alta al patio, fija al bajar por la página, con los mensajes saliendo de los paseantes.</span>
+<div class="pc"><div class="mas">Siempre a la vista, sin estorbar</div><div class="menos">Quita sitio a la columna lateral de ahora</div></div></a>
+<a class="b" href="p8-quien.html"><b>8 · Quién está ahora</b><span>Las figuras son la gente conectada, en el espacio que está mirando. Si pasas por encima ves quién es, y si la tocas puedes saludarla. Entra y sale gente.</span>
+<div class="pc"><div class="mas">Da sensación de sitio con vida</div><div class="menos">Si hay poca gente, parece vacío; hay que decidir si cada cual puede ocultarse</div></div></a>
+
+<h2>Primera tanda</h2>
+<a class="b" href="p1-maqueta.html"><b>1 · Maqueta en el hall</b><span>La Facultad en miniatura. Las salas con novedades tienen luz; con un clic se entra.</span></a>
+<a class="b" href="p2-plano.html"><b>2 · Plano vivo</b><span>La planta dibujada en plano, con puntitos de novedades. Es la opción más barata.</span></a>
+<a class="b" href="p3-companero.html"><b>3 · Compañero</b><span>Tu muñeco, en una esquina, reacciona a lo que haces y guarda apuntes en su mochila.</span></a>
+<a class="b" href="p4-ventana.html"><b>4 · Ventana al patio</b><span>Una tarjeta pequeña con el patio en vivo y el botón «Pasear».</span></a>
+<a class="b" href="p5-estilo.html"><b>5 · Solo el estilo</b><span>Sin 3D: cada espacio lleva su sala de la maqueta como imagen.</span></a>
 </main></body></html>

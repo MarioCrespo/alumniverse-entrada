@@ -1,0 +1,90 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Quién está</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>.hall.maqueta{padding:0;overflow:hidden}.hall .cab{padding:18px 20px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.lienzo{position:relative;height:340px;background:#c7dba8}.lienzo canvas{display:block;width:100%;height:100%}
+.globo{position:absolute;pointer-events:none;transform:translate(-50%,-110%);background:#fff;color:#24213a;font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px;box-shadow:0 6px 20px rgba(40,40,60,.18);opacity:0;transition:opacity .15s;white-space:nowrap;z-index:3}
+.globo.ver{opacity:1}.globo em{font-style:normal;color:#c46a2c}
+.pestanas{display:flex;background:var(--crema);border:1px solid var(--linea);border-radius:999px;padding:3px}
+.pestanas button{border:0;background:none;font:600 13.5px Inter;color:var(--suave);padding:6px 14px;border-radius:999px;cursor:pointer;min-height:34px}
+.pestanas button[aria-pressed="true"]{background:var(--carta);color:var(--tinta);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.aviso-patio{position:absolute;right:16px;bottom:16px;z-index:3;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.92);color:#24213a;border-radius:16px;padding:10px 12px 10px 14px;box-shadow:0 10px 30px -12px rgba(30,30,60,.4);opacity:0;transform:translateY(8px);transition:.35s;pointer-events:none}
+.aviso-patio.ver{opacity:1;transform:none;pointer-events:auto}.aviso-patio p{margin:0;font-size:13px;line-height:1.35}
+@media(max-width:860px){.lienzo{height:240px}}
+.ficha{position:absolute;z-index:4;transform:translate(-50%,-112%);background:#fff;color:#24213a;border-radius:16px;padding:10px 12px;box-shadow:0 12px 30px -10px rgba(30,30,60,.4);font-size:13px;min-width:170px;opacity:0;pointer-events:none;transition:opacity .15s}
+.ficha.ver{opacity:1}.ficha.fija{pointer-events:auto}.ficha b{display:block;font-size:14px}.ficha span{color:#5d5a72}
+.ficha .acc{display:flex;gap:6px;margin-top:8px}.ficha button,.ficha a{font:600 12.5px Inter;border:1px solid #e6e2d9;background:#fbf8f2;color:#24213a;border-radius:10px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.ahora{padding:10px 20px 16px;font-size:13.5px;color:var(--suave)}.ahora ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ahora li button{font:500 13px Inter;border:1px solid var(--linea);background:var(--crema);color:var(--tinta);border-radius:999px;padding:5px 10px 5px 6px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.ahora li i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.ahora li.nuevo button{animation:llega 1.2s ease}@keyframes llega{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}</style></head><body>
+<header class="barra"><span class="logo">Alumniverse</span><nav><a class="on" href="#">Inicio</a><a href="#">Espacios</a><a href="#">Personas</a><a href="#">El taller</a></nav><span class="yo" aria-label="Tu perfil">T</span></header>
+<main class="pagina"><div class="principal"><section class="carta hall maqueta"><div class="cab"><div><div class="etiq">Alumniverse UCA</div><h1>El hall de la facultad</h1>
+<p class="sub" style="margin:0">Cada figura es alguien que está ahora en la red, en el espacio que está mirando.</p></div></div>
+<div class="lienzo" id="maqueta"><div class="globo" id="globo"></div><div class="ficha" id="ficha"></div></div>
+<div class="ahora" aria-live="polite"><span id="cuantos"></span><ul id="lista"></ul></div></section><section class="carta"><h2>El tablón</h2><p class="sub">Avisos de la facultad y notas de la gente.</p><div class="posits">
+<div class="posit" style="background:#f9e3c8">¿Alguien ha hecho el Erasmus en Bolonia? Busco piso para febrero.<small>Erasmus · Morfema Curioso</small></div>
+<div class="posit" style="background:#e6dcf2">Grupo de estudio de Fonética: jueves a las 17 h en la biblioteca.<small>Biblioteca · Adverbio Sereno</small></div>
+<div class="posit" style="background:#d9ede4">Recomiendo el pódcast «Palabra de lingüista» para el viaje en tren.<small>Aula magna · Sílaba Tónica</small></div>
+<div class="posit" style="background:#f6d9d6">¿Qué te gustaría encontrar aquí?<small>Otros · Coordinación</small></div>
+</div></section><section class="carta"><h2>Las puertas</h2><p class="sub">Cada espacio de la red, con un clic.</p><div class="puertas">
+<div><h3>Para aprender</h3><a href="#"><b>Aula magna</b><span>Conferencias y recomendaciones</span></a><a href="#"><b>Biblioteca</b><span>Lecturas de interés lingüístico</span></a><a href="#"><b>Conserjería</b><span>Cómo funciona la red</span></a><a href="#"><b>Proyectos y TFG</b><span>Proyectos, TFG y TFM</span></a></div>
+<div><h3>Para conectar</h3><a href="#"><b>Cafetería</b><span>Dudas, avisos y charla</span></a><a href="#"><b>Aportaciones a la web</b><span>Lo que dejamos a los que vienen</span></a><a href="#"><b>Empleo y prácticas</b><span>Oportunidades del ámbito</span></a><a href="#"><b>Iniciación a la investigación</b><span>Congresos y coloquios</span></a></div>
+<div><h3>Para jugar y crear</h3><a href="#"><b>El patio</b><span>Lugar de juegos</span></a><a href="#"><b>El taller</b><span>Juegos, preguntas y retos</span></a><a href="#"><b>Tablón</b><span>Avisos importantes</span></a></div>
+</div></section><section class="carta"><div class="entrada"><span class="av" style="background:#c8b3df"></span><div><b>Adverbio Sereno</b> <span class="meta">· Biblioteca · hace 2 h</span>
+<p>Dejo un resumen de los capítulos 3 y 4 del manual de Sintaxis, por si os sirve para el parcial.</p><span class="meta">Comentario · Me gusta (4)</span></div></div></section>
+<section class="carta"><div class="entrada"><span class="av" style="background:#b8d9ce"></span><div><b>Sílaba Tónica</b> <span class="meta">· El patio · ayer</span>
+<p>¡Voy por 12 puntos en la palabra del día! ¿Quién me gana?</p><span class="meta">Comentario (3) · Me gusta (2)</span></div></div></section></div><aside class="lateral">
+<section class="carta"><div class="etiq">El tiempo de la red</div><div class="tiempo" aria-hidden="true">⛅</div><p style="margin:0">Hoy: claros y nubes en la red.</p></section>
+<section class="carta"><div class="etiq">La palabra del día</div><p style="margin:6px 0 0">Una palabra de la lingüística de 8 letras.</p><div class="palabra" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="boton" id="jugarPalabra">Jugar</button></section>
+</aside></main><a class="nota-boceto" href="index.html">← Bocetos · 8 · Quién está ahora</a>
+<script type="module">const globo = document.getElementById('globo');
+const hover = (s, p) => { if (!s) { globo.classList.remove('ver'); return; } globo.innerHTML = s.name + (s.nuevas ? ' · <em>' + s.nuevas + ' nuevas</em>' : ''); globo.style.left = p.x + 'px'; globo.style.top = p.y + 'px'; globo.classList.add('ver'); };
+import { crearFacultad, webglOk, SALAS } from './facultad.js';
+const NOMBRE = Object.fromEntries(SALAS.map(s => [s.id, s.name]));
+const GENTE = [
+  { nombre: 'Adverbio Sereno', curso: '3.º', sala: 'biblio', color: '#c8b3df' },
+  { nombre: 'Sílaba Tónica', curso: '2.º', sala: 'patio', color: '#b8d9ce' },
+  { nombre: 'Morfema Curioso', curso: '4.º', sala: 'cafe', color: '#f4d8a5' },
+  { nombre: 'Gerundio Ágil', curso: 'egresada', sala: 'empleo', color: '#b9cde0' },
+  { nombre: 'Prefijo Alegre', curso: '1.º', sala: 'cafe', color: '#f2a7a3' },
+  { nombre: 'Tilde Discreta', curso: '2.º', sala: 'aula', color: '#a9c78a' },
+  { nombre: 'Diptongo Feliz', curso: '3.º', sala: 'taller', color: '#efc1ae' },
+  { nombre: 'Elipsis Breve', curso: 'egresado', sala: 'tfg', color: '#c8b3df' },
+];
+const ficha = document.getElementById('ficha'), lista = document.getElementById('lista'), cuantos = document.getElementById('cuantos');
+let f = null, fija = null;
+function cerrar() { fija = null; ficha.classList.remove('ver', 'fija'); }
+function mostrar(p, pos, fijar) {
+  if (!p) { if (!fija) ficha.classList.remove('ver'); return; }
+  ficha.innerHTML = '<b></b><span></span>' + (fijar ? '<div class="acc"><button data-s>👋 Saludar</button><a href="#">Ver perfil</a></div>' : '');
+  ficha.querySelector('b').textContent = p.nombre; ficha.querySelector('span').textContent = p.curso + ' · en ' + NOMBRE[p.sala];
+  if (fijar) ficha.querySelector('[data-s]').onclick = () => { f.saludar(p.nombre); ficha.querySelector('[data-s]').textContent = '¡Saludado!'; };
+  ficha.style.left = pos.x + 'px'; ficha.style.top = pos.y + 'px'; ficha.classList.add('ver'); ficha.classList.toggle('fija', !!fijar);
+}
+function pintarLista(nuevo) {
+  const ns = f ? f.presentes() : GENTE.slice(0, 5).map(g => g.nombre);
+  cuantos.textContent = 'Ahora en la red: ' + ns.length + ' personas';
+  lista.innerHTML = '';
+  for (const n of ns) { const g = GENTE.find(x => x.nombre === n); const li = document.createElement('li'); if (n === nuevo) li.className = 'nuevo';
+    li.innerHTML = '<button><i></i><span></span></button>'; li.querySelector('i').style.background = g.color; li.querySelector('span').textContent = g.nombre + ' · ' + NOMBRE[g.sala];
+    li.querySelector('button').onclick = () => { if (!f) return; fija = g; const p = f.cabezaDe(n); if (p) mostrar(g, p, true); }; lista.appendChild(li); }
+}
+if (webglOk()) {
+  f = crearFacultad(document.getElementById('maqueta'), { aqui: 'ninguna', actividad: false, presentes: GENTE.slice(0, 5),
+    onHover: (s, p) => { if (!fija) hover(s, p); },
+    onPersona: (p, pos) => { globo.classList.remove('ver'); if (!fija) mostrar(p, pos, false); },
+    onPersonaClick: p => { fija = p; mostrar(p, f.cabezaDe(p.nombre), true); },
+    onClick: s => { if (fija) return cerrar(); globo.innerHTML = 'Abriendo ' + s.name + '…'; },
+    onFrame: () => { if (!fija) return; const p = f.cabezaDe(fija.nombre); if (p) { ficha.style.left = p.x + 'px'; ficha.style.top = p.y + 'px'; } else cerrar(); } });
+  // Simulación: cada pocos segundos alguien entra en la red o se va
+  let k = 3;
+  setInterval(() => {
+    if (document.hidden) return; const ns = f.presentes();
+    if ((Math.random() < .5 && ns.length < 7) || ns.length < 4) { const g = GENTE.find(x => !ns.includes(x.nombre)); if (g) { g.sala = SALAS[(k += 3) % SALAS.length].id; f.entra(g); pintarLista(g.nombre); } }
+    else { const cand = ns.filter(x => !fija || x !== fija.nombre); const n = cand[Math.floor(Math.random() * cand.length)]; if (n) { f.sale(n); setTimeout(() => pintarLista(), 500); } }
+  }, 5000);
+}
+pintarLista();</script></body></html>
