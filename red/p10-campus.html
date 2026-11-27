@@ -31,7 +31,7 @@ body.abierto .hud{opacity:0;pointer-events:none}
 .flecha.ver{opacity:1}
 body.abierto .etiqueta,body.abierto .flecha{opacity:0!important}
 /* Pista del guía: una cada vez */
-.pista{left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);width:min(480px,calc(100% - 28px));border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:42px 1fr;gap:12px;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.pista{left:calc(50% - 15px);bottom:22px;transform:translateX(-50%) translateY(14px);width:min(480px,calc(100% - 28px));border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:42px 1fr;gap:12px;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s cubic-bezier(.2,.9,.3,1.2)}
 .pista.ver{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .pista .em{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:#f9e3c8}
 .pista small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c46a2c}
@@ -41,7 +41,7 @@ body.abierto .etiqueta,body.abierto .flecha{opacity:0!important}
 .btn.suave{background:rgba(36,33,58,.06);color:var(--tinta);box-shadow:none}
 .pista input{width:100%;border:1px solid var(--linea);border-radius:12px;padding:10px 12px;font:inherit;margin-bottom:8px;background:#fff}
 /* Cartel al acercarte */
-.cartel{left:50%;bottom:22px;transform:translateX(-50%);border-radius:999px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
+.cartel{left:calc(50% - 15px);bottom:22px;transform:translateX(-50%);border-radius:999px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
 .cartel.ver{opacity:1;pointer-events:auto}
 body.con-pista .cartel{bottom:170px}
 .ayuda{left:14px;bottom:16px;font-size:12.5px;color:var(--suave);border-radius:999px;padding:6px 12px;transition:opacity .6s}
@@ -78,7 +78,72 @@ body.abierto .panel{transform:none}
 .mapa button.tu{background:#ff8a6b;color:#fff}
 .mapa button.sin-ver::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#f4b37d;margin-left:6px;vertical-align:1px}
 .climas{display:flex;gap:6px;margin-top:10px}.climas button{border:1px solid var(--linea);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer}
+
+
+/* Columna izquierda: tu equipo y los retos ocultos */
+.izqcol{top:72px;left:14px;width:270px;display:flex;flex-direction:column;gap:8px}
+.caja{border-radius:20px;padding:10px 12px}
+.caja>button.cabeza{width:100%;border:0;background:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:2px 2px 4px;text-align:left}
+.caja .cabeza b{font:700 15px 'Bricolage Grotesque',Inter;letter-spacing:-.02em}
+.caja .cabeza span{font-size:12px;color:var(--suave)}
+.caja .mas{display:none;padding-top:6px}.caja.abierta .mas{display:block}
+.equipos{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.eq{display:grid;grid-template-columns:92px 1fr 30px;white-space:nowrap;gap:8px;align-items:center;font-size:12.5px}
+.eq .barra{height:8px;border-radius:8px;background:rgba(36,33,58,.08);overflow:hidden}.eq .barra i{display:block;height:100%;border-radius:8px}
+.eq.tuyo{font-weight:700}
+.eq b{text-align:right;font-size:12px}
+.mini{font-size:11.5px;color:var(--suave);margin:8px 0 0;line-height:1.35}
+.ocultos{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:4px}
+.oculto{aspect-ratio:1;border-radius:10px;font-size:16px!important;background:rgba(36,33,58,.06);display:grid;place-items:center;font-size:20px;position:relative;border:0;cursor:help}
+.oculto.hallado{background:linear-gradient(135deg,#fdf0c8,#f9e3c8);box-shadow:inset 0 0 0 1.5px #f4b37d}
+.oculto.hallado.nuevo{animation:salta .7s cubic-bezier(.2,.9,.3,1.6) 2}
+.pista-oculta{font-size:12px;color:var(--suave);margin:8px 2px 0;min-height:32px;font-style:italic}
+/* Ficha de una persona */
+.persona-tip{position:fixed;z-index:7;transform:translate(-50%,-110%);border-radius:14px;padding:6px 11px;font-size:13px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .15s}
+.persona-tip.ver{opacity:1}.persona-tip b{font-weight:700}.persona-tip span{color:var(--suave)}
+.ficha{position:fixed;z-index:8;transform:translate(-50%,-106%);width:250px;border-radius:18px;padding:12px 14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.ficha.ver{opacity:1;pointer-events:auto}
+.ficha .quien{display:flex;gap:10px;align-items:center;margin-bottom:8px}.ficha .av{width:34px;height:34px;border-radius:50%;flex:none}
+.ficha b{display:block}.ficha small{color:var(--suave);font-size:12px}
+.ficha textarea{width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;resize:none;background:#fff}
+.ficha .acc{display:flex;gap:6px;margin-top:6px}.ficha .btn{padding:6px 12px;min-height:34px;font-size:13px}
+.ficha .x{position:absolute;top:6px;right:8px;border:0;background:none;cursor:pointer;font-size:15px;color:var(--suave);width:28px;height:28px}
+/* «Tu día en el campus»: recuadros de juego a la derecha (abajo en el móvil) */
+.dia{top:72px;right:14px;width:300px;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 160px);overflow:auto;scrollbar-width:thin}
+.dia .cab{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px}
+.dia .cab b{font:700 16px 'Bricolage Grotesque',Inter;letter-spacing:-.02em}
+.mochila{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;background:#fff;border-radius:999px;padding:4px 10px 4px 6px;border:1px solid var(--linea)}
+.mochila.sube{animation:salta .6s cubic-bezier(.2,.9,.3,1.6)}@keyframes salta{40%{transform:scale(1.25)}}
+.mision{background:rgba(255,255,255,.75);border:1px solid var(--linea);border-radius:16px;overflow:hidden}
+.mision>button{width:100%;border:0;background:none;cursor:pointer;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:9px 10px;text-align:left}
+.mision .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px}
+.mision b{display:block;font-size:13.5px}.mision span.s{display:block;font-size:12px;color:var(--suave);line-height:1.3}
+.estado{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.estado.nuevo{background:var(--melo);color:#fff}.estado.hecho{background:#e3f1dc;color:#3e7a2f}.estado.medio{background:#eef1f6;color:#3f6d8c}
+.mision .dentro{padding:2px 12px 12px;display:none;font-size:13.5px}
+.mision.abierta .dentro{display:block}
+.mision .dentro p{margin:4px 0 8px}
+.mision textarea,.mision input[type=text]{width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;background:#fff;resize:vertical}
+.mision .peque{font-size:11.5px;color:var(--suave);margin:6px 0 0}
+.casillas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:6px 0}
+.casillas i{aspect-ratio:1;border-radius:6px;border:1.5px solid var(--linea);background:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;text-transform:uppercase}
+.casillas i.bien{background:#7dbb6a;border-color:#7dbb6a;color:#fff}.casillas i.casi{background:#f2c46b;border-color:#f2c46b;color:#fff}.casillas i.no{background:#d8d4cc;border-color:#d8d4cc;color:#fff}
+.fila-palabra{display:flex;gap:6px;margin-top:6px}.fila-palabra input{flex:1;text-transform:uppercase;letter-spacing:.15em}
+.mision .btn{padding:7px 12px;min-height:36px;font-size:13.5px}
+.mision .op{display:block;width:100%;text-align:left;border:1px solid var(--linea);background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font-size:13px}
+.mision .op.bien{border-color:#7dbb6a;background:#eef7ea}.mision .op.mal{border-color:#e2553f;background:#fbecea}
+.boton-dia{display:none}
+.vuela{position:fixed;z-index:20;pointer-events:none;font-size:22px;transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .8s}
 @media (max-width:760px){
+  .dia{top:auto;bottom:0;right:0;left:0;width:auto;border-radius:22px 22px 0 0;max-height:70vh;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
+  body.dia-abierto .dia{transform:none}
+  .izqcol{display:none}.dia .izqcol{display:flex;position:static;width:auto;opacity:1;pointer-events:auto}.dia .izqcol .caja{box-shadow:none;background:rgba(255,255,255,.6)}
+  .dia{max-height:78vh}
+  .boton-dia{display:flex;left:12px;bottom:14px;border:0;cursor:pointer;border-radius:999px;padding:8px 14px 8px 10px;gap:6px;align-items:center;font-weight:700;font-size:13.5px}
+  body.dia-abierto .boton-dia,body.dia-abierto .pista,body.dia-abierto .cartel{opacity:0;pointer-events:none}
+  .cartel{bottom:64px}body.con-pista .cartel{bottom:200px}
+  .pista{bottom:64px}.pista,.cartel{left:50%}
+
   .logo{font-size:18px;padding:6px 12px 9px}.tiempo em{display:none}
   .ico.texto{width:44px;padding:0}.ico.texto .txt{display:none}.ico.texto .ic{display:inline}.ayuda,.volver{display:none}.der{gap:6px}.ico{width:40px;height:40px}
   .pista{padding:12px}.pista .btn{padding:7px 12px;min-height:36px;font-size:14px}
@@ -99,6 +164,27 @@ body.abierto .panel{transform:none}
 <div class="flecha cristal" id="flecha" aria-hidden="true">➜</div>
 <div class="hud cartel cristal" id="cartel"><span id="cartelTxt"></span><button class="btn" id="cartelBtn">Entrar</button></div>
 <section class="hud pista cristal" id="pista" aria-live="polite"><div class="em" id="pEm">💬</div><div><small id="pTipo"></small><p id="pTxt"></p><div class="acc" id="pAcc"></div></div></section>
+<aside class="hud izqcol" aria-label="Tu equipo y los retos ocultos">
+  <section class="caja cristal abierta" id="cajaEq"><button class="cabeza" aria-expanded="true"><b>Equipo Morfema</b><span>2.º · este tema</span></button>
+    <div class="mas"><div class="equipos" id="equipos"></div><p class="mini">Tus apuntes suman para tu equipo. La clasificación por personas está apagada: aquí no se compara a nadie.</p></div></section>
+  <section class="caja cristal abierta" id="cajaOc"><button class="cabeza" aria-expanded="true"><b>Retos ocultos</b><span id="ocCuenta">0 de 6</span></button>
+    <div class="mas"><div class="ocultos" id="ocultos"></div><p class="pista-oculta" id="ocPista">Toca una casilla para ver su pista.</p></div></section>
+</aside>
+<div class="persona-tip cristal" id="ptip"></div>
+<div class="ficha cristal" id="ficha" role="dialog" aria-label="Compañero"><button class="x" id="fichaX" aria-label="Cerrar">✕</button><div class="quien"><span class="av" id="fAv"></span><div><b id="fNom"></b><small id="fEq"></small></div></div>
+  <textarea id="fMsg" rows="2" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea><div class="acc"><button class="btn" id="fEnv">Mandar</button><button class="btn suave" id="fSal">👋 Saludar</button></div></div>
+<aside class="hud dia cristal" id="dia" aria-label="Tu día en el campus">
+  <div class="cab"><b>Tu día en el campus</b><span class="mochila" id="mochila" title="Tus apuntes (puntos)">🎒 <span id="nApuntes">14</span></span></div>
+  <div class="mision" data-m="sabias"><button aria-expanded="false"><span class="ic" style="background:#fdf0c8">💡</span><span><b>¿Sabías que…?</b><span class="s" id="sabTit">Un dato para descubrir hoy</span></span><span class="estado nuevo" id="sabEst">Nuevo</span></button>
+    <div class="dentro"><p id="sabTxt">La Nueva gramática de la lengua española la elaboraron entre las 22 academias de la lengua.</p><div class="acc" style="display:flex;gap:6px"><button class="btn suave" id="sabMe">♡ Me gusta</button><button class="btn suave" id="sabOtro">Otro dato</button></div><p class="peque">Fuente: RAE y ASALE (en la red, con su enlace).</p></div></div>
+  <div class="mision" data-m="pregunta"><button aria-expanded="false"><span class="ic" style="background:#e6dcf2">💭</span><span><b>Cuéntanos</b><span class="s">¿Qué te habría ayudado en 1.º?</span></span><span class="estado nuevo" id="preEst">1 pregunta</span></button>
+    <div class="dentro"><p>¿Hay algo que sientes que no aprendiste bien? ¿Qué te habría ayudado?</p><textarea id="preTxt" rows="3" aria-label="Tu respuesta"></textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="peque" style="margin:0">Solo la lee la coordinación.</span><button class="btn" id="preEnv">Enviar</button></div></div></div>
+  <div class="mision" data-m="palabra"><button aria-expanded="false"><span class="ic" style="background:#d9ede4">🔤</span><span><b>La palabra del día</b><span class="s" id="palSub">8 letras · nadie la ha sacado aún</span></span><span class="estado nuevo" id="palEst">Jugar</span></button>
+    <div class="dentro"><div id="palTablero"></div><div class="fila-palabra"><input type="text" id="palIn" maxlength="8" aria-label="Escribe una palabra de 8 letras" placeholder="8 letras"><button class="btn" id="palOk">Probar</button></div><p class="peque" id="palMsg">Verde: letra en su sitio · amarillo: está, pero en otro sitio.</p></div></div>
+  <div class="mision" data-m="reto"><button aria-expanded="false"><span class="ic" style="background:#f9e3c8">⚡</span><span><b>Reto relámpago</b><span class="s" id="retSub">3 preguntas · también en El taller</span></span><span class="estado nuevo" id="retEst">0/3</span></button>
+    <div class="dentro" id="retoDia"></div></div>
+</aside>
+<button class="hud boton-dia cristal" id="botonDia" aria-controls="dia" aria-expanded="false">🎒 Tu día y tu equipo <span class="estado nuevo" id="nDia">4</span></button>
 <div class="hud ayuda cristal" id="ayuda">Toca el suelo para andar, o mantén pulsado · flechas en el ordenador</div>
 <a class="hud volver cristal" href="index.html">← Bocetos · 10</a>
 
@@ -180,6 +266,7 @@ const NOTA = '<p class="nota">En la red de verdad, aquí se abre la página del 
 function entrada(x) { return `<div class="entrada ${mem.vistas[x.id] ? '' : 'nueva'}"><b>${x.quien}</b> <span class="meta">${x.cuando ? '· ' + x.cuando : ''}${x.paraTi ? ' · te responde a ti' : ''}</span><p>${x.txt}</p><span class="meta">${x.pregunta ? 'Responder' : 'Comentar'} · Me gusta</span></div>`; }
 function entrar(id) {
   const e = E[id]; const primera = !mem.visitados[id]; mem.visitados[id] = true;
+  if (EDIFICIOS.every(x => mem.visitados[x.id])) setTimeout(() => hallar('explorador'), 400);
   const lista = ENTRADAS[id] || [], sinVer = lista.filter(x => !mem.vistas[x.id]), vistas = lista.filter(x => mem.vistas[x.id]);
   let html = `<h2 id="pTitulo">${e.name}</h2><p class="sub">${primera ? 'Es tu primera vez aquí.' : 'Lo nuevo desde tu última visita va primero.'}</p>${NOTA}`;
   if (id === 'aula') html += `<div id="rep"></div><div class="videos">` + VIDEOS.map((v, i) => `<button class="video" data-v="${i}"><div class="min" style="background:${v[2]}">▶</div><b>${v[0]}</b><span>${v[1]}</span></button>`).join('') + `</div><p class="visto">Solo se carga el vídeo que eliges; los demás son imágenes, para que nada se atasque.</p>`;
@@ -191,11 +278,11 @@ function entrar(id) {
   abrir(html, c => {
     lista.forEach(x => mem.vistas[x.id] = true); guardar();
     c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = VIDEOS[b.dataset.v]; c.querySelector('#rep').innerHTML = `<div class="reproductor"><div><b>${v[0]}</b><br><span style="opacity:.8">Aquí se reproduciría el vídeo del Aula magna (solo se carga este).</span></div></div>`; c.querySelector('#rep').scrollIntoView({ block: 'nearest' }); });
-    if (id === 'taller') pintarReto(c.querySelector('#reto'), 0, 0);
+    if (id === 'taller') { if (mem.retoHecho) c.querySelector('#reto').innerHTML = '<div class="entrada"><b>Reto de hoy: hecho ✓</b><p>Mañana habrá otro.</p></div>'; else pintarReto(c.querySelector('#reto'), 0, 0); }
   });
 }
 function pintarReto(cont, i, aciertos) {
-  if (i >= RETO.length) { mem.retoHecho = true; guardar(); cont.innerHTML = `<div class="entrada nueva"><b>¡Reto hecho!</b><p>${aciertos} de ${RETO.length} aciertos · +${aciertos} puntos para tu mochila.</p></div>`; return; }
+  if (i >= RETO.length) { mem.retoHecho = true; guardar(); cont.innerHTML = `<div class="entrada nueva"><b>¡Reto hecho!</b><p>${aciertos} de ${RETO.length} aciertos · +${aciertos} apuntes para tu mochila.</p></div>`; mem.apuntes += aciertos; guardar(); pintarDia(); return; }
   const [q, ops, ok] = RETO[i];
   cont.innerHTML = `<p class="meta">Pregunta ${i + 1} de ${RETO.length}</p><p><b>${q}</b></p>` + ops.map((o, k) => `<button class="op" data-k="${k}">${o}</button>`).join('');
   cont.querySelectorAll('.op').forEach(b => b.onclick = () => { const k = +b.dataset.k; b.classList.add(k === ok ? 'bien' : 'mal'); cont.querySelectorAll('.op').forEach(x => x.disabled = true); setTimeout(() => pintarReto(cont, i + 1, aciertos + (k === ok ? 1 : 0)), 700); });
@@ -228,15 +315,74 @@ let cercano = null;
 function entrarCartel(e) { cercano = e; if (!e) return $('#cartel').classList.remove('ver'); const n = nuevas(e.id); $('#cartelTxt').innerHTML = `<b>${e.name}</b>${n ? ` · <em style="font-style:normal;color:#c46a2c">${n} sin ver</em>` : ''}`; $('#cartel').classList.add('ver'); }
 $('#cartelBtn').onclick = () => cercano && entrar(cercano.id);
 
+// ---- Equipos (puntos de equipo) y retos ocultos ----
+mem.apuntes = mem.apuntes ?? 14;
+const EQUIPOS = [['Sintagma', 141, '#b9cde0'], ['Morfema', 134, '#f4b37d'], ['Fonema', 118, '#b8d9ce'], ['Lexema', 109, '#c8b3df']];
+const MI_EQUIPO = 'Morfema';
+function pintarEquipos() {
+  const lista = EQUIPOS.map(([n, p, c]) => [n, p + (n === MI_EQUIPO ? mem.apuntes - 14 : 0), c]).sort((a, b) => b[1] - a[1]), max = lista[0][1];
+  $('#equipos').innerHTML = lista.map(([n, p, c]) => `<div class="eq ${n === MI_EQUIPO ? 'tuyo' : ''}"><span>${n === MI_EQUIPO ? '★ ' : ''}${n}</span><span class="barra"><i style="width:${Math.round(p / max * 100)}%;background:${c}"></i></span><b>${p}</b></div>`).join('');
+  const pos = lista.findIndex(x => x[0] === MI_EQUIPO) + 1; $('#cajaEq .cabeza span').textContent = pos + '.º · este tema';
+}
+const OCULTOS = [
+  ['campana', '🔔', 'Algo suena en lo alto si te atreves a tocarlo.'],
+  ['chapuzon', '🌊', 'El mar guarda un secreto para quien no tiene miedo a mojarse.'],
+  ['perdidos', '📓', 'Tres apuntes se han perdido por el campus. ¿Los encuentras?'],
+  ['explorador', '🧭', 'Quien entra en todos los edificios…'],
+  ['saludo', '👋', 'Un campus es su gente. Saluda a alguien.'],
+  ['madrugador', '🌅', 'Hay quien llega antes de que abra la cafetería.'],
+];
+mem.ocultos = mem.ocultos || {}; mem.perdidos = mem.perdidos || {};
+function pintarOcultos(nuevo) {
+  const n = OCULTOS.filter(o => mem.ocultos[o[0]]).length; $('#ocCuenta').textContent = n + ' de ' + OCULTOS.length;
+  $('#ocultos').innerHTML = OCULTOS.map(([id, ic]) => `<button class="oculto ${mem.ocultos[id] ? 'hallado' : ''} ${id === nuevo ? 'nuevo' : ''}" data-o="${id}" aria-label="${mem.ocultos[id] ? 'Reto oculto conseguido' : 'Reto oculto sin descubrir'}">${mem.ocultos[id] ? ic : '?'}</button>`).join('');
+  $('#ocultos').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const o = OCULTOS.find(x => x[0] === b.dataset.o); $('#ocPista').textContent = (mem.ocultos[o[0]] ? '¡Conseguido! ' : '') + o[2] + (o[0] === 'perdidos' && !mem.ocultos.perdidos ? ` (${Object.keys(mem.perdidos).length} de 3)` : ''); });
+}
+function hallar(id, p) {
+  if (mem.ocultos[id]) return; mem.ocultos[id] = true; guardar(); pintarOcultos(id);
+  const o = OCULTOS.find(x => x[0] === id); $('#ocPista').textContent = '¡Reto oculto conseguido! ' + o[2];
+  if (p) bocadillo(p, '+2 ' + o[1]); ganar(2, $('#cajaOc')); pintarEquipos();
+}
+document.querySelectorAll('.caja>button.cabeza').forEach(b => b.onclick = () => { const c = b.parentElement; c.classList.toggle('abierta'); b.setAttribute('aria-expanded', c.classList.contains('abierta')); });
+if (new Date().getHours() < 9) setTimeout(() => hallar('madrugador'), 3000);
+
+// ---- Gente: nombre al pasar; ficha para saludar o mandar un mensaje ----
+const GENTE = [
+  { alias: 'Morfema Curioso', equipo: 'Morfema', curso: '4.º', color: '#f4d8a5', cerca: 'cafe' },
+  { alias: 'Tilde Discreta', equipo: 'Fonema', curso: '2.º', color: '#a9c78a', cerca: 'biblio' },
+  { alias: 'Sílaba Tónica', equipo: 'Lexema', curso: '2.º', color: '#b8d9ce', cerca: 'patio' },
+  { alias: 'Gerundio Ágil', equipo: 'Sintagma', curso: 'egresada', color: '#b9cde0', cerca: 'empleo' },
+  { alias: 'Elipsis Breve', equipo: 'Morfema', curso: 'egresado', color: '#c8b3df', cerca: 'tfg' },
+];
+let fichaDe = null;
+function abrirFicha(g, p) {
+  fichaDe = g; $('#ptip').classList.remove('ver'); $('#fAv').style.background = g.color; $('#fNom').textContent = g.alias; $('#fEq').textContent = g.curso + ' · equipo ' + g.equipo;
+  $('#fMsg').value = ''; $('#fEnv').textContent = 'Mandar'; $('#fSal').textContent = '👋 Saludar';
+  const f = $('#ficha'); f.style.left = Math.min(innerWidth - 135, Math.max(135, p.x)) + 'px'; f.style.top = Math.max(200, p.y) + 'px'; f.classList.add('ver');
+}
+const cerrarFicha = () => { $('#ficha').classList.remove('ver'); fichaDe = null; };
+$('#fichaX').onclick = cerrarFicha;
+$('#fMsg').addEventListener('keydown', e => e.stopPropagation());
+$('#fEnv').onclick = () => { if (!$('#fMsg').value.trim()) return $('#fMsg').focus(); $('#fEnv').textContent = 'Enviado ✓'; $('#fMsg').value = ''; setTimeout(cerrarFicha, 900); };
+$('#fSal').onclick = () => { $('#fSal').textContent = '¡Saludado!'; hallar('saludo'); setTimeout(cerrarFicha, 900); };
+pintarEquipos(); pintarOcultos();
+// En el móvil, equipo y retos ocultos van dentro de la misma hoja que «Tu día»
+function colocarColumnas() { const m = matchMedia('(max-width:760px)').matches, iz = $('.izqcol'), dia = $('#dia'); if (m && iz.parentElement !== dia) dia.insertBefore(iz, dia.children[1]); if (!m && iz.parentElement === dia) document.body.insertBefore(iz, dia); }
+colocarColumnas(); addEventListener('resize', colocarColumnas);
+
 if (webglOk()) {
   campus = crearCampus($('#mundo'), {
+    gente: GENTE, perdidos: [[44, 31, 'a'], [-12, -33, 'b'], [-52, 14, 'c']].filter(x => !mem.perdidos[x[2]]),
+    onPersona: (g, p) => { const t = $('#ptip'); if (!g || fichaDe) return t.classList.remove('ver'); t.innerHTML = `<b>${g.alias}</b> <span>· ${g.equipo}</span>`; t.style.left = p.x + 'px'; t.style.top = p.y + 'px'; t.classList.add('ver'); },
+    onPersonaClick: (g, p) => abrirFicha(g, p),
+    onHallazgo: (id, p) => { mem.perdidos[id] = true; guardar(); const n = Object.keys(mem.perdidos).length; bocadillo(p, '📓 ' + n + ' de 3'); if (n >= 3) hallar('perdidos', p); else { ganar(1, $('#cajaOc')); pintarOcultos(); } },
     onPaso: () => $('#ayuda').classList.add('fuera'),
     onCerca: e => { entrarCartel(e); if (e && pistaActual && e.id === pistaActual.ed) { $('#pista').classList.remove('ver'); document.body.classList.remove('con-pista'); } },
     onLlegada: () => { if (destinoGuiado) { const id = destinoGuiado; destinoGuiado = null; entrarCartel(E[id]); campus.señalar(null); } },
     onToque: e => { destinoGuiado = e.id; campus.ir(e.id); },
-    onCampana: p => { bocadillo(p, '¡Dong!'); campana(); },
-    onChapuzon: p => { bocadillo(p, '¡Chof!'); chof(); },
-    onFrame: () => { if (!campus) return;
+    onCampana: p => { bocadillo(p, '¡Dong!'); campana(); hallar('campana', p); },
+    onChapuzon: p => { bocadillo(p, '¡Chof!'); chof(); hallar('chapuzon', p); },
+    onFrame: () => { if (!campus) return; if (fichaDe) { const p = campus.pantallaPersona(fichaDe); if (p) { $('#ficha').style.left = Math.min(innerWidth - 135, Math.max(135, p.x)) + 'px'; $('#ficha').style.top = Math.max(200, p.y) + 'px'; } }
       // Etiqueta del edificio cercano o señalado; flecha si lo señalado no se ve
       const obj = campus.objetivo(), cerca = campus.cerca(), et = $('#etiqueta'), fl = $('#flecha');
       const mostrar = obj || cerca;
@@ -246,5 +392,63 @@ if (webglOk()) {
   });
 }
 ponerClima('sol'); actualizarAvisos();
+
+
+
+// ---- «Tu día en el campus»: se juega sin parar el mundo ----
+mem.apuntes = mem.apuntes ?? 14; mem.dia = mem.dia || {};
+const SABIAS = [['La Nueva gramática de la lengua española la elaboraron entre las 22 academias de la lengua.', 'RAE y ASALE'], ['«Murciélago» es una de las pocas palabras del español con las cinco vocales.', 'curiosidad clásica'], ['En el mundo se hablan unas 7.000 lenguas; casi la mitad están en peligro.', 'Ethnologue y UNESCO']];
+const PALABRA = 'SINTAXIS';
+function ganar(n, desde) {
+  mem.apuntes += n; guardar(); $('#nApuntes').textContent = mem.apuntes;
+  const r = (desde || $('#dia')).getBoundingClientRect(), m = $('#mochila').getBoundingClientRect();
+  const v = document.createElement('div'); v.className = 'vuela'; v.textContent = '📓'; v.style.left = (r.left + r.width / 2) + 'px'; v.style.top = (r.top + 10) + 'px'; document.body.appendChild(v);
+  requestAnimationFrame(() => { v.style.transform = `translate(${m.left - r.left - r.width / 2}px, ${m.top - r.top - 10}px) scale(.6)`; v.style.opacity = '.2'; });
+  setTimeout(() => { v.remove(); $('#mochila').classList.remove('sube'); void $('#mochila').offsetWidth; $('#mochila').classList.add('sube'); }, 800);
+  pintarDia();
+}
+function pintarDia() {
+  $('#nApuntes').textContent = mem.apuntes;
+  const est = (id, txt, cls) => { const e = $(id); e.textContent = txt; e.className = 'estado ' + cls; };
+  mem.dia.sabias ? est('#sabEst', 'Visto', 'hecho') : est('#sabEst', 'Nuevo', 'nuevo');
+  mem.dia.pregunta ? est('#preEst', 'Enviada ✓', 'hecho') : est('#preEst', '1 pregunta', 'nuevo');
+  const pal = mem.dia.palabra; pal && pal.ok ? est('#palEst', 'Sacada ✓', 'hecho') : pal && pal.intentos && pal.intentos.length >= 6 ? est('#palEst', 'Mañana otra', 'medio') : pal && pal.intentos && pal.intentos.length ? est('#palEst', pal.intentos.length + '/6', 'medio') : est('#palEst', 'Jugar', 'nuevo');
+  mem.retoHecho ? est('#retEst', 'Hecho ✓', 'hecho') : est('#retEst', '0/3', 'nuevo');
+  const pend = [!mem.dia.sabias, !mem.dia.pregunta, !(pal && (pal.ok || (pal.intentos || []).length >= 6)), !mem.retoHecho].filter(Boolean).length;
+  $('#nDia').textContent = pend; $('#nDia').style.display = pend ? '' : 'none';
+}
+document.querySelectorAll('.mision>button').forEach(b => b.onclick = () => {
+  const m = b.parentElement, abrir = !m.classList.contains('abierta');
+  document.querySelectorAll('.mision').forEach(x => { x.classList.remove('abierta'); x.firstElementChild.setAttribute('aria-expanded', 'false'); });
+  if (abrir) { m.classList.add('abierta'); b.setAttribute('aria-expanded', 'true'); }
+  if (abrir && m.dataset.m === 'sabias' && !mem.dia.sabias) { mem.dia.sabias = true; guardar(); setTimeout(() => ganar(1, m), 600); }
+  if (abrir && m.dataset.m === 'reto' && !mem.retoHecho) pintarRetoDia($('#retoDia'), 0, 0);
+  if (abrir && m.dataset.m === 'palabra') { pintarPalabra(); setTimeout(() => $('#palIn').focus(), 50); }
+});
+let sabI = 0;
+$('#sabOtro').onclick = () => { sabI = (sabI + 1) % SABIAS.length; $('#sabTxt').textContent = SABIAS[sabI][0]; $('#sabTxt').nextElementSibling.nextElementSibling.textContent = 'Fuente: ' + SABIAS[sabI][1] + ' (en la red, con su enlace).'; };
+$('#sabMe').onclick = () => { $('#sabMe').textContent = '♥ Te gusta'; };
+$('#preEnv').onclick = () => { if (!$('#preTxt').value.trim()) return $('#preTxt').focus(); mem.dia.pregunta = true; guardar(); $('#preTxt').closest('.dentro').innerHTML = '<p>¡Gracias! La coordinación lo leerá.</p>'; ganar(2, $('[data-m=pregunta]')); };
+function pintarPalabra() {
+  const pal = mem.dia.palabra = mem.dia.palabra || { intentos: [] };
+  $('#palTablero').innerHTML = pal.intentos.map(w => '<div class="casillas">' + [...w].map((ch, i) => `<i class="${PALABRA[i] === ch ? 'bien' : PALABRA.includes(ch) ? 'casi' : 'no'}">${ch}</i>`).join('') + '</div>').join('') + (pal.ok || pal.intentos.length >= 6 ? '' : '<div class="casillas">' + '<i></i>'.repeat(8) + '</div>');
+  const fin = pal.ok || pal.intentos.length >= 6; $('#palIn').disabled = $('#palOk').disabled = fin;
+  if (pal.ok) { $('#palMsg').textContent = '¡La has sacado! Eres la primera persona hoy.'; $('#palSub').textContent = '8 letras · la has sacado tú'; } else if (fin) $('#palMsg').textContent = 'Era «' + PALABRA.toLowerCase() + '». Mañana, otra.';
+}
+function probarPalabra() {
+  const w = $('#palIn').value.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (w.length !== 8) { $('#palMsg').textContent = 'Tiene que tener 8 letras.'; return; }
+  const pal = mem.dia.palabra; pal.intentos.push(w); $('#palIn').value = ''; if (w === PALABRA) { pal.ok = true; ganar(3, $('[data-m=palabra]')); } guardar(); pintarPalabra(); pintarDia();
+}
+$('#palOk').onclick = probarPalabra; $('#palIn').addEventListener('keydown', e => { if (e.key === 'Enter') probarPalabra(); e.stopPropagation(); });
+document.querySelectorAll('#dia textarea, #dia input').forEach(x => x.addEventListener('keydown', e => e.stopPropagation()));
+function pintarRetoDia(cont, i, aciertos) {
+  if (i >= RETO.length) { mem.retoHecho = true; guardar(); cont.innerHTML = `<p><b>¡Reto hecho!</b> ${aciertos} de ${RETO.length} aciertos.</p>`; $('#retSub').textContent = aciertos + ' de 3 aciertos'; ganar(aciertos, $('[data-m=reto]')); return; }
+  const [q, ops, ok] = RETO[i]; $('#retEst').textContent = i + '/3';
+  cont.innerHTML = `<p><b>${q}</b></p>` + ops.map((o, k) => `<button class="op" data-k="${k}">${o}</button>`).join('');
+  cont.querySelectorAll('.op').forEach(b => b.onclick = () => { const k = +b.dataset.k; b.classList.add(k === ok ? 'bien' : 'mal'); cont.querySelectorAll('.op').forEach(x => x.disabled = true); setTimeout(() => pintarRetoDia(cont, i + 1, aciertos + (k === ok ? 1 : 0)), 650); });
+}
+$('#botonDia').onclick = () => { const a = !document.body.classList.contains('dia-abierto'); document.body.classList.toggle('dia-abierto', a); $('#botonDia').setAttribute('aria-expanded', a); };
+document.addEventListener('pointerdown', e => { if (document.body.classList.contains('dia-abierto') && !e.target.closest('#dia,#botonDia')) { document.body.classList.remove('dia-abierto'); $('#botonDia').setAttribute('aria-expanded', 'false'); } });
+pintarDia();
 programarPista(5000);
 </script></body></html>

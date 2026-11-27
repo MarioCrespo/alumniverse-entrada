@@ -141,8 +141,17 @@ export function crearCampus(host, o = {}) {
 
   // ---- Gente que pasea (sin nombre) y tú ----
   const persona = (c, mochila = false) => { const g = new THREE.Group(); cyl(g, 0, .45, 0, .22, .26, .6, c, 8); bola(g, 0, .95, 0, .24, '#f3d9c0'); if (mochila) box(g, 0, .5, -.24, .3, .36, .14, AZUL); g.scale.setScalar(1.25); return g; };
-  const paseantes = [];
-  for (let i = 0; i < 9; i++) { const p = persona(ROPA[i % ROPA.length]); const e = EDIFICIOS[(i * 2) % EDIFICIOS.length]; p.userData = { cx: e.x * .55, cz: e.z * .55, r: 2 + (i % 3), a: i, v: .18 + (i % 4) * .04 }; scene.add(p); paseantes.push(p); }
+  const paseantes = [], pickGente = [];
+  const gente = o.gente || [];
+  for (let i = 0; i < Math.max(9, gente.length); i++) {
+    const g = gente[i]; const p = persona(g ? g.color : ROPA[i % ROPA.length]); const e = g ? EDIFICIOS.find(x => x.id === g.cerca) : EDIFICIOS[(i * 2) % EDIFICIOS.length];
+    const fuera = new THREE.Vector3(-e.x, 0, -e.z); if (!fuera.lengthSq()) fuera.set(0, 0, 1); fuera.normalize();
+    p.userData = g ? { cx: e.x + fuera.x * (e.r + 3.5), cz: e.z + fuera.z * (e.r + 3.5), r: 1.4, a: i, v: .12 + (i % 3) * .03, g } : { cx: e.x * .55, cz: e.z * .55, r: 2 + (i % 3), a: i, v: .18 + (i % 4) * .04 };
+    if (g) { const caja = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 2.6, 6), new THREE.MeshBasicMaterial({ visible: false })); caja.position.y = 1.1; caja.userData.persona = i; p.add(caja); pickGente.push(caja); }
+    scene.add(p); paseantes.push(p);
+  }
+  // Apuntes perdidos (reto oculto): solo brillan cuando estás cerca
+  const perdidos = (o.perdidos || []).map(([x, z, id]) => { const g = new THREE.Group(); g.position.set(x, .4, z); const l = box(g, 0, 0, 0, .5, .08, .65, '#f4d8a5'); l.material = l.material.clone(); l.material.emissive = new THREE.Color('#ffc36b'); l.material.emissiveIntensity = .6; const b = new THREE.Mesh(new THREE.SphereGeometry(.9, 12, 8), new THREE.MeshBasicMaterial({ color: '#fff2c4', transparent: true, opacity: 0, depthWrite: false })); g.add(b); g.userData = { id, brillo: b, cogido: false }; g.visible = false; scene.add(g); return g; });
   const yo = persona('#ff8a6b', true); scene.add(yo);
   const halo = new THREE.Mesh(new THREE.RingGeometry(.45, .58, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8 })); halo.rotation.x = -Math.PI / 2; halo.position.y = .06; yo.add(halo);
   yo.position.set(2, 0, 26.5); yo.rotation.y = Math.PI;
@@ -200,13 +209,20 @@ export function crearCampus(host, o = {}) {
   el.addEventListener('pointerdown', e => { if (congelado) return; dedo = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), mando: false }; o.onPaso && o.onPaso(); });
   el.addEventListener('pointermove', e => {
     if (dedo) { dedo.x = e.clientX; dedo.y = e.clientY; if (Math.hypot(dedo.x - dedo.x0, dedo.y - dedo.y0) > 14) dedo.mando = true; }
-    else if (e.pointerType === 'mouse') { const id = edificioEn(e.clientX, e.clientY); if (id !== encima) { encima = id; el.style.cursor = id ? 'pointer' : 'default'; } }
+    else if (e.pointerType === 'mouse') {
+      const ahora = performance.now(); if (ahora - ultimoRayo < 100) return; ultimoRayo = ahora;
+      const per = personaEn(e.clientX, e.clientY); if (per !== encimaP) { encimaP = per; o.onPersona && o.onPersona(per == null ? null : paseantes[per].userData.g, per == null ? null : pantalla(paseantes[per].position, 3.2)); }
+      const id = per == null ? edificioEn(e.clientX, e.clientY) : null; if (id !== encima) encima = id; el.style.cursor = (id || per != null) ? 'pointer' : 'default';
+    }
   });
-  let encima = null;
+  let encima = null, encimaP = null, ultimoRayo = 0;
+  const personaEn = (cx, cy) => { if (!pickGente.length) return null; aRayo(cx, cy); const h = ray.intersectObjects(pickGente, false)[0]; return h ? h.object.userData.persona : null; };
   const soltar = tap => {
     if (dedo && tap && !dedo.mando && performance.now() - dedo.t0 < 280) {
       const id = edificioEn(dedo.x0, dedo.y0);
-      if (id) { o.onToque && o.onToque(edif.get(id).e); } else { const p = suelo(dedo.x0, dedo.y0); if (p) ruta = [p]; }
+      const per = personaEn(dedo.x0, dedo.y0);
+      if (per != null) { o.onPersonaClick && o.onPersonaClick(paseantes[per].userData.g, pantalla(paseantes[per].position, 3.2)); }
+      else if (id) { o.onToque && o.onToque(edif.get(id).e); } else { const p = suelo(dedo.x0, dedo.y0); if (p) ruta = [p]; }
     }
     dedo = null;
   };
@@ -249,6 +265,7 @@ export function crearCampus(host, o = {}) {
     // ¿Cerca de qué edificio estás?
     let cerca = null; for (const e of EDIFICIOS) if (Math.hypot(yo.position.x - e.x, yo.position.z - e.z) < e.r + 4.5) cerca = e;
     if (cerca !== cercaDe) { cercaDe = cerca; o.onCerca && o.onCerca(cerca); }
+    for (const a of perdidos) { if (a.userData.cogido) continue; const d = Math.hypot(yo.position.x - a.position.x, yo.position.z - a.position.z); a.visible = d < 14; if (d < 1.6) { a.userData.cogido = true; a.visible = false; o.onHallazgo && o.onHallazgo(a.userData.id, pantalla(yo.position, 2.6)); } }
   }
   // Ir a un edificio: por la plaza si hace falta (los caminos salen de ella)
   function ir(id) {
@@ -267,9 +284,17 @@ export function crearCampus(host, o = {}) {
 
   // ---- Bucle ----
   const reloj = new THREE.Clock(); let parado = false, prev = 0;
+  const movil = matchMedia('(pointer: coarse)').matches, paso = movil ? 1 / 30 : 0;
+  let acum = 0, fot = 0, medio = 16, calidad = 2;
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   function bucle() {
     if (parado) return; requestAnimationFrame(bucle);
-    const t = reloj.getElapsedTime(), dt = Math.min(.05, t - prev); prev = t;
+    const ahora = reloj.getElapsedTime(), bruto = ahora - prev; if (paso && bruto < paso - .002) return;
+    const t = ahora, dt = Math.min(.05, bruto); prev = ahora; fot++;
+    medio = medio * .95 + bruto * 1000 * .05;
+    // Si va lento (más de 40 ms por imagen de media), baja la calidad una vez y luego otra
+    if (fot % 90 === 0 && medio > 40 && calidad > 0) { calidad--; renderer.setPixelRatio(calidad === 1 ? 1.25 : 1); if (calidad === 0) { sol.shadow.mapSize.set(1024, 1024); sol.shadow.map && sol.shadow.map.dispose(); sol.shadow.map = null; } encuadrar(); }
+    if (fot % 2 === 0) renderer.shadowMap.needsUpdate = true;
     if (!congelado) {
       mover(dt);
       quiere.set(yo.position.x, 0, yo.position.z); mira.lerp(quiere, reduced ? 1 : .05); colocarCamara();
@@ -290,11 +315,13 @@ export function crearCampus(host, o = {}) {
     }
     for (const v of edif.values()) { v.luz += (v.objetivo - v.luz) * .04; v.haz.material.opacity = v.luz * (.16 + Math.sin(t * 2) * .05); v.anillo.material.opacity = v.luz * (.55 + Math.sin(t * 3) * .2); v.anillo.scale.setScalar(1 + Math.sin(t * 2) * .03 * v.luz); }
     // Con un panel abierto no se dibuja: el último fotograma se queda quieto y no gasta memoria ni batería
+    for (const a of perdidos) if (a.visible) { a.rotation.y = t * 1.5; a.position.y = .6 + Math.sin(t * 3) * .15; a.userData.brillo.material.opacity = .18 + Math.sin(t * 4) * .08; }
     if (!congelado || !yaQuieto) { renderer.render(scene, camera); yaQuieto = congelado; }
     o.onFrame && o.onFrame();
   }
   let yaQuieto = false;
   bucle();
   document.addEventListener('visibilitychange', () => { parado = document.hidden; if (!parado) { prev = reloj.getElapsedTime(); bucle(); } });
-  return { ir, teletransportar, señalar, posEdificio, pantallaYo: () => pantalla(yo.position, 2.6), tiempo, congelar: s => { congelado = s; if (!s) yaQuieto = false; teclas.clear(); dedo = null; }, objetivo: () => objetivo && objetivo.e, cerca: () => cercaDe };
+  const pantallaPersona = g => { const p = paseantes.find(x => x.userData.g === g); return p ? pantalla(p.position, 3.2) : null; };
+  return { pantallaPersona, calidad: () => calidad, ir, teletransportar, señalar, posEdificio, pantallaYo: () => pantalla(yo.position, 2.6), tiempo, congelar: s => { congelado = s; if (!s) yaQuieto = false; teclas.clear(); dedo = null; }, objetivo: () => objetivo && objetivo.e, cerca: () => cercaDe };
 }
