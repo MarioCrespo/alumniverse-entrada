@@ -27,7 +27,7 @@ export function crearFacultad(host, opts = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(o.fondo);
-  scene.add(new THREE.HemisphereLight('#fffaf0', '#b9c7a0', 1.6));
+  const hemi = new THREE.HemisphereLight('#fffaf0', '#b9c7a0', 1.6); scene.add(hemi); const muros = [];
   const sol = new THREE.DirectionalLight('#fff1dc', 1.9); sol.position.set(14, 24, 10); sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -20, right: 20, top: 16, bottom: -16 }); sol.shadow.bias = -0.0005; scene.add(sol);
 
@@ -52,11 +52,11 @@ export function crearFacultad(host, opts = {}) {
     const suelo = box(g, 0, .06, 0, W, .06, D, s.suelo); suelo.userData.sala = s.id; pick.push(suelo);
     if (s.kind !== 'patio') {
       const back = s.z < 0 ? -D / 2 : D / 2, front = -back;
-      const muro = (x, z, sx, sz) => { box(g, x, .45, z, sx, .9, sz, '#f4f1ea'); box(g, x, .93, z, sx + .04, .07, sz + .04, '#3f6d8c'); };
+      const muro = (x, z, sx, sz) => { muros.push({ x: s.x + x, z: s.z + z, hx: sx / 2, hz: sz / 2 }); box(g, x, .45, z, sx, .9, sz, '#f4f1ea'); box(g, x, .93, z, sx + .04, .07, sz + .04, '#3f6d8c'); };
       muro(0, back, W, .16); muro(-W / 2, 0, .16, D); muro(W / 2, 0, .16, D);
       muro(-W / 2 + 1.1, front, 2.2, .16); muro(W / 2 - 1.1, front, 2.2, .16); // puerta en el centro, hacia el pasillo
     } else {
-      for (const [x, z, sx, sz] of [[0, D / 2, W, .4], [W / 2, 0, .4, D]]) box(g, x, .3, z, sx, .6, sz, '#a9c78a');
+      for (const [x, z, sx, sz] of [[0, D / 2, W, .4], [W / 2, 0, .4, D]]) { box(g, x, .3, z, sx, .6, sz, '#a9c78a'); muros.push({ x: s.x + x, z: s.z + z, hx: sx / 2, hz: sz / 2 }); }
     }
     muebles(g, s.kind, s.z < 0 ? -1 : 1);
     // Personas con actividad hoy (sin nombre): una por cada mensaje nuevo, hasta 4
@@ -108,6 +108,7 @@ export function crearFacultad(host, opts = {}) {
   // Vistas de cámara (todas en perspectiva, para poder pasar de una a otra)
   const VISTAS = {
     plano: { look: [.4, 0, -.4], dir: [7, 13, 16], fov: 22, ancho: 25, alto: 14.5 },
+    juego: { look: [0, 0, 0], dir: [7, 11, 12], fov: 30, ancho: 15, alto: 10 },
     patio: { look: [8.6, .3, 4.4], dir: [9, 11, 11], fov: 30, ancho: 9, alto: 7 },
     fondo: { look: [6.5, 0, 3], dir: [5, 4.2, 9], fov: 34, ancho: 20, alto: 9 },
     columna: { look: [8.7, .6, 4.2], dir: [4, 6.5, 8], fov: 30, ancho: 6.5, alto: 9 },
@@ -153,19 +154,97 @@ export function crearFacultad(host, opts = {}) {
   el.addEventListener('pointermove', e => {
     const p = personaEn(e);
     if (p !== encimaP) { encimaP = p; o.onPersona && o.onPersona(p ? presentes.get(p).userData.p : null, p ? proyectar(presentes.get(p), 1.7) : null); }
-    if (o.hover !== false && vista === 'plano' && !p) marcar(salaEn(e)); else marcar(null);
+    if (o.hover !== false && vista === 'plano' && !p && !o.jugar) marcar(salaEn(e)); else marcar(null);
     el.style.cursor = (p || encima || (o.onClick && vista !== 'plano')) ? 'pointer' : 'default';
   });
   el.addEventListener('pointerleave', () => { marcar(null); if (encimaP) { encimaP = null; o.onPersona && o.onPersona(null); } });
   el.addEventListener('click', e => {
+    if (o.jugar) return;
     const p = personaEn(e); if (p && o.onPersonaClick) return o.onPersonaClick(presentes.get(p).userData.p);
     if (vista !== 'plano') return o.onClick && o.onClick(null);
     const id = salaEn(e); if (id && o.onClick) o.onClick(salas.get(id).s);
   });
 
+
+  // ---- Jugar (boceto 9): andar por la Facultad ----
+  const teclas = new Set(); let destino = null, dedo = null, congelado = false;
+  const TECLA = { ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd', ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r' };
+  const choca = (x, z) => Math.abs(x) > 12.1 || Math.abs(z) > 7.8 || muros.some(w => Math.abs(x - w.x) < w.hx + .28 && Math.abs(z - w.z) < w.hz + .28);
+  function suelo(cx, cy) { const r = el.getBoundingClientRect(); m.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(m, camera); const p = new THREE.Vector3(); return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -.09), p) ? p : null; }
+  if (o.jugar) {
+    yo.visible = true; if (!salas.get(o.aqui)) yo.position.set(0, .09, .1);
+    addEventListener('keydown', e => { if (congelado || (e.target.closest && e.target.closest('input,textarea'))) return; const k = TECLA[e.key]; if (k) { teclas.add(k); e.preventDefault(); destino = null; o.onPaso && o.onPaso(); } });
+    addEventListener('keyup', e => { const k = TECLA[e.key]; if (k) teclas.delete(k); });
+    addEventListener('blur', () => teclas.clear());
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', e => { if (congelado) return; dedo = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), mando: false }; o.onPaso && o.onPaso(); });
+    el.addEventListener('pointermove', e => { if (!dedo) return; dedo.x = e.clientX; dedo.y = e.clientY; if (Math.hypot(dedo.x - dedo.x0, dedo.y - dedo.y0) > 14) dedo.mando = true; });
+    const soltar = tap => { if (dedo && tap && !dedo.mando && performance.now() - dedo.t0 < 260) { const p = suelo(dedo.x0, dedo.y0); if (p) destino = p; } dedo = null; };
+    el.addEventListener('pointerup', () => soltar(true)); el.addEventListener('pointercancel', () => soltar(false));
+  }
+  function mover(dt) {
+    if (!o.jugar) return;
+    if (dedo && !dedo.mando && performance.now() - dedo.t0 > 260) dedo.mando = true;
+    let dx = 0, dz = 0;
+    if (dedo && dedo.mando) { const p = suelo(dedo.x, dedo.y); if (p) { dx = p.x - yo.position.x; dz = p.z - yo.position.z; if (Math.hypot(dx, dz) < .4) dx = dz = 0; } destino = null; }
+    else if (teclas.size) {
+      const fw = new THREE.Vector3().subVectors(yo.position, camera.position); fw.y = 0; fw.normalize(); const rt = new THREE.Vector3(-fw.z, 0, fw.x);
+      if (teclas.has('u')) { dx += fw.x; dz += fw.z; } if (teclas.has('d')) { dx -= fw.x; dz -= fw.z; }
+      if (teclas.has('r')) { dx += rt.x; dz += rt.z; } if (teclas.has('l')) { dx -= rt.x; dz -= rt.z; }
+    }
+    else if (destino) { dx = destino.x - yo.position.x; dz = destino.z - yo.position.z; if (Math.hypot(dx, dz) < .15) { destino = null; dx = dz = 0; } }
+    const l = Math.hypot(dx, dz); if (!l) { yo.userData.anda = false; } else {
+      const v = 4.2 * dt / l, nx = yo.position.x + dx * v, nz = yo.position.z + dz * v; let movido = false;
+      if (!choca(nx, yo.position.z)) { yo.position.x = nx; movido = true; }
+      if (!choca(yo.position.x, nz)) { yo.position.z = nz; movido = true; }
+      if (!movido) { destino = null; const ahora = performance.now(); if (ahora - ultimoChoque > 5000) { ultimoChoque = ahora; o.onChoque && o.onChoque(proyectar(yo, 1.7)); } }
+      yo.rotation.y = Math.atan2(dx, dz); yo.userData.anda = movido;
+    }
+    if (o.onSala) { let aqui = null; for (const v2 of salas.values()) if (Math.abs(yo.position.x - v2.s.x) < W / 2 && Math.abs(yo.position.z - v2.s.z) < D / 2) aqui = v2.s; const id = aqui ? aqui.id : 'pasillo'; if (id !== yo.userData.sala) { yo.userData.sala = id; o.onSala(aqui); } }
+  }
+  function seguirCamara() {
+    if (!o.jugar || vista !== 'juego' || viaje < 1) return;
+    const d = new THREE.Vector3().subVectors(cur.pos, cur.look);
+    cur.look.lerp(new THREE.Vector3(yo.position.x, 0, yo.position.z), .06); cur.pos.copy(cur.look).add(d); aplicar();
+  }
+  // ---- El tiempo de la comunidad ----
+  const nubes = new THREE.Group(); scene.add(nubes);
+  const matNube = new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, transparent: true, opacity: .55, depthWrite: false });
+  for (let i = 0; i < 12; i++) { const c = new THREE.Group(); for (let j = 0; j < 4; j++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.9 + Math.random() * .8, 0), matNube); b.position.set(j * 1.1 - 1.6, Math.random() * .5, Math.random() - .5); b.castShadow = true; c.add(b); } c.position.set(-26 + i * 4.6, 6 + Math.random() * 1.2, -10 + (i * 7) % 20); c.scale.setScalar(.7); c.visible = false; nubes.add(c); }
+  const NGOTAS = 1400, gotasGeo = new THREE.BufferGeometry(), gotasPos = new Float32Array(NGOTAS * 6);
+  for (let i = 0; i < NGOTAS; i++) { const x = Math.random() * 34 - 17, y = Math.random() * 12, z = Math.random() * 24 - 12; gotasPos.set([x, y, z, x - .05, y - .45, z], i * 6); }
+  gotasGeo.setAttribute('position', new THREE.BufferAttribute(gotasPos, 3));
+  const lluvia = new THREE.LineSegments(gotasGeo, new THREE.LineBasicMaterial({ color: '#8fa6bd', transparent: true, opacity: .6 })); lluvia.visible = false; scene.add(lluvia);
+  const TIEMPOS = {
+    sol: { nubes: 2, gris: 0, sol: 2.1, hemi: 1.7, fondo: '#c7dba8', lluvia: 0 },
+    nubes: { nubes: 7, gris: .12, sol: 1.3, hemi: 1.5, fondo: '#bfd0a6', lluvia: 0 },
+    lluvia: { nubes: 11, gris: .45, sol: .7, hemi: 1.2, fondo: '#aebfa3', lluvia: 1 },
+    tormenta: { nubes: 12, gris: .7, sol: .35, hemi: .9, fondo: '#98a698', lluvia: 1.6 },
+  };
+  let clima = null, rayoT = 0;
+  function tiempo(nombre) {
+    const c = TIEMPOS[nombre]; if (!c) return; clima = nombre;
+    nubes.children.forEach((n, i) => n.visible = i < c.nubes); matNube.color.set(new THREE.Color('#ffffff').lerp(new THREE.Color('#6f7784'), c.gris));
+    sol.intensity = c.sol; hemi.intensity = c.hemi; scene.background = new THREE.Color(c.fondo); lluvia.visible = c.lluvia > 0; lluvia.userData.v = 14 * c.lluvia; pintar();
+  }
+  function climaPaso(t, dt) {
+    if (!clima) return;
+    for (const n of nubes.children) { n.position.x += dt * .7; if (n.position.x > 26) n.position.x = -26; }
+    if (lluvia.visible) { const a = gotasGeo.attributes.position.array, v = lluvia.userData.v * dt; for (let i = 0; i < NGOTAS; i++) { a[i * 6 + 1] -= v; a[i * 6 + 4] -= v; if (a[i * 6 + 4] < 0) { a[i * 6 + 1] += 12; a[i * 6 + 4] += 12; } } gotasGeo.attributes.position.needsUpdate = true; }
+    if (clima === 'tormenta') { rayoT -= dt; if (rayoT < -4 - Math.random() * 5) rayoT = .18; hemi.intensity = rayoT > 0 ? 3.2 : TIEMPOS.tormenta.hemi; }
+  }
+  if (o.tiempo) tiempo(o.tiempo);
+  const pajaros = [];
+  if (o.jugar) { const gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-.35, 0, -.1, 0, 0, .12, 0, .05, -.05, .35, 0, -.1, 0, 0, .12, 0, .05, -.05]), 3)); gp.computeVertexNormals();
+    for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(gp.clone(), new THREE.MeshStandardMaterial({ color: '#4a4f63', side: THREE.DoubleSide, flatShading: true })); b.userData = { a: i * 1.05, r: 5 + (i % 3) * 2.5, h: 3.6 + (i % 2), v: .35 + (i % 3) * .08, cx: (i % 2) ? 8.5 : -4, cz: (i % 2) ? 4.4 : -2 }; scene.add(b); pajaros.push(b); } }
+  function pajarosPaso(t) { for (const b of pajaros) { const u = b.userData, a = u.a + t * u.v; b.position.set(u.cx + Math.cos(a) * u.r, u.h + Math.sin(t * 1.7 + u.a) * .3, u.cz + Math.sin(a) * u.r * .7); b.rotation.y = -a; const p = b.geometry.attributes.position.array, ala = Math.sin(t * 10 + u.a) * .18; p[1] = ala; p[10] = ala; b.geometry.attributes.position.needsUpdate = true; } }
+  let ultimoChoque = 0;
+  function congelar(si) { congelado = si; teclas.clear(); dedo = null; destino = null; }
   const clock = new THREE.Clock(); let parado = false, ultimo = 0;
   function pintar() { renderer.render(scene, camera); }
   function paso(t, dt) {
+    if (congelado) return;
+    mover(dt); climaPaso(t, dt); pajarosPaso(t);
     if (viaje < 1) { viaje = Math.min(1, viaje + dt / 1.3); const k = viaje < .5 ? 4 * viaje ** 3 : 1 - Math.pow(-2 * viaje + 2, 3) / 2; cur.look.lerpVectors(desde.look, dest.look, k); cur.pos.lerpVectors(desde.pos, dest.pos, k); cur.fov = desde.fov + (dest.fov - desde.fov) * k; aplicar(); }
     for (const v of salas.values()) {
       v.alto += (v.objetivo - v.alto) * .18; v.g.position.y = v.alto;
@@ -180,7 +259,8 @@ export function crearFacultad(host, opts = {}) {
       const a = u.a + t * u.v; q.position.set(Math.cos(a) * u.r, .09 + (u.saludo > 0 ? Math.abs(Math.sin(u.saludo * 12)) * .35 : 0), Math.sin(a) * u.r * .8); q.rotation.y = -a;
       if (u.saludo > 0) u.saludo -= dt;
     }
-    yo.position.y = .09 + Math.abs(Math.sin(t * 2)) * .03; halo.material.opacity = .6 + Math.sin(t * 3) * .3;
+    yo.position.y = .09 + (yo.userData.anda ? Math.abs(Math.sin(t * 12)) * .07 : Math.abs(Math.sin(t * 2)) * .03); halo.material.opacity = .6 + Math.sin(t * 3) * .3;
+    seguirCamara();
   }
   function bucle() {
     if (parado) return; requestAnimationFrame(bucle);
@@ -201,5 +281,5 @@ export function crearFacultad(host, opts = {}) {
   const cabeza = i => paseo[i] ? proyectar(paseo[i], 1.45) : null;
   const cabezaDe = n => presentes.has(n) ? proyectar(presentes.get(n), 1.7) : null;
   function saludar(n) { const q = presentes.get(n); if (q) q.userData.saludo = 1; }
-  return { ponerAqui, marcar, pintar, retrato, ir, vista: () => vista, cabeza, paseantes: () => paseo.length, entra, sale, cabezaDe, saludar, presentes: () => [...presentes.keys()], encuadrar };
+  return { ponerAqui, marcar, pintar, retrato, ir, vista: () => vista, cabeza, paseantes: () => paseo.length, entra, sale, cabezaDe, saludar, presentes: () => [...presentes.keys()], encuadrar, tiempo, congelar, yo: () => yo };
 }

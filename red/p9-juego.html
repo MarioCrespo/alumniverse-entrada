@@ -1,0 +1,187 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>La red como juego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{--tinta:#24213a;--suave:#5d5a72;--linea:rgba(36,33,58,.1);--cristal:rgba(255,255,255,.82);--azul:#3f6d8c;--melo:#f4b37d;--rosa:#f2a7a3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#c7dba8;color:var(--tinta);font:15px/1.45 Inter,system-ui,sans-serif}
+#mundo{position:fixed;inset:0;transition:filter .45s ease}#mundo canvas{display:block;width:100%;height:100%}
+body.menu #mundo{filter:blur(7px) saturate(.8) brightness(.92)}
+.hud{position:fixed;z-index:5;transition:opacity .35s,transform .35s}
+body.menu .hud{opacity:0;pointer-events:none}
+.cristal{background:var(--cristal);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.75);box-shadow:0 14px 40px -18px rgba(40,50,30,.45)}
+button{font:inherit;color:inherit}
+/* Barra de arriba */
+.arriba{top:14px;left:14px;right:14px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.arriba>*{pointer-events:auto}
+.logo{border-radius:16px;padding:8px 14px 10px;font:700 21px 'Bricolage Grotesque',Inter;letter-spacing:-.04em;position:relative}
+.logo::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--melo),var(--rosa))}
+.aqui{border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.aqui i{width:8px;height:8px;border-radius:50%;background:#7dbb6a;box-shadow:0 0 0 3px rgba(125,187,106,.25)}
+.espacios{flex:1;min-width:0;display:flex;gap:6px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;padding:2px}
+.espacios::-webkit-scrollbar{display:none}
+.espacios button{border:0;cursor:pointer;border-radius:999px;padding:8px 13px;font-weight:600;font-size:13.5px;white-space:nowrap;display:flex;gap:6px;align-items:center;min-height:38px}
+.espacios button em{font-style:normal;background:var(--melo);color:#fff;border-radius:999px;padding:0 6px;font-size:11.5px}
+.gente{border-radius:999px;padding:5px 12px 5px 6px;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;font-weight:600;font-size:13.5px;min-height:40px}
+.caras{display:flex}.caras span{width:26px;height:26px;border-radius:50%;border:2px solid #fff;margin-left:-8px}.caras span:first-child{margin-left:0}
+.yo{width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;background:#ff8a6b;color:#fff;font-weight:700;position:relative}
+.yo b{position:absolute;top:-4px;right:-4px;background:#e2553f;color:#fff;font-size:11px;border-radius:999px;padding:1px 6px;border:2px solid #fff}
+/* El tiempo de la comunidad */
+.tiempo{top:76px;left:14px;border-radius:18px;padding:10px 14px;display:flex;gap:10px;align-items:center;max-width:300px}
+.tiempo .ico{font-size:30px;line-height:1}.tiempo b{display:block;font-size:13px}.tiempo span{font-size:12.5px;color:var(--suave)}
+.climas{display:flex;gap:4px;margin-top:6px}.climas button{border:1px solid var(--linea);background:rgba(255,255,255,.7);border-radius:8px;padding:2px 6px;cursor:pointer;font-size:14px}
+.climas button[aria-pressed="true"]{background:#fff;border-color:var(--azul)}
+/* Recuadros de la derecha, como en un juego */
+.misiones{top:76px;right:14px;width:270px;display:flex;flex-direction:column;gap:10px}
+.mision{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;border-radius:18px;padding:11px 12px;cursor:pointer;text-align:left;border:1px solid rgba(255,255,255,.75);width:100%;transition:transform .2s cubic-bezier(.2,.9,.3,1.4)}
+.mision:hover,.mision:focus-visible{transform:translateX(-4px)}.mision:focus-visible{outline:2px solid var(--azul)}
+.mision .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.mision b{display:block;font-size:14px}.mision span{font-size:12.5px;color:var(--suave);display:block;line-height:1.3}
+.mision em{font-style:normal;background:var(--melo);color:#fff;border-radius:999px;padding:1px 7px;font-size:12px;font-weight:700}
+.barra-prog{height:5px;border-radius:5px;background:rgba(36,33,58,.1);margin-top:5px;overflow:hidden}.barra-prog i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--melo),var(--rosa))}
+/* Aviso de la sala en la que estás */
+.puerta{left:50%;bottom:24px;transform:translateX(-50%);border-radius:999px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;font-size:14px;opacity:0;pointer-events:none}
+.puerta.ver{opacity:1;pointer-events:auto}
+.puerta button{border:0;cursor:pointer;background:var(--azul);color:#fff;font-weight:600;border-radius:999px;padding:8px 14px;box-shadow:0 3px 0 #2d5470}
+.ayuda{left:14px;bottom:18px;font-size:12.5px;color:var(--suave);border-radius:999px;padding:6px 12px}
+.ayuda.fuera{opacity:0}
+.pumtxt{position:fixed;z-index:6;pointer-events:none;font:800 20px 'Bricolage Grotesque',Inter;color:#e2553f;text-shadow:0 2px 0 #fff;transform:translate(-50%,-100%);animation:pum .8s ease-out forwards}@keyframes pum{0%{opacity:0;margin-top:6px;scale:.6}25%{opacity:1;scale:1.15}100%{opacity:0;margin-top:-26px;scale:1}}
+.sonido{right:110px;bottom:18px;border:0;cursor:pointer;border-radius:999px;padding:6px 12px;font-size:12.5px}
+.volver{right:14px;bottom:18px;font-size:12.5px;text-decoration:none;border-radius:999px;padding:6px 12px;color:var(--tinta)}
+/* Menú: el mundo se queda quieto detrás */
+.velo{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .3s}
+body.menu .velo{opacity:1;pointer-events:auto}
+.panel{width:min(980px,100%);height:min(640px,100%);border-radius:26px;display:grid;grid-template-columns:220px 1fr;overflow:hidden;background:rgba(251,248,242,.94);transform:scale(.96) translateY(10px);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+body.menu .panel{transform:none}
+.pestanas{background:rgba(36,33,58,.04);padding:18px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--linea)}
+.pestanas .t{font:700 22px 'Bricolage Grotesque',Inter;letter-spacing:-.03em;padding:4px 10px 12px}
+.pestanas button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:12px;font-weight:600;font-size:14.5px;cursor:pointer;display:flex;gap:10px;align-items:center;color:var(--suave)}
+.pestanas button[aria-selected="true"]{background:#fff;color:var(--tinta);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.pestanas .tecla{margin-top:auto;font-size:12px;color:var(--suave);padding:8px 12px}
+.pestanas kbd{font:600 11px Inter;border:1px solid var(--linea);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:#fff}
+.contenido{position:relative;overflow:auto;padding:26px 30px}
+.cerrar{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--linea);background:#fff;cursor:pointer;font-size:18px}
+.contenido h2{font:700 26px 'Bricolage Grotesque',Inter;letter-spacing:-.03em;margin:0 0 4px}
+.contenido .sub{color:var(--suave);margin:0 0 18px}
+.posits{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.posit{border-radius:14px;padding:12px;font-size:13.5px;min-height:110px}.posit small{display:block;margin-top:8px;color:var(--suave)}
+.lista a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;color:inherit;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--linea);margin-bottom:8px}
+.lista a span{color:var(--suave);font-size:13px}.lista a em{font-style:normal;background:var(--melo);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;font-weight:700;align-self:center}
+.entrada{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px 16px;margin-bottom:10px}.entrada .meta{font-size:12.5px;color:var(--suave)}
+.letras{display:flex;gap:6px;margin:14px 0}.letras i{width:40px;height:46px;border-radius:10px;border:2px solid var(--linea);background:#fff}
+.boton{display:inline-block;background:var(--azul);color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:12px;box-shadow:0 3px 0 #2d5470;border:0;cursor:pointer}
+@media (max-width:860px){
+  .arriba{top:10px;left:10px;right:10px;flex-wrap:wrap}
+  .logo{font-size:18px;padding:6px 12px 9px}.aqui{display:none}
+  .espacios{order:3;flex-basis:100%;justify-content:flex-start}
+  .tiempo{top:auto;bottom:118px;left:10px;max-width:220px;padding:8px 10px}.tiempo .ico{font-size:24px}.climas{display:none}
+  .misiones{top:auto;bottom:10px;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;scrollbar-width:none}
+  .mision{flex:0 0 200px;grid-template-columns:34px 1fr auto;padding:9px 10px}.mision .ic{width:34px;height:34px}
+  .puerta{bottom:auto;top:110px}.ayuda,.volver{display:none}
+  .velo{padding:0}.panel{border-radius:0;height:100%;grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .pestanas{flex-direction:row;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--linea)}.pestanas .t,.pestanas .tecla{display:none}
+  .pestanas button{white-space:nowrap}.contenido{padding:20px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="mundo" aria-hidden="true"></div>
+
+<header class="hud arriba">
+  <div class="logo cristal">Alumniverse</div>
+  <div class="aqui cristal" id="aqui"><i></i><span>Pasillo</span></div>
+  <nav class="espacios" aria-label="Espacios" id="espacios"></nav>
+  <button class="gente cristal" data-abrir="gente"><span class="caras"><span style="background:#c8b3df"></span><span style="background:#b8d9ce"></span><span style="background:#f4d8a5"></span></span><span id="nGente">5 en la red</span></button>
+  <button class="yo" data-abrir="yo" aria-label="Tu perfil y avisos">T<b>3</b></button>
+</header>
+
+<section class="hud tiempo cristal" aria-label="El tiempo de la comunidad">
+  <div class="ico" id="tIco">⛅</div>
+  <div><b>El tiempo de la red</b><span id="tTxt">Claros y nubes: bastante movimiento.</span>
+    <div class="climas" role="group" aria-label="Probar otro tiempo (solo en el boceto)"><button data-t="sol">☀️</button><button data-t="nubes" aria-pressed="true">⛅</button><button data-t="lluvia">🌧️</button><button data-t="tormenta">⛈️</button></div></div>
+</section>
+
+<aside class="hud misiones" aria-label="Lo de hoy">
+  <button class="mision cristal" data-abrir="tablon"><span class="ic" style="background:#f9e3c8">📌</span><span><b>El tablón</b><span>3 pósits nuevos</span></span><em>3</em></button>
+  <button class="mision cristal" data-abrir="reto"><span class="ic" style="background:#e6dcf2">⚡</span><span><b>Reto relámpago</b><span>2 de 5 preguntas</span><span class="barra-prog"><i></i></span></span></button>
+  <button class="mision cristal" data-abrir="palabra"><span class="ic" style="background:#d9ede4">🔤</span><span><b>La palabra del día</b><span>Nadie la ha sacado aún</span></span></button>
+  <button class="mision cristal" data-abrir="muro"><span class="ic" style="background:#f6d9d6">💬</span><span><b>Lo último</b><span>Adverbio Sereno, en la Biblioteca</span></span><em>5</em></button>
+</aside>
+
+<div class="hud puerta cristal" id="puerta"><span id="puertaTxt">Estás en la Biblioteca</span><button id="puertaBtn">Abrir</button></div>
+<div class="hud ayuda cristal" id="ayuda">Flechas, o toca y mantén para andar · Tab para los recuadros</div>
+<button class="hud sonido cristal" id="sonido" aria-pressed="true">🔊 Sonido</button>
+<a class="hud volver cristal" href="index.html">← Bocetos · 9</a>
+
+<div class="velo" id="velo" role="dialog" aria-modal="true" aria-labelledby="mTitulo">
+  <div class="panel cristal">
+    <nav class="pestanas" role="tablist" id="pestanas"><div class="t">Alumniverse</div>
+      <button role="tab" data-p="tablon">📌 El tablón</button><button role="tab" data-p="espacios">🚪 Espacios</button><button role="tab" data-p="muro">💬 Lo último</button>
+      <button role="tab" data-p="gente">👥 Gente</button><button role="tab" data-p="reto">⚡ Reto</button><button role="tab" data-p="palabra">🔤 Palabra</button><button role="tab" data-p="yo">🎒 Tú</button>
+      <div class="tecla"><kbd>Esc</kbd> para volver al mundo</div></nav>
+    <div class="contenido" id="contenido"><button class="cerrar" id="cerrar" aria-label="Cerrar y volver al mundo">✕</button><div id="cuerpo"></div></div>
+  </div>
+</div>
+
+<script type="module">
+import { crearFacultad, webglOk, SALAS } from './facultad.js';
+const $ = s => document.querySelector(s);
+const ESP = SALAS.map(s => ({ id: s.id, name: s.name, n: s.nuevas }));
+$('#espacios').innerHTML = ESP.map(e => `<button class="cristal" data-abrir="espacios" data-esp="${e.id}">${e.name}${e.n ? `<em>${e.n}</em>` : ''}</button>`).join('');
+
+// Contenido de cada pestaña (inventado)
+const P = {
+  tablon: () => `<h2 id="mTitulo">El tablón</h2><p class="sub">Avisos de la facultad y notas de la gente.</p><div class="posits">
+    <div class="posit" style="background:#f9e3c8">¿Alguien ha hecho el Erasmus en Bolonia? Busco piso para febrero.<small>Erasmus · Morfema Curioso</small></div>
+    <div class="posit" style="background:#e6dcf2">Grupo de estudio de Fonética: jueves a las 17 h en la biblioteca.<small>Biblioteca · Adverbio Sereno</small></div>
+    <div class="posit" style="background:#d9ede4">Recomiendo el pódcast «Palabra de lingüista» para el tren.<small>Aula magna · Sílaba Tónica</small></div>
+    <div class="posit" style="background:#f6d9d6">¿Qué te gustaría encontrar aquí?<small>Coordinación</small></div></div><p style="margin-top:18px"><a class="boton" href="#">✎ Dejar un pósit</a></p>`,
+  espacios: id => `<h2 id="mTitulo">Espacios</h2><p class="sub">Cada sala de la facultad es un espacio de la red.</p><div class="lista">` +
+    ESP.map(e => `<a href="#" ${e.id === id ? 'style="outline:2px solid #3f6d8c"' : ''}><b>${e.name}</b>${e.n ? `<em>${e.n} nuevas</em>` : '<span>al día</span>'}</a>`).join('') + `</div>`,
+  muro: () => `<h2 id="mTitulo">Lo último</h2><p class="sub">Lo que se ha escrito en la red hoy.</p>
+    <div class="entrada"><b>Adverbio Sereno</b> <span class="meta">· Biblioteca · hace 2 h</span><p>Dejo un resumen de los capítulos 3 y 4 del manual de Sintaxis, por si os sirve para el parcial.</p><span class="meta">Comentar · Me gusta (4)</span></div>
+    <div class="entrada"><b>Sílaba Tónica</b> <span class="meta">· El patio · ayer</span><p>¡Voy por 12 puntos en la palabra del día! ¿Quién me gana?</p><span class="meta">Comentar (3) · Me gusta (2)</span></div>`,
+  gente: () => `<h2 id="mTitulo">Gente</h2><p class="sub">Quién anda hoy por la red.</p><div class="lista">
+    <a href="#"><b>Adverbio Sereno</b><span>3.º · en la Biblioteca</span></a><a href="#"><b>Sílaba Tónica</b><span>2.º · en El patio</span></a><a href="#"><b>Morfema Curioso</b><span>4.º · en la Cafetería</span></a><a href="#"><b>Gerundio Ágil</b><span>egresada · en Empleo</span></a><a href="#"><b>Prefijo Alegre</b><span>1.º · en la Cafetería</span></a></div>`,
+  reto: () => `<h2 id="mTitulo">Reto relámpago</h2><p class="sub">Preguntas cortas · 1 punto por acierto · llevas 2 de 5.</p><div class="entrada"><b>¿Cuántas academias elaboraron la Nueva gramática?</b><p class="meta">Elige una respuesta</p></div><a class="boton" href="#">Responder</a>`,
+  palabra: () => `<h2 id="mTitulo">La palabra del día</h2><p class="sub">Una palabra de la lingüística de 8 letras. Nadie la ha sacado todavía.</p><div class="letras"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><a class="boton" href="#">Jugar</a>`,
+  yo: () => `<h2 id="mTitulo">Tú</h2><p class="sub">Tus avisos, tus apuntes y cómo apareces.</p><div class="lista"><a href="#"><b>3 avisos nuevos</b><span>Te han respondido en la Cafetería</span></a><a href="#"><b>Tu mochila</b><span>14 apuntes (puntos) · Sala de Honor</span></a><a href="#"><b>Ajustes</b><span>Perfil, privacidad y avisos</span></a></div>`,
+};
+let f = null, anterior = null;
+function abrir(p, extra) {
+  anterior = document.activeElement; document.body.classList.add('menu'); f && f.congelar(true);
+  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p));
+  $('#cuerpo').innerHTML = P[p](extra); $('#cerrar').focus();
+}
+function cerrar() { document.body.classList.remove('menu'); f && f.congelar(false); anterior && anterior.focus && anterior.focus(); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-abrir]'); if (b) abrir(b.dataset.abrir, b.dataset.esp); const t = e.target.closest('[role=tab]'); if (t) abrir(t.dataset.p); });
+$('#cerrar').onclick = cerrar; $('#velo').addEventListener('click', e => { if (e.target.id === 'velo') cerrar(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu')) cerrar(); });
+
+// El tiempo de la comunidad: sale de la actividad de la red (aquí, elegible para probar)
+const TXT = { sol: ['☀️', 'Despejado: mucha actividad y buen ambiente.'], nubes: ['⛅', 'Claros y nubes: bastante movimiento.'], lluvia: ['🌧️', 'Lluvia: poca actividad, semana de exámenes.'], tormenta: ['⛈️', 'Tormenta: muchas dudas sin responder.'] };
+function ponerTiempo(t) { $('#tIco').textContent = TXT[t][0]; $('#tTxt').textContent = TXT[t][1]; document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); f && f.tiempo(t); }
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => ponerTiempo(b.dataset.t));
+
+const GENTE = [
+  { nombre: 'Adverbio Sereno', sala: 'biblio', color: '#c8b3df' }, { nombre: 'Sílaba Tónica', sala: 'patio', color: '#b8d9ce' },
+  { nombre: 'Morfema Curioso', sala: 'cafe', color: '#f4d8a5' }, { nombre: 'Gerundio Ágil', sala: 'empleo', color: '#b9cde0' }, { nombre: 'Prefijo Alegre', sala: 'cafe', color: '#f2a7a3' },
+];
+let salaActual = null, ac = null, conSonido = true;
+const FRASES = ['¡Pum!'];
+function pum(p) {
+  const d = document.createElement('div'); d.className = 'pumtxt'; d.textContent = FRASES[Math.floor(Math.random() * FRASES.length)]; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 900);
+  if (!conSonido) return;
+  try { ac = ac || new AudioContext(); const t = ac.currentTime, os = ac.createOscillator(), g = ac.createGain(); os.type = 'triangle'; os.frequency.setValueAtTime(220, t); os.frequency.exponentialRampToValueAtTime(90, t + .18); g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); os.connect(g).connect(ac.destination); os.start(t); os.stop(t + .26); } catch {}
+}
+$('#sonido').onclick = () => { conSonido = !conSonido; $('#sonido').setAttribute('aria-pressed', conSonido); $('#sonido').textContent = conSonido ? '🔊 Sonido' : '🔇 Sin sonido'; };
+if (webglOk()) {
+  f = crearFacultad($('#mundo'), { jugar: true, vista: 'juego', aqui: 'ninguna', paseantes: 4, presentes: GENTE, tiempo: 'nubes',
+    vistas: { juego: { look: [0, 0, .1], dir: [6, 12, 11], fov: 30, ancho: 19, alto: 13 } },
+    onChoque: p => pum(p),
+    onPaso: () => $('#ayuda').classList.add('fuera'),
+    onSala: s => { salaActual = s; $('#aqui span').textContent = s ? s.name : 'Pasillo'; const p = $('#puerta'); if (s) { $('#puertaTxt').textContent = 'Estás en ' + s.name + (s.nuevas ? ' · ' + s.nuevas + ' nuevas' : ''); p.classList.add('ver'); } else p.classList.remove('ver'); } });
+  $('#puertaBtn').onclick = () => salaActual && abrir('espacios', salaActual.id);
+}
+ponerTiempo('nubes');
+</script></body></html>
