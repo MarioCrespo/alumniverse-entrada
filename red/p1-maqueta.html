@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Maqueta en el hall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>.hall.maqueta{padding:0;overflow:hidden}.hall .cab{padding:18px 20px 6px}
+#maqueta{position:relative;height:330px;background:#c7dba8}#maqueta canvas{display:block;width:100%;height:100%}
+#bocadillo{position:absolute;pointer-events:none;transform:translate(-50%,-110%);background:#fff;color:#24213a;font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px;box-shadow:0 6px 20px rgba(40,40,60,.18);opacity:0;transition:opacity .15s;white-space:nowrap}
+#bocadillo.ver{opacity:1}#bocadillo em{font-style:normal;color:#c46a2c}
+.salas{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 16px}
+.salas a{text-decoration:none;font-size:13.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--linea);background:var(--crema)}
+.salas a.nueva::after{content:attr(data-n);margin-left:6px;background:var(--melo);color:#fff;border-radius:999px;padding:0 6px;font-size:12px;font-weight:700}
+.salas a:focus-visible,.salas a.luz{outline:2px solid var(--azul);outline-offset:1px}
+@media(max-width:860px){#maqueta{height:230px}}</style></head><body>
+<header class="barra"><span class="logo">Alumniverse</span><nav><a class="on" href="#">Inicio</a><a href="#">Espacios</a><a href="#">Personas</a><a href="#">El taller</a></nav><span class="yo" aria-label="Tu perfil">T</span></header>
+<main class="pagina"><div class="principal"><section class="carta hall maqueta"><div class="cab"><div class="etiq">Alumniverse UCA</div><h1>El hall de la facultad</h1>
+<p class="sub" style="margin:0">Las salas con luz tienen novedades. Toca una para entrar.</p></div>
+<div id="maqueta" aria-hidden="true"><div id="bocadillo"></div></div><nav class="salas" id="salas" aria-label="Salas de la facultad"></nav></section><section class="carta"><h2>El tablón</h2><p class="sub">Avisos de la facultad y notas de la gente.</p><div class="posits">
+<div class="posit" style="background:#f9e3c8">¿Alguien ha hecho el Erasmus en Bolonia? Busco piso para febrero.<small>Erasmus · Morfema Curioso</small></div>
+<div class="posit" style="background:#e6dcf2">Grupo de estudio de Fonética: jueves a las 17 h en la biblioteca.<small>Biblioteca · Adverbio Sereno</small></div>
+<div class="posit" style="background:#d9ede4">Recomiendo el pódcast «Palabra de lingüista» para el viaje en tren.<small>Aula magna · Sílaba Tónica</small></div>
+<div class="posit" style="background:#f6d9d6">¿Qué te gustaría encontrar aquí?<small>Otros · Coordinación</small></div>
+</div></section><section class="carta"><h2>Las puertas</h2><p class="sub">Cada espacio de la red, con un clic.</p><div class="puertas">
+<div><h3>Para aprender</h3><a href="#"><b>Aula magna</b><span>Conferencias y recomendaciones</span></a><a href="#"><b>Biblioteca</b><span>Lecturas de interés lingüístico</span></a><a href="#"><b>Conserjería</b><span>Cómo funciona la red</span></a><a href="#"><b>Proyectos y TFG</b><span>Proyectos, TFG y TFM</span></a></div>
+<div><h3>Para conectar</h3><a href="#"><b>Cafetería</b><span>Dudas, avisos y charla</span></a><a href="#"><b>Aportaciones a la web</b><span>Lo que dejamos a los que vienen</span></a><a href="#"><b>Empleo y prácticas</b><span>Oportunidades del ámbito</span></a><a href="#"><b>Iniciación a la investigación</b><span>Congresos y coloquios</span></a></div>
+<div><h3>Para jugar y crear</h3><a href="#"><b>El patio</b><span>Lugar de juegos</span></a><a href="#"><b>El taller</b><span>Juegos, preguntas y retos</span></a><a href="#"><b>Tablón</b><span>Avisos importantes</span></a></div>
+</div></section><section class="carta"><div class="entrada"><span class="av" style="background:#c8b3df"></span><div><b>Adverbio Sereno</b> <span class="meta">· Biblioteca · hace 2 h</span>
+<p>Dejo un resumen de los capítulos 3 y 4 del manual de Sintaxis, por si os sirve para el parcial.</p><span class="meta">Comentario · Me gusta (4)</span></div></div></section>
+<section class="carta"><div class="entrada"><span class="av" style="background:#b8d9ce"></span><div><b>Sílaba Tónica</b> <span class="meta">· El patio · ayer</span>
+<p>¡Voy por 12 puntos en la palabra del día! ¿Quién me gana?</p><span class="meta">Comentario (3) · Me gusta (2)</span></div></div></section></div><aside class="lateral">
+<section class="carta"><div class="etiq">El tiempo de la red</div><div class="tiempo" aria-hidden="true">⛅</div><p style="margin:0">Hoy: claros y nubes en la red.</p></section>
+<section class="carta"><div class="etiq">La palabra del día</div><p style="margin:6px 0 0">Una palabra de la lingüística de 8 letras.</p><div class="palabra" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="boton" id="jugarPalabra">Jugar</button></section>
+</aside></main><a class="nota-boceto" href="index.html">← Bocetos · 1 · Maqueta en el hall</a>
+<script type="module">import { crearFacultad, SALAS, webglOk } from './facultad.js';
+const nav = document.getElementById('salas'), bo = document.getElementById('bocadillo');
+for (const s of SALAS) { const a = document.createElement('a'); a.href = '#'; a.textContent = s.name; a.dataset.id = s.id; if (s.nuevas) { a.classList.add('nueva'); a.dataset.n = s.nuevas; } nav.appendChild(a); }
+if (webglOk()) {
+  const f = crearFacultad(document.getElementById('maqueta'), { aqui: 'biblio',
+    onHover: (s, p) => { nav.querySelectorAll('a').forEach(a => a.classList.toggle('luz', !!s && a.dataset.id === s.id)); if (!s) { bo.classList.remove('ver'); return; } bo.innerHTML = s.name + (s.nuevas ? ' · <em>' + s.nuevas + ' nuevas</em>' : ''); bo.style.left = p.x + 'px'; bo.style.top = p.y + 'px'; bo.classList.add('ver'); },
+    onClick: s => { bo.innerHTML = 'Abriendo ' + s.name + '…'; } });
+  nav.addEventListener('pointerover', e => { const a = e.target.closest('a'); if (a) f.marcar(a.dataset.id); });
+  nav.addEventListener('focusin', e => { const a = e.target.closest('a'); if (a) f.marcar(a.dataset.id); });
+  nav.addEventListener('pointerleave', () => f.marcar(null));
+} else document.getElementById('maqueta').style.display = 'none';</script></body></html>

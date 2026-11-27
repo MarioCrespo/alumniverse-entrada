@@ -1,0 +1,66 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Compañero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+#comp{position:fixed;right:18px;bottom:14px;z-index:40;width:120px;height:140px;border:0;padding:0;background:none;cursor:pointer;border-radius:24px}
+#comp canvas{width:100%;height:100%;display:block}
+#comp:focus-visible{outline:2px solid #3f6d8c}
+#bocata{position:fixed;right:126px;bottom:96px;z-index:41;background:#fff;color:#24213a;font-weight:600;font-size:14px;padding:8px 13px;border-radius:16px 16px 4px 16px;box-shadow:0 8px 24px rgba(40,40,60,.18);opacity:0;transform:translateY(6px);transition:.2s;pointer-events:none}
+#bocata.ver{opacity:1;transform:none}
+#mochila{position:fixed;right:18px;bottom:160px;z-index:42;width:290px;background:var(--carta);border:1px solid var(--linea);border-radius:20px;padding:16px 18px;box-shadow:0 20px 50px -20px rgba(30,20,60,.35);display:none}
+#mochila.ver{display:block}#mochila h3{margin:0 0 8px;font:700 18px 'Bricolage Grotesque',Inter}
+#mochila ul{list-style:none;margin:0 0 10px;padding:0}#mochila li{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--linea);font-size:13.5px}
+#mochila li i{width:14px;height:18px;border-radius:3px;flex:none}
+.prueba{display:flex;flex-wrap:wrap;gap:8px}.prueba button{background:var(--crema);color:var(--tinta);border:1px solid var(--linea);border-radius:12px;padding:8px 12px;font:500 13.5px Inter;cursor:pointer}</style></head><body>
+<header class="barra"><span class="logo">Alumniverse</span><nav><a class="on" href="#">Inicio</a><a href="#">Espacios</a><a href="#">Personas</a><a href="#">El taller</a></nav><span class="yo" aria-label="Tu perfil">T</span></header>
+<main class="pagina"><div class="principal"><section class="carta hall"><div class="etiq">Alumniverse UCA</div><h1>El hall de la facultad</h1>
+<p class="sub">Aquí empieza todo: lo que pasa hoy, lo que han dejado en el tablón y las puertas de cada sitio.</p></section><section class="carta"><h2>El tablón</h2><p class="sub">Avisos de la facultad y notas de la gente.</p><div class="posits">
+<div class="posit" style="background:#f9e3c8">¿Alguien ha hecho el Erasmus en Bolonia? Busco piso para febrero.<small>Erasmus · Morfema Curioso</small></div>
+<div class="posit" style="background:#e6dcf2">Grupo de estudio de Fonética: jueves a las 17 h en la biblioteca.<small>Biblioteca · Adverbio Sereno</small></div>
+<div class="posit" style="background:#d9ede4">Recomiendo el pódcast «Palabra de lingüista» para el viaje en tren.<small>Aula magna · Sílaba Tónica</small></div>
+<div class="posit" style="background:#f6d9d6">¿Qué te gustaría encontrar aquí?<small>Otros · Coordinación</small></div>
+</div></section><section class="carta"><h2>Las puertas</h2><p class="sub">Cada espacio de la red, con un clic.</p><div class="puertas">
+<div><h3>Para aprender</h3><a href="#"><b>Aula magna</b><span>Conferencias y recomendaciones</span></a><a href="#"><b>Biblioteca</b><span>Lecturas de interés lingüístico</span></a><a href="#"><b>Conserjería</b><span>Cómo funciona la red</span></a><a href="#"><b>Proyectos y TFG</b><span>Proyectos, TFG y TFM</span></a></div>
+<div><h3>Para conectar</h3><a href="#"><b>Cafetería</b><span>Dudas, avisos y charla</span></a><a href="#"><b>Aportaciones a la web</b><span>Lo que dejamos a los que vienen</span></a><a href="#"><b>Empleo y prácticas</b><span>Oportunidades del ámbito</span></a><a href="#"><b>Iniciación a la investigación</b><span>Congresos y coloquios</span></a></div>
+<div><h3>Para jugar y crear</h3><a href="#"><b>El patio</b><span>Lugar de juegos</span></a><a href="#"><b>El taller</b><span>Juegos, preguntas y retos</span></a><a href="#"><b>Tablón</b><span>Avisos importantes</span></a></div>
+</div></section><section class="carta"><div class="entrada"><span class="av" style="background:#c8b3df"></span><div><b>Adverbio Sereno</b> <span class="meta">· Biblioteca · hace 2 h</span>
+<p>Dejo un resumen de los capítulos 3 y 4 del manual de Sintaxis, por si os sirve para el parcial.</p><span class="meta">Comentario · Me gusta (4)</span></div></div></section>
+<section class="carta"><div class="entrada"><span class="av" style="background:#b8d9ce"></span><div><b>Sílaba Tónica</b> <span class="meta">· El patio · ayer</span>
+<p>¡Voy por 12 puntos en la palabra del día! ¿Quién me gana?</p><span class="meta">Comentario (3) · Me gusta (2)</span></div></div></section></div><aside class="lateral"><section class="carta"><div class="etiq">Solo en el boceto</div><p style="margin:6px 0 10px">Simula lo que harías en la red para ver cómo reacciona tu compañero:</p>
+<div class="prueba"><button data-ev="publicar">Publicar un pósit</button><button data-ev="responder">Responder a alguien</button><button data-ev="acertar">Acertar la palabra</button></div></section>
+<section class="carta"><div class="etiq">El tiempo de la red</div><div class="tiempo" aria-hidden="true">⛅</div><p style="margin:0">Hoy: claros y nubes en la red.</p></section>
+<section class="carta"><div class="etiq">La palabra del día</div><p style="margin:6px 0 0">Una palabra de la lingüística de 8 letras.</p><div class="palabra" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="boton" id="jugarPalabra">Jugar</button></section>
+</aside></main><a class="nota-boceto" href="index.html">← Bocetos · 3 · Compañero</a><button id="comp" aria-label="Tu compañero: abrir la mochila"></button><div id="bocata" role="status" aria-live="polite"></div>
+<div id="mochila"><h3>Tu mochila</h3><ul id="apuntes"><li><i style="background:#c8b3df"></i>Apunte de la Biblioteca · 3 puntos</li><li><i style="background:#b8d9ce"></i>Reto relámpago · 2 puntos</li></ul><a class="boton" href="#">Ver la Sala de Honor</a></div>
+<script type="module">import * as THREE from 'three'; import { webglOk } from './facultad.js';
+const host = document.getElementById('comp'), bo = document.getElementById('bocata'), mo = document.getElementById('mochila');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let salto = 0, cafe = null, nota = null;
+function decir(t) { bo.textContent = t; bo.classList.add('ver'); clearTimeout(decir.t); decir.t = setTimeout(() => bo.classList.remove('ver'), 2200); }
+host.addEventListener('click', () => mo.classList.toggle('ver'));
+if (webglOk()) {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(120, 140); r.toneMapping = THREE.ACESFilmicToneMapping; host.appendChild(r.domElement);
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 120 / 140, .1, 50); cam.position.set(2.2, 2.2, 4.2); cam.lookAt(0, .75, 0);
+  sc.add(new THREE.HemisphereLight('#fffaf0', '#c9b9a8', 1.8)); const d = new THREE.DirectionalLight('#fff1dc', 1.6); d.position.set(3, 5, 4); sc.add(d);
+  const m = c => new THREE.MeshStandardMaterial({ color: c, flatShading: true });
+  const g = new THREE.Group(); sc.add(g);
+  const sombra = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .12 })); sombra.rotation.x = -Math.PI / 2; sc.add(sombra);
+  const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(.27, .32, .82, 8), m('#ff8a6b')); cuerpo.position.y = .68; g.add(cuerpo);
+  const cabeza = new THREE.Mesh(new THREE.IcosahedronGeometry(.29, 1), m('#f3d9c0')); cabeza.position.y = 1.27; g.add(cabeza);
+  const mochila = new THREE.Mesh(new THREE.BoxGeometry(.38, .46, .2), m('#3f6d8c')); mochila.position.set(0, .74, -.3); g.add(mochila);
+  cafe = new THREE.Mesh(new THREE.CylinderGeometry(.09, .07, .18, 10), m('#f4f1ea')); cafe.position.set(.36, .78, .16); cafe.visible = false; g.add(cafe);
+  nota = new THREE.Mesh(new THREE.BoxGeometry(.22, .28, .03), m('#c8b3df')); nota.visible = false; g.add(nota);
+  const clk = new THREE.Clock();
+  (function bucle() { requestAnimationFrame(bucle); const t = clk.getElapsedTime(), dt = clk.getDelta();
+    salto = Math.max(0, salto - 1 / 40); const y = reduced ? 0 : Math.sin(salto * Math.PI) * .45;
+    g.position.y = y; g.rotation.y = reduced ? -.3 : -.3 + Math.sin(t * .7) * .25; cuerpo.scale.y = 1 + (reduced ? 0 : Math.sin(t * 2.2) * .015);
+    sombra.scale.setScalar(1 - y * .6);
+    if (nota.visible) { nota.userData.k = (nota.userData.k || 0) + 1 / 45; const k = Math.min(1, nota.userData.k); nota.position.set(.1 * (1 - k), 1.9 - k * 1.1, .2 - k * .5); nota.rotation.z = k * 3; if (k >= 1) nota.visible = false; }
+    r.render(sc, cam); })();
+} else host.textContent = '🎒';
+const REAC = { publicar: () => { salto = 1; decir('¡Publicado!'); }, responder: () => { if (cafe) cafe.visible = true; decir('Te invito a un café ☕'); setTimeout(() => cafe && (cafe.visible = false), 4000); },
+  acertar: () => { if (nota) { nota.visible = true; nota.userData.k = 0; } salto = 1; decir('+1 apunte a la mochila'); const li = document.createElement('li'); li.innerHTML = '<i style="background:#f4d8a5"></i>Palabra del día · 1 punto'; document.getElementById('apuntes').prepend(li); } };
+document.querySelectorAll('[data-ev]').forEach(b => b.addEventListener('click', () => REAC[b.dataset.ev]()));
+document.getElementById('jugarPalabra').addEventListener('click', () => REAC.acertar());</script></body></html>

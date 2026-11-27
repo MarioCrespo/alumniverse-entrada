@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Ventana al patio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+.ventana{padding:0;overflow:hidden}.ventana .cab{padding:14px 18px 4px}
+#patio{height:200px;position:relative;cursor:pointer;background:#c7dba8}#patio canvas{display:block;width:100%;height:100%}
+.ventana .pie{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px 16px}
+.ventana .pie p{margin:0;font-size:13.5px;color:var(--suave)}</style></head><body>
+<header class="barra"><span class="logo">Alumniverse</span><nav><a class="on" href="#">Inicio</a><a href="#">Espacios</a><a href="#">Personas</a><a href="#">El taller</a></nav><span class="yo" aria-label="Tu perfil">T</span></header>
+<main class="pagina"><div class="principal"><section class="carta hall"><div class="etiq">Alumniverse UCA</div><h1>El hall de la facultad</h1>
+<p class="sub">Aquí empieza todo: lo que pasa hoy, lo que han dejado en el tablón y las puertas de cada sitio.</p></section><section class="carta"><h2>El tablón</h2><p class="sub">Avisos de la facultad y notas de la gente.</p><div class="posits">
+<div class="posit" style="background:#f9e3c8">¿Alguien ha hecho el Erasmus en Bolonia? Busco piso para febrero.<small>Erasmus · Morfema Curioso</small></div>
+<div class="posit" style="background:#e6dcf2">Grupo de estudio de Fonética: jueves a las 17 h en la biblioteca.<small>Biblioteca · Adverbio Sereno</small></div>
+<div class="posit" style="background:#d9ede4">Recomiendo el pódcast «Palabra de lingüista» para el viaje en tren.<small>Aula magna · Sílaba Tónica</small></div>
+<div class="posit" style="background:#f6d9d6">¿Qué te gustaría encontrar aquí?<small>Otros · Coordinación</small></div>
+</div></section><section class="carta"><h2>Las puertas</h2><p class="sub">Cada espacio de la red, con un clic.</p><div class="puertas">
+<div><h3>Para aprender</h3><a href="#"><b>Aula magna</b><span>Conferencias y recomendaciones</span></a><a href="#"><b>Biblioteca</b><span>Lecturas de interés lingüístico</span></a><a href="#"><b>Conserjería</b><span>Cómo funciona la red</span></a><a href="#"><b>Proyectos y TFG</b><span>Proyectos, TFG y TFM</span></a></div>
+<div><h3>Para conectar</h3><a href="#"><b>Cafetería</b><span>Dudas, avisos y charla</span></a><a href="#"><b>Aportaciones a la web</b><span>Lo que dejamos a los que vienen</span></a><a href="#"><b>Empleo y prácticas</b><span>Oportunidades del ámbito</span></a><a href="#"><b>Iniciación a la investigación</b><span>Congresos y coloquios</span></a></div>
+<div><h3>Para jugar y crear</h3><a href="#"><b>El patio</b><span>Lugar de juegos</span></a><a href="#"><b>El taller</b><span>Juegos, preguntas y retos</span></a><a href="#"><b>Tablón</b><span>Avisos importantes</span></a></div>
+</div></section><section class="carta"><div class="entrada"><span class="av" style="background:#c8b3df"></span><div><b>Adverbio Sereno</b> <span class="meta">· Biblioteca · hace 2 h</span>
+<p>Dejo un resumen de los capítulos 3 y 4 del manual de Sintaxis, por si os sirve para el parcial.</p><span class="meta">Comentario · Me gusta (4)</span></div></div></section>
+<section class="carta"><div class="entrada"><span class="av" style="background:#b8d9ce"></span><div><b>Sílaba Tónica</b> <span class="meta">· El patio · ayer</span>
+<p>¡Voy por 12 puntos en la palabra del día! ¿Quién me gana?</p><span class="meta">Comentario (3) · Me gusta (2)</span></div></div></section></div><aside class="lateral"><section class="carta ventana"><div class="cab"><div class="etiq">El patio, ahora</div></div><div id="patio" aria-hidden="true"></div>
+<div class="pie"><p>Hoy han jugado 4 personas.<br>Hay 2 apuntes perdidos.</p><a class="boton" href="../mundo/">Pasear</a></div></section>
+<section class="carta"><div class="etiq">El tiempo de la red</div><div class="tiempo" aria-hidden="true">⛅</div><p style="margin:0">Hoy: claros y nubes en la red.</p></section>
+<section class="carta"><div class="etiq">La palabra del día</div><p style="margin:6px 0 0">Una palabra de la lingüística de 8 letras.</p><div class="palabra" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="boton" id="jugarPalabra">Jugar</button></section>
+</aside></main><a class="nota-boceto" href="index.html">← Bocetos · 4 · Ventana al patio</a>
+<script type="module">import { crearFacultad, webglOk } from './facultad.js';
+const h = document.getElementById('patio');
+if (webglOk()) crearFacultad(h, { modo: 'patio', aqui: 'patio', onClick: () => location.href = '../mundo/' }); else h.style.display = 'none';</script></body></html>
