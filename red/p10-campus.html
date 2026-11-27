@@ -142,6 +142,26 @@ body.abierto .panel{transform:none}
 .navc{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--suave)}
 .navc button{border:1px solid var(--linea);background:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:15px}
 .navc .pt{display:flex;gap:4px}.navc .pt i{width:6px;height:6px;border-radius:50%;background:rgba(36,33,58,.18)}.navc .pt i.on{background:var(--melo);width:14px;border-radius:4px}
+
+/* Móvil: páginas de la hoja (Tu día · Tu equipo · Gente · Espacios) */
+.paginas{display:none}
+@media (max-width:760px){
+  .paginas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0;padding:0 4px}
+  .paginas::-webkit-scrollbar{display:none}
+  .paginas button{border:0;background:rgba(36,33,58,.06);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--suave)}
+  .paginas button[aria-selected="true"]{background:var(--tinta);color:#fff}
+  .dia .cab{flex-wrap:wrap}
+  .dia [data-pg]{display:none!important}
+  .dia[data-pagina="dia"] [data-pg="dia"],.dia[data-pagina="equipo"] [data-pg="equipo"],.dia[data-pagina="gente"] [data-pg="gente"],.dia[data-pagina="espacios"] [data-pg="espacios"]{display:block!important}
+  .dia.cambia>[data-pg]{animation:entra .28s cubic-bezier(.2,.9,.3,1)}
+  .dia.cambia.atras>[data-pg]{animation-name:entraAtras}
+  @keyframes entra{from{transform:translateX(36px);opacity:0}}@keyframes entraAtras{from{transform:translateX(-36px);opacity:0}}
+}
+.tarjeta-pg{padding:14px}
+.tarjeta-pg .quien{display:flex;gap:12px;align-items:center;margin-bottom:10px}.tarjeta-pg .av{width:44px;height:44px;border-radius:50%;flex:none}
+.tarjeta-pg b{display:block;font-size:15px}.tarjeta-pg small{color:var(--suave);font-size:12.5px}
+.tarjeta-pg textarea{width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;resize:none;background:#fff}
+.tarjeta-pg .acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 /* «Tu día en el campus»: recuadros de juego a la derecha (abajo en el móvil) */
 .dia{top:72px;right:14px;width:300px;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 160px);overflow:auto;scrollbar-width:thin}
 .dia .cab{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px}
@@ -172,7 +192,7 @@ body.abierto .panel{transform:none}
   .dia{height:62vh;height:62dvh;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding-top:0;padding-bottom:0;gap:10px}
   .dia .cab{position:sticky;top:0;z-index:2;background:rgba(251,248,242,.97);margin:0 -12px;padding:12px 16px 8px;border-radius:22px 22px 0 0}
   .dia .izqcol{display:contents}
-  .dia .mision,.dia .caja{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:56px;height:calc(62dvh - 128px);overflow:auto;transform-origin:50% 0;will-change:transform,opacity;flex-shrink:0}
+  .dia .mision,.dia .caja{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:118px;height:calc(62dvh - 190px);overflow:auto;transform-origin:50% 0;will-change:transform,opacity;flex-shrink:0}
   .dia .mision .dentro,.dia .caja .mas{display:block!important}
   .dia .mision>button .estado{display:none}
   .dia .mision,.dia .caja{opacity:1}
@@ -216,23 +236,23 @@ body.abierto .panel{transform:none}
 <button class="hud chip-izq cristal" id="chipIzq">🏆 Equipo y retos ocultos</button>
 <button class="hud lengueta cristal" id="lengueta" aria-label="Sacar el panel «Tu día»"><span>🎒</span><span class="v">Tu día</span><b id="nLeng">4</b></button>
 <aside class="hud izqcol" aria-label="Tu equipo y los retos ocultos">
-  <section class="caja cristal abierta" id="cajaEq"><div style="display:flex;align-items:center;gap:6px"><button class="cabeza" aria-expanded="true"><b>Equipo Morfema</b><span>2.º · este tema</span></button><button class="xpanel" id="xIzq" aria-label="Quitar el equipo y los retos ocultos">✕</button></div>
+  <section class="caja cristal abierta" id="cajaEq" data-pg="equipo"><div style="display:flex;align-items:center;gap:6px"><button class="cabeza" aria-expanded="true"><b>Equipo Morfema</b><span>2.º · este tema</span></button><button class="xpanel" id="xIzq" aria-label="Quitar el equipo y los retos ocultos">✕</button></div>
     <div class="mas"><div class="equipos" id="equipos"></div><p class="mini">Tus apuntes suman para tu equipo. La clasificación por personas está apagada: aquí no se compara a nadie.</p></div></section>
-  <section class="caja cristal abierta" id="cajaOc"><button class="cabeza" aria-expanded="true"><b>Retos ocultos</b><span id="ocCuenta">0 de 6</span></button>
+  <section class="caja cristal abierta" id="cajaOc" data-pg="equipo"><button class="cabeza" aria-expanded="true"><b>Retos ocultos</b><span id="ocCuenta">0 de 6</span></button>
     <div class="mas"><div class="ocultos" id="ocultos"></div><p class="pista-oculta" id="ocPista">Toca una casilla para ver su pista.</p></div></section>
 </aside>
 <div class="persona-tip cristal" id="ptip"></div>
 <div class="ficha cristal" id="ficha" role="dialog" aria-label="Compañero"><button class="x" id="fichaX" aria-label="Cerrar">✕</button><div class="quien"><span class="av" id="fAv"></span><div><b id="fNom"></b><small id="fEq"></small></div></div>
   <textarea id="fMsg" rows="2" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea><div class="acc"><button class="btn" id="fEnv">Mandar</button><button class="btn suave" id="fSal">👋 Saludar</button></div></div>
 <aside class="hud dia cristal" id="dia" aria-label="Tu día en el campus">
-  <div class="cab"><b>Tu día en el campus</b><span class="mochila" id="mochila" title="Tus apuntes (puntos)">🎒 <span id="nApuntes">14</span></span><button class="xpanel" id="xDia" aria-label="Quitar el panel «Tu día»">✕</button></div>
-  <div class="mision" data-m="sabias"><button aria-expanded="false"><span class="ic" style="background:#fdf0c8">💡</span><span><b>¿Sabías que…?</b><span class="s" id="sabTit">Un dato para descubrir hoy</span></span><span class="estado nuevo" id="sabEst">Nuevo</span></button>
+  <div class="cab"><b>Tu día en el campus</b><span class="mochila" id="mochila" title="Tus apuntes (puntos)">🎒 <span id="nApuntes">14</span></span><button class="xpanel" id="xDia" aria-label="Quitar el panel «Tu día»">✕</button><nav class="paginas" role="tablist" aria-label="Páginas"><button role="tab" data-ir="dia" aria-selected="true">Tu día</button><button role="tab" data-ir="equipo">Tu equipo</button><button role="tab" data-ir="gente">Gente</button><button role="tab" data-ir="espacios">Espacios</button></nav></div>
+  <div class="mision" data-m="sabias" data-pg="dia"><button aria-expanded="false"><span class="ic" style="background:#fdf0c8">💡</span><span><b>¿Sabías que…?</b><span class="s" id="sabTit">Un dato para descubrir hoy</span></span><span class="estado nuevo" id="sabEst">Nuevo</span></button>
     <div class="dentro carrusel" id="carSab"><div class="hoja"><p id="sabTxt">La Nueva gramática de la lengua española la elaboraron entre las 22 academias de la lengua.</p><div class="acc" style="display:flex;gap:6px"><button class="btn suave" id="sabMe">♡ Me gusta</button></div><p class="peque" id="sabFuente">Fuente: RAE y ASALE (en la red, con su enlace).</p></div><div class="navc"><button data-dir="-1" aria-label="Dato anterior">‹</button><span class="pt"></span><button data-dir="1" aria-label="Dato siguiente">›</button></div></div></div>
-  <div class="mision" data-m="pregunta"><button aria-expanded="false"><span class="ic" style="background:#e6dcf2">💭</span><span><b>Cuéntanos</b><span class="s">¿Qué te habría ayudado en 1.º?</span></span><span class="estado nuevo" id="preEst">1 pregunta</span></button>
+  <div class="mision" data-m="pregunta" data-pg="dia"><button aria-expanded="false"><span class="ic" style="background:#e6dcf2">💭</span><span><b>Cuéntanos</b><span class="s">¿Qué te habría ayudado en 1.º?</span></span><span class="estado nuevo" id="preEst">1 pregunta</span></button>
     <div class="dentro carrusel" id="carPre"><div class="hoja"><p id="preQ">¿Hay algo que sientes que no aprendiste bien? ¿Qué te habría ayudado?</p><textarea id="preTxt" rows="3" aria-label="Tu respuesta"></textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="peque" style="margin:0">Solo la lee la coordinación.</span><button class="btn" id="preEnv">Enviar</button></div></div><div class="navc"><button data-dir="-1" aria-label="Pregunta anterior">‹</button><span class="pt"></span><button data-dir="1" aria-label="Pregunta siguiente">›</button></div></div></div>
-  <div class="mision" data-m="palabra"><button aria-expanded="false"><span class="ic" style="background:#d9ede4">🔤</span><span><b>La palabra del día</b><span class="s" id="palSub">8 letras · nadie la ha sacado aún</span></span><span class="estado nuevo" id="palEst">Jugar</span></button>
+  <div class="mision" data-m="palabra" data-pg="dia"><button aria-expanded="false"><span class="ic" style="background:#d9ede4">🔤</span><span><b>La palabra del día</b><span class="s" id="palSub">8 letras · nadie la ha sacado aún</span></span><span class="estado nuevo" id="palEst">Jugar</span></button>
     <div class="dentro"><div id="palTablero"></div><div class="fila-palabra"><input type="text" id="palIn" maxlength="8" aria-label="Escribe una palabra de 8 letras" placeholder="8 letras"><button class="btn" id="palOk">Probar</button></div><p class="peque" id="palMsg">Verde: letra en su sitio · amarillo: está, pero en otro sitio.</p></div></div>
-  <div class="mision" data-m="reto"><button aria-expanded="false"><span class="ic" style="background:#f9e3c8">⚡</span><span><b>Reto relámpago</b><span class="s" id="retSub">3 preguntas · también en El taller</span></span><span class="estado nuevo" id="retEst">0/3</span></button>
+  <div class="mision" data-m="reto" data-pg="dia"><button aria-expanded="false"><span class="ic" style="background:#f9e3c8">⚡</span><span><b>Reto relámpago</b><span class="s" id="retSub">3 preguntas · también en El taller</span></span><span class="estado nuevo" id="retEst">0/3</span></button>
     <div class="dentro" id="retoDia"></div></div>
 </aside>
 <button class="hud boton-dia cristal" id="botonDia" aria-controls="dia" aria-expanded="false">🎒 Tu día y tu equipo <span class="estado nuevo" id="nDia">4</span></button>
@@ -487,12 +507,12 @@ function carrusel(cont, n, pintar) {
   }
   cont.querySelectorAll('.navc [data-dir]').forEach(b => b.onclick = e => { e.stopPropagation(); ir(+b.dataset.dir); });
   let x0 = null, y0 = null;
-  cont.addEventListener('pointerdown', e => { if (e.target.closest('textarea,input,button')) return; x0 = e.clientX; y0 = e.clientY; });
+  cont.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.target.closest('textarea,input,button')) return; x0 = e.clientX; y0 = e.clientY; });
   cont.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dy) < 40) ir(dx < 0 ? 1 : -1); });
   cont.addEventListener('pointercancel', () => x0 = null);
   pintar(0); puntitos(); return { ir, indice: () => i };
 }
-carrusel($('#carSab'), SABIAS.length, k => { $('#sabTxt').textContent = SABIAS[k][0]; $('#sabFuente').textContent = 'Fuente: ' + SABIAS[k][1] + ' (en la red, con su enlace).'; $('#sabMe').textContent = '♡ Me gusta'; });
+const carSab = carrusel($('#carSab'), SABIAS.length, k => { $('#sabTxt').textContent = SABIAS[k][0]; $('#sabFuente').textContent = 'Fuente: ' + SABIAS[k][1] + ' (en la red, con su enlace).'; $('#sabMe').textContent = '♡ Me gusta'; });
 const PREGUNTAS = ['¿Hay algo que sientes que no aprendiste bien? ¿Qué te habría ayudado?', '¿Qué asignatura te sorprendió más, para bien o para mal?', '¿Qué consejo le darías a quien empieza 1.º?', '¿Qué echas de menos en la red?'];
 mem.dia.preguntas = mem.dia.preguntas || {};
 const carPre = carrusel($('#carPre'), PREGUNTAS.length, k => { $('#preQ').textContent = PREGUNTAS[k]; const hecha = mem.dia.preguntas[k]; $('#preTxt').value = ''; $('#preTxt').disabled = !!hecha; $('#preTxt').placeholder = hecha ? 'Ya la has respondido. ¡Gracias!' : ''; $('#preEnv').disabled = !!hecha; $('#preEnv').textContent = hecha ? 'Enviada ✓' : 'Enviar'; });
@@ -552,7 +572,6 @@ addEventListener('touchend', () => toque = null, { passive: true });
 
 
 // ---- Móvil: baraja fluida. Las tarjetas no cambian de tamaño; la que se va se encoge y se apaga al moverla ----
-function tarjetasHoja() { return [...dia.querySelectorAll('.caja, .mision')]; }
 const puntos = document.createElement('div'); puntos.className = 'puntos-hoja'; puntos.setAttribute('aria-hidden', 'true');
 let actual = -1, pintando = false;
 function clic() {
@@ -569,9 +588,10 @@ function activar(t) {
     if (m === 'palabra') pintarPalabra();
   }
 }
+function altoCab() { return (dia.querySelector('.cab').offsetHeight || 56) + 6; }
 function pintarBaraja() {
   pintando = false; if (!esMovil() || !document.body.classList.contains('dia-abierto')) return;
-  const ts = tarjetasHoja(), tope = dia.getBoundingClientRect().top + 56; let cerca = 0, dmin = 1e9;
+  const ts = tarjetasHoja(), tope = dia.getBoundingClientRect().top + altoCab(); let cerca = 0, dmin = 1e9;
   ts.forEach((t, i) => {
     const r = t.getBoundingClientRect(), d = r.top - tope, k = Math.min(1, Math.abs(d) / (r.height || 1));
     // la que sube se encoge y se apaga; la que viene de abajo llega casi entera
@@ -584,13 +604,55 @@ function pintarBaraja() {
 dia.addEventListener('scroll', () => { if (!pintando) { pintando = true; requestAnimationFrame(pintarBaraja); } }, { passive: true });
 // Tocar el título de una tarjeta en el móvil la trae arriba con suavidad
 dia.addEventListener('click', e => { if (!esMovil()) return; const cab = e.target.closest('.mision>button, button.cabeza'); if (!cab) return; e.stopImmediatePropagation(); cab.closest('.mision, .caja').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, true);
+
+// ---- Móvil: páginas de la hoja que se pasan deslizando de lado ----
+const PAGINAS = ['dia', 'equipo', 'gente', 'espacios'];
+dia.dataset.pagina = 'dia';
+function crearTarjetasPagina() {
+  if (dia.querySelector('[data-pg="gente"]')) return;
+  const frag = document.createDocumentFragment();
+  GENTE.forEach((g, i) => { const d = document.createElement('div'); d.className = 'mision tarjeta-pg'; d.dataset.pg = 'gente';
+    d.innerHTML = `<div class="quien"><span class="av" style="background:${g.color}"></span><div><b>${g.alias}</b><small>${g.curso} · equipo ${g.equipo} · cerca de ${E[g.cerca].name}</small></div></div><textarea rows="3" placeholder="Escribe un mensaje…" aria-label="Mensaje para ${g.alias}"></textarea><div class="acc"><button class="btn" data-a="mandar">Mandar</button><button class="btn suave" data-a="saludar">👋 Saludar</button><button class="btn suave" data-a="ver">Verle en el campus</button></div>`;
+    d.querySelector('textarea').addEventListener('keydown', e => e.stopPropagation());
+    d.querySelector('[data-a=mandar]').onclick = e => { const t = d.querySelector('textarea'); if (!t.value.trim()) return t.focus(); t.value = ''; e.target.textContent = 'Enviado ✓'; };
+    d.querySelector('[data-a=saludar]').onclick = e => { e.target.textContent = '¡Saludado!'; hallar('saludo'); };
+    d.querySelector('[data-a=ver]').onclick = () => { cerrarHoja(); campus && campus.ir(g.cerca); };
+    frag.appendChild(d); });
+  EDIFICIOS.forEach(e => { const d = document.createElement('div'); d.className = 'mision tarjeta-pg'; d.dataset.pg = 'espacios';
+    const n = nuevas(e.id); d.innerHTML = `<b>${e.name}</b><small>${n ? n + ' sin ver' : 'al día'}${mem.visitados[e.id] ? '' : ' · aún no has entrado'}</small><div class="acc" style="margin-top:12px"><button class="btn" data-a="entrar">Entrar</button><button class="btn suave" data-a="ir">Ir andando</button></div>`;
+    d.querySelector('[data-a=entrar]').onclick = () => { cerrarHoja(); entrar(e.id); };
+    d.querySelector('[data-a=ir]').onclick = () => { cerrarHoja(); destinoGuiado = e.id; campus && campus.ir(e.id); };
+    frag.appendChild(d); });
+  dia.insertBefore(frag, puntos.parentElement === dia ? puntos : null);
+}
+function irPagina(nombre, atras) {
+  if (dia.dataset.pagina === nombre) return;
+  dia.dataset.pagina = nombre; dia.classList.remove('cambia', 'atras'); void dia.offsetWidth; dia.classList.add('cambia'); if (atras) dia.classList.add('atras');
+  dia.querySelectorAll('.paginas [data-ir]').forEach(b => b.setAttribute('aria-selected', b.dataset.ir === nombre));
+  const tab = dia.querySelector(`.paginas [data-ir="${nombre}"]`); tab && tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  puntos.innerHTML = tarjetasHoja().map(() => '<i></i>').join(''); actual = -1; dia.scrollTop = 0; requestAnimationFrame(pintarBaraja);
+  try { clic(); } catch {}
+}
+dia.querySelectorAll('.paginas [data-ir]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const i = PAGINAS.indexOf(b.dataset.ir), j = PAGINAS.indexOf(dia.dataset.pagina); irPagina(b.dataset.ir, i < j); }));
+// Deslizar de lado: dentro de «¿Sabías que…?» y «Cuéntanos» cambia el dato o la pregunta; en el resto, la página
+let lado = null;
+dia.addEventListener('touchstart', e => { const t = e.touches[0]; lado = { x: t.clientX, y: t.clientY, car: e.target.closest('[data-m=sabias],[data-m=pregunta]'), campo: !!e.target.closest('textarea,input') }; }, { passive: true });
+dia.addEventListener('touchend', e => {
+  if (!lado || !esMovil()) return; const t = e.changedTouches[0], dx = t.clientX - lado.x, dy = t.clientY - lado.y, l = lado; lado = null;
+  if (Math.abs(dx) < 55 || Math.abs(dy) > 45 || l.campo) return;
+  if (l.car) { (l.car.dataset.m === 'sabias' ? carSab : carPre).ir(dx < 0 ? 1 : -1); return; }
+  const i = PAGINAS.indexOf(dia.dataset.pagina), j = Math.max(0, Math.min(PAGINAS.length - 1, i + (dx < 0 ? 1 : -1)));
+  if (j !== i) irPagina(PAGINAS[j], j < i);
+}, { passive: true });
+function tarjetasHoja() { return [...dia.querySelectorAll('.caja, .mision')].filter(t => t.offsetParent !== null || !esMovil()); }
 const abrirHojaAntes = abrirHoja;
 abrirHoja = function () {
   abrirHojaAntes();
   if (!puntos.parentElement) { dia.appendChild(puntos); }
+  crearTarjetasPagina();
   puntos.innerHTML = tarjetasHoja().map(() => '<i></i>').join('');
   const ts = tarjetasHoja(), pend = ts.find(t => t.querySelector('.estado.nuevo')) || ts[0];
-  actual = -1; requestAnimationFrame(() => { dia.scrollTop = pend.offsetTop - 56; pintarBaraja(); });
+  actual = -1; requestAnimationFrame(() => { dia.scrollTop = pend.offsetTop - altoCab(); pintarBaraja(); });
 };
 
 // ---- Mensajes breves arriba: de vez en cuando, sin abrumar ----
