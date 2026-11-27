@@ -83,7 +83,7 @@ body.abierto .panel{transform:none}
 /* Columna izquierda: tu equipo y los retos ocultos */
 .izqcol{top:72px;left:14px;width:270px;display:flex;flex-direction:column;gap:8px}
 .caja{border-radius:20px;padding:10px 12px}
-.caja>button.cabeza{width:100%;border:0;background:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:2px 2px 4px;text-align:left}
+.caja button.cabeza{width:100%;border:0;background:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:2px 2px 4px;text-align:left}
 .caja .cabeza b{font:700 15px 'Bricolage Grotesque',Inter;letter-spacing:-.02em}
 .caja .cabeza span{font-size:12px;color:var(--suave)}
 .caja .mas{display:none;padding-top:6px}.caja.abierta .mas{display:block}
@@ -108,6 +108,32 @@ body.abierto .panel{transform:none}
 .ficha textarea{width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;resize:none;background:#fff}
 .ficha .acc{display:flex;gap:6px;margin-top:6px}.ficha .btn{padding:6px 12px;min-height:34px;font-size:13px}
 .ficha .x{position:absolute;top:6px;right:8px;border:0;background:none;cursor:pointer;font-size:15px;color:var(--suave);width:28px;height:28px}
+
+/* Quitar, esconder y volver a sacar los paneles */
+.dia,.izqcol{transition:transform .45s cubic-bezier(.2,.9,.3,1.05),opacity .35s}
+.xpanel{border:0;background:rgba(36,33,58,.06);cursor:pointer;width:28px;height:28px;border-radius:50%;font-size:13px;color:var(--suave);flex:none}
+.xpanel:hover{background:rgba(36,33,58,.12);color:var(--tinta)}
+.dia .cab{gap:8px}.dia .cab .mochila{margin-left:auto}
+@media (min-width:761px){
+  .dia.escondido{transform:translateX(calc(100% + 20px));opacity:0;pointer-events:none}
+  .izqcol.quitado{transform:translateX(calc(-100% - 20px));opacity:0;pointer-events:none}
+}
+.lengueta{top:50%;right:0;transform:translateY(-50%);border:0;cursor:pointer;border-radius:16px 0 0 16px;padding:12px 8px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:12px;opacity:0;pointer-events:none;transition:opacity .3s}
+.lengueta.ver{opacity:1;pointer-events:auto}
+.lengueta span.v{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
+.lengueta b{background:var(--melo);color:#fff;border-radius:999px;padding:1px 6px;font-size:11px}
+.chip-izq{top:72px;left:14px;border:0;cursor:pointer;border-radius:999px;padding:6px 12px;font-weight:600;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .3s}
+.chip-izq.ver{opacity:1;pointer-events:auto}
+
+.dia>*,.izqcol>*{flex-shrink:0}
+.caja .cabeza{flex:1;min-width:0}
+/* Mensajes breves arriba: aparecen solos y se van */
+.aviso-breve{top:14px;left:50%;transform:translate(-50%,-140%);max-width:min(460px,calc(100% - 28px));border:0;cursor:pointer;border-radius:999px;padding:8px 16px 8px 10px;display:flex;align-items:center;gap:10px;font-size:13.5px;text-align:left;transition:transform .5s cubic-bezier(.2,.9,.3,1.2),opacity .4s;opacity:0}
+.aviso-breve.ver{transform:translate(-50%,0);opacity:1}
+.aviso-breve .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none;background:#fdf0c8}
+.aviso-breve .barrita{position:absolute;left:18px;right:18px;bottom:3px;height:2px;border-radius:2px;background:rgba(36,33,58,.12);overflow:hidden}
+.aviso-breve .barrita i{display:block;height:100%;width:100%;background:var(--melo);transform-origin:left}
+.aviso-breve.ver .barrita i{animation:mengua 12s linear forwards}@keyframes mengua{to{transform:scaleX(0)}}
 /* «Tu día en el campus»: recuadros de juego a la derecha (abajo en el móvil) */
 .dia{top:72px;right:14px;width:300px;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 160px);overflow:auto;scrollbar-width:thin}
 .dia .cab{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px}
@@ -135,6 +161,16 @@ body.abierto .panel{transform:none}
 .boton-dia{display:none}
 .vuela{position:fixed;z-index:20;pointer-events:none;font-size:22px;transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .8s}
 @media (max-width:760px){
+  .dia{max-height:58vh!important;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding-top:0}
+  .dia .cab{position:sticky;top:0;z-index:2;background:rgba(251,248,242,.97);margin:0 -12px;padding:12px 16px 8px;border-radius:22px 22px 0 0}
+  .dia .izqcol{display:contents}
+  .dia .mision,.dia .caja{scroll-snap-align:start;scroll-margin-top:52px;transition:opacity .25s}
+  .dia .mision:not(.abierta),.dia .caja:not(.abierta){opacity:.72}
+  .dia::after{content:"";flex:none;height:34vh}
+  #xIzq{display:none}
+  .aviso-breve{top:62px;border-radius:18px}
+  .lengueta,.chip-izq{display:none}
+  .dia .cab::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;border-radius:4px;background:rgba(36,33,58,.18);transform:translateX(-50%)}.dia .cab{padding-top:12px}
   .dia{top:auto;bottom:0;right:0;left:0;width:auto;border-radius:22px 22px 0 0;max-height:70vh;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
   body.dia-abierto .dia{transform:none}
   .izqcol{display:none}.dia .izqcol{display:flex;position:static;width:auto;opacity:1;pointer-events:auto}.dia .izqcol .caja{box-shadow:none;background:rgba(255,255,255,.6)}
@@ -164,8 +200,11 @@ body.abierto .panel{transform:none}
 <div class="flecha cristal" id="flecha" aria-hidden="true">➜</div>
 <div class="hud cartel cristal" id="cartel"><span id="cartelTxt"></span><button class="btn" id="cartelBtn">Entrar</button></div>
 <section class="hud pista cristal" id="pista" aria-live="polite"><div class="em" id="pEm">💬</div><div><small id="pTipo"></small><p id="pTxt"></p><div class="acc" id="pAcc"></div></div></section>
+<button class="hud aviso-breve cristal" id="avisoBreve" aria-live="polite"><span class="ic" id="abIc">💡</span><span id="abTxt"></span><span class="barrita"><i></i></span></button>
+<button class="hud chip-izq cristal" id="chipIzq">🏆 Equipo y retos ocultos</button>
+<button class="hud lengueta cristal" id="lengueta" aria-label="Sacar el panel «Tu día»"><span>🎒</span><span class="v">Tu día</span><b id="nLeng">4</b></button>
 <aside class="hud izqcol" aria-label="Tu equipo y los retos ocultos">
-  <section class="caja cristal abierta" id="cajaEq"><button class="cabeza" aria-expanded="true"><b>Equipo Morfema</b><span>2.º · este tema</span></button>
+  <section class="caja cristal abierta" id="cajaEq"><div style="display:flex;align-items:center;gap:6px"><button class="cabeza" aria-expanded="true"><b>Equipo Morfema</b><span>2.º · este tema</span></button><button class="xpanel" id="xIzq" aria-label="Quitar el equipo y los retos ocultos">✕</button></div>
     <div class="mas"><div class="equipos" id="equipos"></div><p class="mini">Tus apuntes suman para tu equipo. La clasificación por personas está apagada: aquí no se compara a nadie.</p></div></section>
   <section class="caja cristal abierta" id="cajaOc"><button class="cabeza" aria-expanded="true"><b>Retos ocultos</b><span id="ocCuenta">0 de 6</span></button>
     <div class="mas"><div class="ocultos" id="ocultos"></div><p class="pista-oculta" id="ocPista">Toca una casilla para ver su pista.</p></div></section>
@@ -174,7 +213,7 @@ body.abierto .panel{transform:none}
 <div class="ficha cristal" id="ficha" role="dialog" aria-label="Compañero"><button class="x" id="fichaX" aria-label="Cerrar">✕</button><div class="quien"><span class="av" id="fAv"></span><div><b id="fNom"></b><small id="fEq"></small></div></div>
   <textarea id="fMsg" rows="2" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea><div class="acc"><button class="btn" id="fEnv">Mandar</button><button class="btn suave" id="fSal">👋 Saludar</button></div></div>
 <aside class="hud dia cristal" id="dia" aria-label="Tu día en el campus">
-  <div class="cab"><b>Tu día en el campus</b><span class="mochila" id="mochila" title="Tus apuntes (puntos)">🎒 <span id="nApuntes">14</span></span></div>
+  <div class="cab"><b>Tu día en el campus</b><span class="mochila" id="mochila" title="Tus apuntes (puntos)">🎒 <span id="nApuntes">14</span></span><button class="xpanel" id="xDia" aria-label="Quitar el panel «Tu día»">✕</button></div>
   <div class="mision" data-m="sabias"><button aria-expanded="false"><span class="ic" style="background:#fdf0c8">💡</span><span><b>¿Sabías que…?</b><span class="s" id="sabTit">Un dato para descubrir hoy</span></span><span class="estado nuevo" id="sabEst">Nuevo</span></button>
     <div class="dentro"><p id="sabTxt">La Nueva gramática de la lengua española la elaboraron entre las 22 academias de la lengua.</p><div class="acc" style="display:flex;gap:6px"><button class="btn suave" id="sabMe">♡ Me gusta</button><button class="btn suave" id="sabOtro">Otro dato</button></div><p class="peque">Fuente: RAE y ASALE (en la red, con su enlace).</p></div></div>
   <div class="mision" data-m="pregunta"><button aria-expanded="false"><span class="ic" style="background:#e6dcf2">💭</span><span><b>Cuéntanos</b><span class="s">¿Qué te habría ayudado en 1.º?</span></span><span class="estado nuevo" id="preEst">1 pregunta</span></button>
@@ -238,6 +277,8 @@ function mostrarPista() {
   } else acc.append(boton('Ir', () => llevar(p)), boton('Ahora no', () => ahoraNo(p), true));
   $('#pista').classList.add('ver'); document.body.classList.add('con-pista');
   campus && campus.señalar(p.ed);
+  // Si no la sigues, se apaga sola a los 20 s (sin contar como «Ahora no»)
+  clearTimeout(mostrarPista.t); mostrarPista.t = setTimeout(() => { if (pistaActual === p && !$('#pista').contains(document.activeElement)) cerrarPista(); }, 20000);
 }
 function boton(t, f, suave) { const b = document.createElement('button'); b.className = 'btn' + (suave ? ' suave' : ''); b.textContent = t; b.onclick = f; return b; }
 function cerrarPista() { const i = $('#pista input'); if (i) i.remove(); $('#pista').classList.remove('ver'); document.body.classList.remove('con-pista'); pistaActual = null; campus && campus.señalar(null); programarPista(25000); }
@@ -299,7 +340,7 @@ $('#bMapa').onclick = () => {
     c.querySelectorAll('[data-c]').forEach(b => b.onclick = () => ponerClima(b.dataset.c));
   });
 };
-$('#bLista').onclick = () => abrir(`<h2 id="pTitulo">Lista</h2><p class="sub">Todo, sin campus. Es el inicio de siempre.</p><div class="lista">` + EDIFICIOS.map(e => { const n = nuevas(e.id); return `<button class="fila" data-ent="${e.id}"><b>${e.name}</b>${n ? `<em>${n} sin ver</em>` : '<span>al día</span>'}</button>`; }).join('') + `</div>`, c => c.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => entrar(b.dataset.ent)));
+$('#bLista').onclick = () => abrir(`<h2 id="pTitulo">Lista</h2><p class="sub">Todo, sin campus. Es el inicio de siempre.</p><div class="lista">` + EDIFICIOS.map(e => { const n = nuevas(e.id); return `<button class="fila" data-ent="${e.id}"><b>${e.name}</b>${n ? `<em>${n} sin ver</em>` : '<span>al día</span>'}</button>`; }).join('') + `</div><h3 style="font:700 18px 'Bricolage Grotesque',Inter;margin:20px 0 8px">Gente en la red ahora</h3><p class="visto" style="margin-top:0">En el campus se les reconoce por el aro de color y el puntito verde.</p><div class="lista">` + GENTE.map((g, i) => `<button class="fila" data-g="${i}"><b><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${g.color};margin-right:8px"></span>${g.alias}</b><span>${g.curso} · ${g.equipo} · ✉️ Mensaje</span></button>`).join('') + `</div>`, c => { c.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => entrar(b.dataset.ent)); c.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cerrar(); setTimeout(() => { const g = GENTE[+b.dataset.g]; abrirFicha(g, campus ? campus.pantallaPersona(g) || { x: innerWidth / 2, y: innerHeight / 2 } : { x: innerWidth / 2, y: innerHeight / 2 }); }, 350); }); });
 $('#bAvisos').onclick = () => { const imp = candidatas().filter(c => c.imp); abrir(`<h2 id="pTitulo">Avisos</h2><p class="sub">Solo lo importante.</p><div class="lista">` + (imp.length ? imp.map(p => `<button class="fila" data-ent="${p.ed}"><b>${p.tipo}</b><span>${p.txt}</span></button>`).join('') : '<p class="visto">No hay nada importante. Puedes pasear tranquilamente.</p>') + `</div>`, c => c.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => entrar(b.dataset.ent))); };
 $('#tiempo').onclick = () => abrir(`<h2 id="pTitulo">${CLIMAS[climaAhora][0]} El tiempo de la red: ${CLIMAS[climaAhora][1].toLowerCase()}</h2><p class="sub">${CLIMAS[climaAhora][2]}</p><p class="nota">El tiempo sale de reglas que se pueden comprobar: publicaciones y respuestas de la semana y preguntas que esperan. Nunca dice quién participa y quién no.</p>`);
 
@@ -343,7 +384,7 @@ function hallar(id, p) {
   const o = OCULTOS.find(x => x[0] === id); $('#ocPista').textContent = '¡Reto oculto conseguido! ' + o[2];
   if (p) bocadillo(p, '+2 ' + o[1]); ganar(2, $('#cajaOc')); pintarEquipos();
 }
-document.querySelectorAll('.caja>button.cabeza').forEach(b => b.onclick = () => { const c = b.parentElement; c.classList.toggle('abierta'); b.setAttribute('aria-expanded', c.classList.contains('abierta')); });
+document.querySelectorAll('.caja button.cabeza').forEach(b => b.onclick = () => { const c = b.closest('.caja'); c.classList.toggle('abierta'); b.setAttribute('aria-expanded', c.classList.contains('abierta')); });
 if (new Date().getHours() < 9) setTimeout(() => hallar('madrugador'), 3000);
 
 // ---- Gente: nombre al pasar; ficha para saludar o mandar un mensaje ----
@@ -367,7 +408,7 @@ $('#fEnv').onclick = () => { if (!$('#fMsg').value.trim()) return $('#fMsg').foc
 $('#fSal').onclick = () => { $('#fSal').textContent = '¡Saludado!'; hallar('saludo'); setTimeout(cerrarFicha, 900); };
 pintarEquipos(); pintarOcultos();
 // En el móvil, equipo y retos ocultos van dentro de la misma hoja que «Tu día»
-function colocarColumnas() { const m = matchMedia('(max-width:760px)').matches, iz = $('.izqcol'), dia = $('#dia'); if (m && iz.parentElement !== dia) dia.insertBefore(iz, dia.children[1]); if (!m && iz.parentElement === dia) document.body.insertBefore(iz, dia); }
+function colocarColumnas() { const m = matchMedia('(max-width:760px)').matches, iz = $('.izqcol'), dia = $('#dia'); if (m && iz.parentElement !== dia) { dia.insertBefore(iz, dia.children[1]); iz.querySelectorAll('.caja').forEach(c => { c.classList.remove('abierta'); c.querySelector('button.cabeza').setAttribute('aria-expanded', 'false'); }); } if (!m && iz.parentElement === dia) document.body.insertBefore(iz, dia); }
 colocarColumnas(); addEventListener('resize', colocarColumnas);
 
 if (webglOk()) {
@@ -423,7 +464,7 @@ document.querySelectorAll('.mision>button').forEach(b => b.onclick = () => {
   if (abrir) { m.classList.add('abierta'); b.setAttribute('aria-expanded', 'true'); }
   if (abrir && m.dataset.m === 'sabias' && !mem.dia.sabias) { mem.dia.sabias = true; guardar(); setTimeout(() => ganar(1, m), 600); }
   if (abrir && m.dataset.m === 'reto' && !mem.retoHecho) pintarRetoDia($('#retoDia'), 0, 0);
-  if (abrir && m.dataset.m === 'palabra') { pintarPalabra(); setTimeout(() => $('#palIn').focus(), 50); }
+  if (abrir && m.dataset.m === 'palabra') { pintarPalabra(); if (!matchMedia('(max-width:760px)').matches) setTimeout(() => $('#palIn').focus(), 50); }
 });
 let sabI = 0;
 $('#sabOtro').onclick = () => { sabI = (sabI + 1) % SABIAS.length; $('#sabTxt').textContent = SABIAS[sabI][0]; $('#sabTxt').nextElementSibling.nextElementSibling.textContent = 'Fuente: ' + SABIAS[sabI][1] + ' (en la red, con su enlace).'; };
@@ -447,8 +488,94 @@ function pintarRetoDia(cont, i, aciertos) {
   cont.innerHTML = `<p><b>${q}</b></p>` + ops.map((o, k) => `<button class="op" data-k="${k}">${o}</button>`).join('');
   cont.querySelectorAll('.op').forEach(b => b.onclick = () => { const k = +b.dataset.k; b.classList.add(k === ok ? 'bien' : 'mal'); cont.querySelectorAll('.op').forEach(x => x.disabled = true); setTimeout(() => pintarRetoDia(cont, i + 1, aciertos + (k === ok ? 1 : 0)), 650); });
 }
-$('#botonDia').onclick = () => { const a = !document.body.classList.contains('dia-abierto'); document.body.classList.toggle('dia-abierto', a); $('#botonDia').setAttribute('aria-expanded', a); };
-document.addEventListener('pointerdown', e => { if (document.body.classList.contains('dia-abierto') && !e.target.closest('#dia,#botonDia')) { document.body.classList.remove('dia-abierto'); $('#botonDia').setAttribute('aria-expanded', 'false'); } });
+$('#botonDia').onclick = () => document.body.classList.contains('dia-abierto') ? cerrarHoja() : abrirHoja();
+document.addEventListener('pointerdown', e => { if (document.body.classList.contains('dia-abierto') && !e.target.closest('#dia,#botonDia')) cerrarHoja(); });
 pintarDia();
+
+// ---- Paneles en el ordenador: ✕ para quitar; «Tu día» se esconde solo y vuelve al acercar el ratón ----
+mem.paneles = mem.paneles || {};
+const esMovil = () => matchMedia('(max-width:760px)').matches;
+const dia = $('#dia'), izq = $('.izqcol'), leng = $('#lengueta'), chip = $('#chipIzq');
+let temporizador = null, encimaDia = false;
+function pendientes() { return +$('#nDia').textContent || 0; }
+function esconderDia() { if (esMovil()) return; if (encimaDia || dia.contains(document.activeElement) || dia.querySelector('.mision.abierta input:focus, .mision.abierta textarea:focus')) return programarEsconder(); dia.classList.add('escondido'); leng.classList.add('ver'); $('#nLeng').textContent = pendientes(); $('#nLeng').style.display = pendientes() ? '' : 'none'; }
+function programarEsconder(ms = 6000) { clearTimeout(temporizador); if (!esMovil() && !mem.paneles.diaQuitado) temporizador = setTimeout(esconderDia, ms); }
+function sacarDia() { dia.classList.remove('escondido'); leng.classList.remove('ver'); programarEsconder(); }
+dia.addEventListener('mouseenter', () => { encimaDia = true; clearTimeout(temporizador); });
+dia.addEventListener('mouseleave', () => { encimaDia = false; programarEsconder(2500); });
+dia.addEventListener('focusin', () => clearTimeout(temporizador));
+addEventListener('mousemove', e => { if (esMovil() || mem.paneles.diaQuitado) return; if (dia.classList.contains('escondido') && e.clientX > innerWidth - 36 && e.clientY > 60) sacarDia(); });
+leng.onclick = () => { mem.paneles.diaQuitado = false; guardar(); sacarDia(); };
+$('#xDia').onclick = () => { if (esMovil()) return cerrarHoja(); mem.paneles.diaQuitado = true; guardar(); clearTimeout(temporizador); dia.classList.add('escondido'); leng.classList.add('ver'); $('#nLeng').textContent = pendientes(); };
+$('#xIzq').onclick = () => { if (esMovil()) return cerrarHoja(); mem.paneles.izqQuitado = true; guardar(); izq.classList.add('quitado'); chip.classList.add('ver'); };
+chip.onclick = () => { mem.paneles.izqQuitado = false; guardar(); izq.classList.remove('quitado'); chip.classList.remove('ver'); };
+if (mem.paneles.izqQuitado) { izq.classList.add('quitado'); chip.classList.add('ver'); }
+if (mem.paneles.diaQuitado) { dia.classList.add('escondido'); leng.classList.add('ver'); } else programarEsconder(8000);
+
+// ---- En el móvil: deslizar desde el borde derecho abre la hoja; deslizar hacia abajo la cierra ----
+var abrirHoja = function () { document.body.classList.add('dia-abierto'); $('#botonDia').setAttribute('aria-expanded', 'true'); };
+function cerrarHoja() { document.body.classList.remove('dia-abierto'); $('#botonDia').setAttribute('aria-expanded', 'false'); }
+let toque = null;
+addEventListener('touchstart', e => { const t = e.touches[0]; toque = { x: t.clientX, y: t.clientY, borde: t.clientX > innerWidth - 28, enHoja: !!e.target.closest('#dia .cab') }; }, { passive: true });
+addEventListener('touchmove', e => { if (!toque || !esMovil()) return; const t = e.touches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
+  if (toque.borde && dx < -45 && Math.abs(dy) < 60) { abrirHoja(); toque = null; }
+  else if (toque.enHoja && dy > 60) { cerrarHoja(); toque = null; } }, { passive: true });
+addEventListener('touchend', () => toque = null, { passive: true });
+
+
+// ---- Móvil: al deslizar, la tarjeta que queda arriba se despliega y las demás se pliegan ----
+function tarjetasHoja() { return [...dia.querySelectorAll('.caja, .mision')]; }
+function desplegar(t) {
+  tarjetasHoja().forEach(x => { if (x !== t && x.classList.contains('abierta')) { x.classList.remove('abierta'); const b = x.querySelector('button.cabeza, .mision>button'); b && b.setAttribute('aria-expanded', 'false'); } });
+  if (t.classList.contains('abierta')) return;
+  if (t.classList.contains('mision')) t.firstElementChild.click(); else { t.classList.add('abierta'); t.querySelector('button.cabeza').setAttribute('aria-expanded', 'true'); }
+}
+let finDesliz = null;
+dia.addEventListener('scroll', () => {
+  if (!esMovil()) return; clearTimeout(finDesliz);
+  finDesliz = setTimeout(() => {
+    const tope = dia.getBoundingClientRect().top + 52; let mejor = null, d = 1e9;
+    for (const t of tarjetasHoja()) { const dd = Math.abs(t.getBoundingClientRect().top - tope); if (dd < d) { d = dd; mejor = t; } }
+    if (mejor) desplegar(mejor);
+  }, 140);
+}, { passive: true });
+// Al abrir la hoja, se despliega la primera tarjeta que tenga algo pendiente
+const abrirHojaAntes = abrirHoja;
+abrirHoja = function () {
+  abrirHojaAntes();
+  const pend = tarjetasHoja().find(t => t.querySelector('.estado.nuevo')) || tarjetasHoja()[0];
+  dia.scrollTop = 0; setTimeout(() => { pend.scrollIntoView({ block: 'start' }); desplegar(pend); }, 60);
+};
+
+// ---- Mensajes breves arriba: de vez en cuando, sin abrumar ----
+let breves = 0, abQue = null, abFuera = null;
+const MAX_BREVES = 4;
+function candidatosBreves() {
+  const c = [];
+  if (!mem.dia.sabias) c.push(['sabias', '💡', '¿Sabías que… ' + SABIAS[1][0].charAt(0).toLowerCase() + SABIAS[1][0].slice(1)]);
+  const pal = mem.dia.palabra; if (!(pal && (pal.ok || (pal.intentos || []).length >= 6))) c.push(['palabra', '🔤', 'Nadie ha sacado todavía la palabra del día. ¿Te atreves?']);
+  if (!mem.retoHecho) c.push(['reto', '⚡', 'El reto relámpago de hoy: 3 preguntas, un minuto.']);
+  if (!mem.dia.pregunta) c.push(['pregunta', '💭', 'Cuéntanos: ¿qué te habría ayudado en 1.º?']);
+  const eqs = EQUIPOS.map(([n, p]) => [n, p + (n === MI_EQUIPO ? mem.apuntes - 14 : 0)]).sort((a, b) => b[1] - a[1]), i = eqs.findIndex(x => x[0] === MI_EQUIPO);
+  if (i > 0) c.push(['equipo', '🏆', `${MI_EQUIPO} está a ${eqs[i - 1][1] - eqs[i][1]} apuntes de ${eqs[i - 1][0]}.`]);
+  const oc = OCULTOS.filter(o => !mem.ocultos[o[0]]); if (oc.length) c.push(['oculto', '❔', 'Hay ' + oc.length + ' retos ocultos por descubrir en el campus.']);
+  return c;
+}
+function mostrarBreve() {
+  if (breves >= MAX_BREVES) return;
+  const ocupado = document.body.classList.contains('abierto') || document.body.classList.contains('con-pista') || document.body.classList.contains('dia-abierto') || document.hidden;
+  if (ocupado) return setTimeout(mostrarBreve, 15000);
+  const c = candidatosBreves(); if (!c.length) return;
+  const [que, ic, txt] = c[breves % c.length]; breves++; abQue = que;
+  $('#abIc').textContent = ic; $('#abTxt').textContent = txt; const a = $('#avisoBreve'); a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver');
+  clearTimeout(abFuera); abFuera = setTimeout(() => { a.classList.remove('ver'); setTimeout(mostrarBreve, 50000); }, 12000);
+}
+$('#avisoBreve').onclick = () => {
+  $('#avisoBreve').classList.remove('ver'); clearTimeout(abFuera); setTimeout(mostrarBreve, 50000);
+  if (abQue === 'equipo' || abQue === 'oculto') { if (esMovil()) abrirHoja(); else { mem.paneles.izqQuitado = false; izq.classList.remove('quitado'); chip.classList.remove('ver'); } return; }
+  if (esMovil()) abrirHoja(); else { mem.paneles.diaQuitado = false; sacarDia(); }
+  const b = document.querySelector(`[data-m=${abQue}]>button`); if (b && !b.parentElement.classList.contains('abierta')) b.click(); b && b.scrollIntoView({ block: 'nearest' });
+};
+setTimeout(mostrarBreve, 30000);
 programarPista(5000);
 </script></body></html>

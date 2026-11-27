@@ -148,6 +148,7 @@ export function crearCampus(host, o = {}) {
     const fuera = new THREE.Vector3(-e.x, 0, -e.z); if (!fuera.lengthSq()) fuera.set(0, 0, 1); fuera.normalize();
     p.userData = g ? { cx: e.x + fuera.x * (e.r + 3.5), cz: e.z + fuera.z * (e.r + 3.5), r: 1.4, a: i, v: .12 + (i % 3) * .03, g } : { cx: e.x * .55, cz: e.z * .55, r: 2 + (i % 3), a: i, v: .18 + (i % 4) * .04 };
     if (g) { const caja = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 2.6, 6), new THREE.MeshBasicMaterial({ visible: false })); caja.position.y = 1.1; caja.userData.persona = i; p.add(caja); pickGente.push(caja); }
+    if (g) { const aro = new THREE.Mesh(new THREE.RingGeometry(.5, .74, 28), new THREE.MeshBasicMaterial({ color: g.color, transparent: true, opacity: .9 })); aro.rotation.x = -Math.PI / 2; aro.position.y = .05; p.add(aro); const pto = new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 8), new THREE.MeshBasicMaterial({ color: '#5fbf5a' })); pto.position.y = 1.55; p.add(pto); p.userData.pto = pto; }
     scene.add(p); paseantes.push(p);
   }
   // Apuntes perdidos (reto oculto): solo brillan cuando estás cerca
@@ -299,7 +300,7 @@ export function crearCampus(host, o = {}) {
       mover(dt);
       quiere.set(yo.position.x, 0, yo.position.z); mira.lerp(quiere, reduced ? 1 : .05); colocarCamara();
       yo.position.y = enAgua ? yo.position.y : (yo.userData.anda ? Math.abs(Math.sin(t * 13)) * .12 : 0); halo.material.opacity = .5 + Math.sin(t * 3) * .3;
-      for (const p of paseantes) { const u = p.userData, a = u.a + t * u.v; p.position.set(u.cx + Math.cos(a) * u.r * 2, Math.abs(Math.sin(t * 7 + u.a)) * .08, u.cz + Math.sin(a) * u.r); p.rotation.y = -a; }
+      for (const p of paseantes) { const u = p.userData, a = u.a + t * u.v; p.position.set(u.cx + Math.cos(a) * u.r * 2, Math.abs(Math.sin(t * 7 + u.a)) * .08, u.cz + Math.sin(a) * u.r); p.rotation.y = -a; if (u.pto) u.pto.position.y = 1.55 + Math.sin(t * 2.5 + u.a) * .06; }
       for (const b of aves) { const u = b.userData, a = u.a + t * u.v; b.position.set(u.cx + Math.cos(a) * u.r, u.h + Math.sin(t + u.a) * .5, u.cz + Math.sin(a) * u.r * .6); b.rotation.y = -a; const p = b.geometry.attributes.position.array, w = Math.sin(t * 9 + u.a) * .25; p[1] = w; p[10] = w; b.geometry.attributes.position.needsUpdate = true; }
       for (const n of nubes) { n.position.x += dt * 1.6; if (n.position.x > 80) n.position.x = -80; }
       scene.children.forEach(c => { if (c.userData.barca) { c.position.y = -.5 + Math.sin(t * 1.4 + c.position.x) * .12; c.rotation.z = Math.sin(t + c.position.z) * .06; } });
