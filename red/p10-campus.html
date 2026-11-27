@@ -134,6 +134,14 @@ body.abierto .panel{transform:none}
 .aviso-breve .barrita{position:absolute;left:18px;right:18px;bottom:3px;height:2px;border-radius:2px;background:rgba(36,33,58,.12);overflow:hidden}
 .aviso-breve .barrita i{display:block;height:100%;width:100%;background:var(--melo);transform-origin:left}
 .aviso-breve.ver .barrita i{animation:mengua 12s linear forwards}@keyframes mengua{to{transform:scaleX(0)}}
+
+/* Pasar de un dato a otro (o de una pregunta a otra) deslizando de lado */
+.carrusel{touch-action:pan-y;position:relative}
+.carrusel .hoja{transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .28s}
+.carrusel .hoja.sale-izq{transform:translateX(-40px);opacity:0}.carrusel .hoja.sale-der{transform:translateX(40px);opacity:0}
+.navc{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--suave)}
+.navc button{border:1px solid var(--linea);background:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:15px}
+.navc .pt{display:flex;gap:4px}.navc .pt i{width:6px;height:6px;border-radius:50%;background:rgba(36,33,58,.18)}.navc .pt i.on{background:var(--melo);width:14px;border-radius:4px}
 /* «Tu día en el campus»: recuadros de juego a la derecha (abajo en el móvil) */
 .dia{top:72px;right:14px;width:300px;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 160px);overflow:auto;scrollbar-width:thin}
 .dia .cab{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px}
@@ -161,12 +169,16 @@ body.abierto .panel{transform:none}
 .boton-dia{display:none}
 .vuela{position:fixed;z-index:20;pointer-events:none;font-size:22px;transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .8s}
 @media (max-width:760px){
-  .dia{max-height:58vh!important;max-height:58dvh!important;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-snap-type:y proximity;overscroll-behavior:contain;padding-top:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .dia{height:62vh;height:62dvh;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding-top:0;padding-bottom:0;gap:10px}
   .dia .cab{position:sticky;top:0;z-index:2;background:rgba(251,248,242,.97);margin:0 -12px;padding:12px 16px 8px;border-radius:22px 22px 0 0}
   .dia .izqcol{display:contents}
-  .dia .mision,.dia .caja{scroll-snap-align:start;scroll-margin-top:52px;transition:opacity .25s}
-  .dia .mision:not(.abierta),.dia .caja:not(.abierta){opacity:.72}
-  .dia::after{content:"";flex:none;height:30dvh}
+  .dia .mision,.dia .caja{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:56px;height:calc(62dvh - 128px);overflow:auto;transform-origin:50% 0;will-change:transform,opacity;flex-shrink:0}
+  .dia .mision .dentro,.dia .caja .mas{display:block!important}
+  .dia .mision>button .estado{display:none}
+  .dia .mision,.dia .caja{opacity:1}
+  .dia::after{content:"";flex:none;height:60px}
+  .puntos-hoja{display:flex;gap:5px;justify-content:center;position:sticky;bottom:0;padding:6px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(rgba(251,248,242,0),rgba(251,248,242,.96) 40%);margin:0 -12px;z-index:2}
+  .puntos-hoja i{width:6px;height:6px;border-radius:50%;background:rgba(36,33,58,.2);transition:all .25s}.puntos-hoja i.on{width:18px;border-radius:4px;background:var(--melo)}
   #xIzq{display:none}
   .aviso-breve{top:62px;border-radius:18px}
   .lengueta,.chip-izq{display:none}
@@ -215,9 +227,9 @@ body.abierto .panel{transform:none}
 <aside class="hud dia cristal" id="dia" aria-label="Tu día en el campus">
   <div class="cab"><b>Tu día en el campus</b><span class="mochila" id="mochila" title="Tus apuntes (puntos)">🎒 <span id="nApuntes">14</span></span><button class="xpanel" id="xDia" aria-label="Quitar el panel «Tu día»">✕</button></div>
   <div class="mision" data-m="sabias"><button aria-expanded="false"><span class="ic" style="background:#fdf0c8">💡</span><span><b>¿Sabías que…?</b><span class="s" id="sabTit">Un dato para descubrir hoy</span></span><span class="estado nuevo" id="sabEst">Nuevo</span></button>
-    <div class="dentro"><p id="sabTxt">La Nueva gramática de la lengua española la elaboraron entre las 22 academias de la lengua.</p><div class="acc" style="display:flex;gap:6px"><button class="btn suave" id="sabMe">♡ Me gusta</button><button class="btn suave" id="sabOtro">Otro dato</button></div><p class="peque">Fuente: RAE y ASALE (en la red, con su enlace).</p></div></div>
+    <div class="dentro carrusel" id="carSab"><div class="hoja"><p id="sabTxt">La Nueva gramática de la lengua española la elaboraron entre las 22 academias de la lengua.</p><div class="acc" style="display:flex;gap:6px"><button class="btn suave" id="sabMe">♡ Me gusta</button></div><p class="peque" id="sabFuente">Fuente: RAE y ASALE (en la red, con su enlace).</p></div><div class="navc"><button data-dir="-1" aria-label="Dato anterior">‹</button><span class="pt"></span><button data-dir="1" aria-label="Dato siguiente">›</button></div></div></div>
   <div class="mision" data-m="pregunta"><button aria-expanded="false"><span class="ic" style="background:#e6dcf2">💭</span><span><b>Cuéntanos</b><span class="s">¿Qué te habría ayudado en 1.º?</span></span><span class="estado nuevo" id="preEst">1 pregunta</span></button>
-    <div class="dentro"><p>¿Hay algo que sientes que no aprendiste bien? ¿Qué te habría ayudado?</p><textarea id="preTxt" rows="3" aria-label="Tu respuesta"></textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="peque" style="margin:0">Solo la lee la coordinación.</span><button class="btn" id="preEnv">Enviar</button></div></div></div>
+    <div class="dentro carrusel" id="carPre"><div class="hoja"><p id="preQ">¿Hay algo que sientes que no aprendiste bien? ¿Qué te habría ayudado?</p><textarea id="preTxt" rows="3" aria-label="Tu respuesta"></textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="peque" style="margin:0">Solo la lee la coordinación.</span><button class="btn" id="preEnv">Enviar</button></div></div><div class="navc"><button data-dir="-1" aria-label="Pregunta anterior">‹</button><span class="pt"></span><button data-dir="1" aria-label="Pregunta siguiente">›</button></div></div></div>
   <div class="mision" data-m="palabra"><button aria-expanded="false"><span class="ic" style="background:#d9ede4">🔤</span><span><b>La palabra del día</b><span class="s" id="palSub">8 letras · nadie la ha sacado aún</span></span><span class="estado nuevo" id="palEst">Jugar</span></button>
     <div class="dentro"><div id="palTablero"></div><div class="fila-palabra"><input type="text" id="palIn" maxlength="8" aria-label="Escribe una palabra de 8 letras" placeholder="8 letras"><button class="btn" id="palOk">Probar</button></div><p class="peque" id="palMsg">Verde: letra en su sitio · amarillo: está, pero en otro sitio.</p></div></div>
   <div class="mision" data-m="reto"><button aria-expanded="false"><span class="ic" style="background:#f9e3c8">⚡</span><span><b>Reto relámpago</b><span class="s" id="retSub">3 preguntas · también en El taller</span></span><span class="estado nuevo" id="retEst">0/3</span></button>
@@ -466,10 +478,26 @@ document.querySelectorAll('.mision>button').forEach(b => b.onclick = () => {
   if (abrir && m.dataset.m === 'reto' && !mem.retoHecho) pintarRetoDia($('#retoDia'), 0, 0);
   if (abrir && m.dataset.m === 'palabra') { pintarPalabra(); if (!matchMedia('(max-width:760px)').matches) setTimeout(() => $('#palIn').focus(), 50); }
 });
-let sabI = 0;
-$('#sabOtro').onclick = () => { sabI = (sabI + 1) % SABIAS.length; $('#sabTxt').textContent = SABIAS[sabI][0]; $('#sabTxt').nextElementSibling.nextElementSibling.textContent = 'Fuente: ' + SABIAS[sabI][1] + ' (en la red, con su enlace).'; };
+function carrusel(cont, n, pintar) {
+  let i = 0; const hoja = cont.querySelector('.hoja'), pt = cont.querySelector('.pt');
+  const puntitos = () => { pt.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join(''); };
+  function ir(dir) {
+    const sig = (i + dir + n) % n; hoja.classList.add(dir > 0 ? 'sale-izq' : 'sale-der');
+    setTimeout(() => { i = sig; pintar(i); puntitos(); hoja.classList.remove('sale-izq', 'sale-der'); hoja.classList.add(dir > 0 ? 'sale-der' : 'sale-izq'); void hoja.offsetWidth; hoja.classList.remove('sale-izq', 'sale-der'); try { clic(); } catch {} }, 180);
+  }
+  cont.querySelectorAll('.navc [data-dir]').forEach(b => b.onclick = e => { e.stopPropagation(); ir(+b.dataset.dir); });
+  let x0 = null, y0 = null;
+  cont.addEventListener('pointerdown', e => { if (e.target.closest('textarea,input,button')) return; x0 = e.clientX; y0 = e.clientY; });
+  cont.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dy) < 40) ir(dx < 0 ? 1 : -1); });
+  cont.addEventListener('pointercancel', () => x0 = null);
+  pintar(0); puntitos(); return { ir, indice: () => i };
+}
+carrusel($('#carSab'), SABIAS.length, k => { $('#sabTxt').textContent = SABIAS[k][0]; $('#sabFuente').textContent = 'Fuente: ' + SABIAS[k][1] + ' (en la red, con su enlace).'; $('#sabMe').textContent = '♡ Me gusta'; });
+const PREGUNTAS = ['¿Hay algo que sientes que no aprendiste bien? ¿Qué te habría ayudado?', '¿Qué asignatura te sorprendió más, para bien o para mal?', '¿Qué consejo le darías a quien empieza 1.º?', '¿Qué echas de menos en la red?'];
+mem.dia.preguntas = mem.dia.preguntas || {};
+const carPre = carrusel($('#carPre'), PREGUNTAS.length, k => { $('#preQ').textContent = PREGUNTAS[k]; const hecha = mem.dia.preguntas[k]; $('#preTxt').value = ''; $('#preTxt').disabled = !!hecha; $('#preTxt').placeholder = hecha ? 'Ya la has respondido. ¡Gracias!' : ''; $('#preEnv').disabled = !!hecha; $('#preEnv').textContent = hecha ? 'Enviada ✓' : 'Enviar'; });
 $('#sabMe').onclick = () => { $('#sabMe').textContent = '♥ Te gusta'; };
-$('#preEnv').onclick = () => { if (!$('#preTxt').value.trim()) return $('#preTxt').focus(); mem.dia.pregunta = true; guardar(); $('#preTxt').closest('.dentro').innerHTML = '<p>¡Gracias! La coordinación lo leerá.</p>'; ganar(2, $('[data-m=pregunta]')); };
+$('#preEnv').onclick = () => { if (!$('#preTxt').value.trim()) return $('#preTxt').focus(); const k = carPre.indice(); mem.dia.preguntas[k] = true; mem.dia.pregunta = true; guardar(); $('#preTxt').value = ''; $('#preTxt').disabled = true; $('#preTxt').placeholder = '¡Gracias! La coordinación lo leerá.'; $('#preEnv').textContent = 'Enviada ✓'; $('#preEnv').disabled = true; ganar(2, $('[data-m=pregunta]')); if (Object.keys(mem.dia.preguntas).length < PREGUNTAS.length) setTimeout(() => carPre.ir(1), 1400); };
 function pintarPalabra() {
   const pal = mem.dia.palabra = mem.dia.palabra || { intentos: [] };
   $('#palTablero').innerHTML = pal.intentos.map(w => '<div class="casillas">' + [...w].map((ch, i) => `<i class="${PALABRA[i] === ch ? 'bien' : PALABRA.includes(ch) ? 'casi' : 'no'}">${ch}</i>`).join('') + '</div>').join('') + (pal.ok || pal.intentos.length >= 6 ? '' : '<div class="casillas">' + '<i></i>'.repeat(8) + '</div>');
@@ -523,31 +551,46 @@ addEventListener('touchmove', e => { if (!toque || !esMovil()) return; const t =
 addEventListener('touchend', () => toque = null, { passive: true });
 
 
-// ---- Móvil: al deslizar, la tarjeta que queda arriba se despliega y las demás se pliegan ----
+// ---- Móvil: baraja fluida. Las tarjetas no cambian de tamaño; la que se va se encoge y se apaga al moverla ----
 function tarjetasHoja() { return [...dia.querySelectorAll('.caja, .mision')]; }
-function desplegar(t) {
-  const antes = t.getBoundingClientRect().top;
-  tarjetasHoja().forEach(x => { if (x !== t && x.classList.contains('abierta')) { x.classList.remove('abierta'); const b = x.querySelector('button.cabeza, .mision>button'); b && b.setAttribute('aria-expanded', 'false'); } });
-  if (t.classList.contains('abierta')) return;
-  if (t.classList.contains('mision')) t.firstElementChild.click(); else { t.classList.add('abierta'); t.querySelector('button.cabeza').setAttribute('aria-expanded', 'true'); }
-  const despues = t.getBoundingClientRect().top; if (Math.abs(despues - antes) > 1) { ajustando = true; dia.scrollTop += despues - antes; setTimeout(() => ajustando = false, 200); }
+const puntos = document.createElement('div'); puntos.className = 'puntos-hoja'; puntos.setAttribute('aria-hidden', 'true');
+let actual = -1, pintando = false;
+function clic() {
+  try { navigator.vibrate && navigator.vibrate(6); } catch {}
+  if (!sonido) return;
+  try { ac = ac || new AudioContext(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(900, t + .03); g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .06); } catch {}
 }
-let ajustando = false;
-let finDesliz = null;
-dia.addEventListener('scroll', () => {
-  if (!esMovil() || ajustando) return; clearTimeout(finDesliz);
-  finDesliz = setTimeout(() => {
-    const tope = dia.getBoundingClientRect().top + 52; let mejor = null, d = 1e9;
-    for (const t of tarjetasHoja()) { const dd = Math.abs(t.getBoundingClientRect().top - tope); if (dd < d) { d = dd; mejor = t; } }
-    if (mejor) desplegar(mejor);
-  }, 180);
-}, { passive: true });
-// Al abrir la hoja, se despliega la primera tarjeta que tenga algo pendiente
+function activar(t) {
+  // Lo que pasa al llegar a una tarjeta: el dato cuenta como visto, el reto empieza, la palabra se pinta
+  if (t.classList.contains('mision') && !t.classList.contains('abierta')) {
+    t.classList.add('abierta'); const m = t.dataset.m;
+    if (m === 'sabias' && !mem.dia.sabias) { mem.dia.sabias = true; guardar(); setTimeout(() => ganar(1, t), 500); }
+    if (m === 'reto' && !mem.retoHecho) pintarRetoDia($('#retoDia'), 0, 0);
+    if (m === 'palabra') pintarPalabra();
+  }
+}
+function pintarBaraja() {
+  pintando = false; if (!esMovil() || !document.body.classList.contains('dia-abierto')) return;
+  const ts = tarjetasHoja(), tope = dia.getBoundingClientRect().top + 56; let cerca = 0, dmin = 1e9;
+  ts.forEach((t, i) => {
+    const r = t.getBoundingClientRect(), d = r.top - tope, k = Math.min(1, Math.abs(d) / (r.height || 1));
+    // la que sube se encoge y se apaga; la que viene de abajo llega casi entera
+    const esc = d < 0 ? 1 - .1 * k : 1 - .03 * k, op = d < 0 ? 1 - .6 * k : 1 - .25 * k;
+    t.style.transform = `scale(${esc.toFixed(3)})`; t.style.opacity = op.toFixed(3);
+    if (Math.abs(d) < dmin) { dmin = Math.abs(d); cerca = i; }
+  });
+  if (cerca !== actual) { if (actual !== -1) clic(); actual = cerca; activar(ts[cerca]); puntos.querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i === cerca)); }
+}
+dia.addEventListener('scroll', () => { if (!pintando) { pintando = true; requestAnimationFrame(pintarBaraja); } }, { passive: true });
+// Tocar el título de una tarjeta en el móvil la trae arriba con suavidad
+dia.addEventListener('click', e => { if (!esMovil()) return; const cab = e.target.closest('.mision>button, button.cabeza'); if (!cab) return; e.stopImmediatePropagation(); cab.closest('.mision, .caja').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, true);
 const abrirHojaAntes = abrirHoja;
 abrirHoja = function () {
   abrirHojaAntes();
-  const pend = tarjetasHoja().find(t => t.querySelector('.estado.nuevo')) || tarjetasHoja()[0];
-  dia.scrollTop = 0; setTimeout(() => { pend.scrollIntoView({ block: 'start' }); desplegar(pend); }, 60);
+  if (!puntos.parentElement) { dia.appendChild(puntos); }
+  puntos.innerHTML = tarjetasHoja().map(() => '<i></i>').join('');
+  const ts = tarjetasHoja(), pend = ts.find(t => t.querySelector('.estado.nuevo')) || ts[0];
+  actual = -1; requestAnimationFrame(() => { dia.scrollTop = pend.offsetTop - 56; pintarBaraja(); });
 };
 
 // ---- Mensajes breves arriba: de vez en cuando, sin abrumar ----
