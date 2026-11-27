@@ -1,0 +1,250 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>El campus que te lleva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{--tinta:#24213a;--suave:#5d5a72;--linea:rgba(36,33,58,.1);--cristal:rgba(255,255,255,.84);--azul:#3f6d8c;--melo:#f4b37d;--rosa:#f2a7a3;--papel:#fbf8f2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd0d8;color:var(--tinta);font:15px/1.45 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+#mundo{position:fixed;inset:0}#mundo canvas{display:block;width:100%;height:100%}
+/* El sol: un brillo cálido en la esquina, que cambia con el tiempo de la red */
+#solbrillo{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 6% 0%,rgba(255,226,170,.55),rgba(255,226,170,0) 42%);mix-blend-mode:screen;transition:opacity 1.5s}
+body.abierto #mundo{filter:blur(6px) saturate(.85);transition:filter .4s}
+.hud{position:fixed;z-index:5;transition:opacity .3s}
+body.abierto .hud{opacity:0;pointer-events:none}
+.cristal{background:var(--cristal);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 34px -16px rgba(30,50,60,.4)}
+.izq{top:14px;left:14px;display:flex;gap:8px;align-items:center}
+.logo{border-radius:16px;padding:7px 14px 10px;font:700 21px 'Bricolage Grotesque',Inter;letter-spacing:-.04em;position:relative}
+.logo::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--melo),var(--rosa))}
+.tiempo{border:0;cursor:pointer;border-radius:999px;padding:7px 12px;display:flex;gap:7px;align-items:center;font-size:13px;font-weight:600;min-height:40px}
+.tiempo span{font-size:18px}
+.der{top:14px;right:14px;display:flex;gap:8px}
+.ico{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:18px;position:relative}
+.ico b{position:absolute;top:-3px;right:-3px;background:#e2553f;color:#fff;font-size:11px;border-radius:999px;padding:1px 6px;border:2px solid #fff}
+.ico.texto{width:auto;border-radius:999px;padding:0 14px;font-weight:600;font-size:13.5px}.ico.texto .ic{display:none}
+/* Etiqueta del edificio cercano o señalado */
+.etiqueta{position:fixed;z-index:4;transform:translate(-50%,-100%);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+.etiqueta em{font-style:normal;color:#c46a2c}
+/* Flecha en el borde cuando lo señalado no se ve */
+.flecha{position:fixed;z-index:4;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;transform:translate(-50%,-50%);opacity:0;transition:opacity .4s;pointer-events:none}
+.flecha.ver{opacity:1}
+body.abierto .etiqueta,body.abierto .flecha{opacity:0!important}
+/* Pista del guía: una cada vez */
+.pista{left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);width:min(480px,calc(100% - 28px));border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:42px 1fr;gap:12px;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.pista.ver{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.pista .em{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:#f9e3c8}
+.pista small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c46a2c}
+.pista p{margin:2px 0 10px;font-size:14px}
+.pista .acc{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;background:var(--azul);color:#fff;font-weight:600;border-radius:12px;padding:9px 16px;box-shadow:0 3px 0 #2d5470;min-height:40px}
+.btn.suave{background:rgba(36,33,58,.06);color:var(--tinta);box-shadow:none}
+.pista input{width:100%;border:1px solid var(--linea);border-radius:12px;padding:10px 12px;font:inherit;margin-bottom:8px;background:#fff}
+/* Cartel al acercarte */
+.cartel{left:50%;bottom:22px;transform:translateX(-50%);border-radius:999px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
+.cartel.ver{opacity:1;pointer-events:auto}
+body.con-pista .cartel{bottom:170px}
+.ayuda{left:14px;bottom:16px;font-size:12.5px;color:var(--suave);border-radius:999px;padding:6px 12px;transition:opacity .6s}
+.ayuda.fuera{opacity:0}
+.volver{right:14px;bottom:16px;font-size:12.5px;text-decoration:none;color:var(--tinta);border-radius:999px;padding:6px 12px}
+.bocadillo{position:fixed;z-index:6;pointer-events:none;font:800 19px 'Bricolage Grotesque',Inter;color:var(--azul);text-shadow:0 2px 0 #fff;transform:translate(-50%,-100%);animation:sube 1.2s ease-out forwards}
+@keyframes sube{0%{opacity:0;margin-top:8px}20%{opacity:1}100%{opacity:0;margin-top:-34px}}
+/* Panel delante: el mundo deja de dibujarse mientras está abierto */
+.velo{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .3s}
+body.abierto .velo{opacity:1;pointer-events:auto}
+.panel{width:min(860px,100%);max-height:100%;overflow:auto;border-radius:26px;background:rgba(251,248,242,.96);padding:26px 30px 30px;position:relative;transform:translateY(10px) scale(.97);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+body.abierto .panel{transform:none}
+.cerrar{position:sticky;top:0;float:right;width:42px;height:42px;border-radius:50%;border:1px solid var(--linea);background:#fff;cursor:pointer;font-size:17px;margin:-8px -10px 0 0}
+.panel h2{font:700 28px 'Bricolage Grotesque',Inter;letter-spacing:-.03em;margin:0 0 2px}
+.panel .sub{color:var(--suave);margin:0 0 18px}
+.nota{font-size:12.5px;color:var(--suave);background:rgba(63,109,140,.07);border-radius:12px;padding:8px 12px;margin:0 0 16px}
+.entrada{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.entrada.nueva{border-color:#f4b37d;box-shadow:0 0 0 3px rgba(244,179,125,.18)}
+.entrada .meta{font-size:12.5px;color:var(--suave)}
+.entrada p{margin:6px 0}
+.visto{color:var(--suave);font-size:13px;margin:6px 0 14px}
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.video{border:0;padding:0;cursor:pointer;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--linea);text-align:left}
+.video .min{aspect-ratio:16/9;display:grid;place-items:center;font-size:34px;color:#fff}
+.video b{display:block;padding:10px 12px 2px;font-size:14px}.video span{display:block;padding:0 12px 12px;font-size:12.5px;color:var(--suave)}
+.reproductor{aspect-ratio:16/9;border-radius:16px;background:#24213a;color:#fff;display:grid;place-items:center;text-align:center;padding:20px;margin-bottom:14px}
+.reto .op{display:block;width:100%;text-align:left;border:1px solid var(--linea);background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-weight:500}
+.reto .op.bien{border-color:#7dbb6a;background:#eef7ea}.reto .op.mal{border-color:#e2553f;background:#fbecea}
+.lista a,.lista button.fila{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;text-decoration:none;color:inherit;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--linea);margin-bottom:8px;cursor:pointer}
+.lista span{color:var(--suave);font-size:13px}.lista em{font-style:normal;background:var(--melo);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;align-self:center}
+.mapa{width:100%;aspect-ratio:1.5;background:#7cc3d1;border-radius:18px;position:relative;overflow:hidden}
+.mapa .tierra{position:absolute;inset:0}
+.mapa button{position:absolute;transform:translate(-50%,-50%);border:0;cursor:pointer;background:#fff;border-radius:999px;padding:6px 10px;font-weight:600;font-size:12.5px;box-shadow:0 4px 12px rgba(0,0,0,.15);white-space:nowrap}
+.mapa button.tu{background:#ff8a6b;color:#fff}
+.mapa button.sin-ver::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#f4b37d;margin-left:6px;vertical-align:1px}
+.climas{display:flex;gap:6px;margin-top:10px}.climas button{border:1px solid var(--linea);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer}
+@media (max-width:760px){
+  .logo{font-size:18px;padding:6px 12px 9px}.tiempo em{display:none}
+  .ico.texto{width:44px;padding:0}.ico.texto .txt{display:none}.ico.texto .ic{display:inline}.ayuda,.volver{display:none}.der{gap:6px}.ico{width:40px;height:40px}
+  .pista{padding:12px}.pista .btn{padding:7px 12px;min-height:36px;font-size:14px}
+  .velo{padding:0}.panel{border-radius:0;height:100%;max-height:none;padding:20px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="mundo" aria-hidden="true"></div><div id="solbrillo"></div>
+
+<div class="hud izq"><div class="logo cristal">Alumniverse</div><button class="tiempo cristal" id="tiempo" aria-label="El tiempo de la red"><span id="tIco">☀️</span><em id="tTxt">Sol</em></button></div>
+<div class="hud der">
+  <button class="ico cristal" id="bAvisos" aria-label="Avisos">🔔<b id="nAvisos" hidden>1</b></button>
+  <button class="ico cristal" id="bMapa" aria-label="Mapa del campus">🗺️</button>
+  <button class="ico cristal texto" id="bLista" aria-label="Lista: el inicio de siempre"><span class="txt">Lista</span><span class="ic" aria-hidden="true">☰</span></button>
+  <button class="ico cristal" id="bSonido" aria-label="Activar el sonido" aria-pressed="false">🔇</button>
+</div>
+<div class="etiqueta cristal" id="etiqueta" style="opacity:0"></div>
+<div class="flecha cristal" id="flecha" aria-hidden="true">➜</div>
+<div class="hud cartel cristal" id="cartel"><span id="cartelTxt"></span><button class="btn" id="cartelBtn">Entrar</button></div>
+<section class="hud pista cristal" id="pista" aria-live="polite"><div class="em" id="pEm">💬</div><div><small id="pTipo"></small><p id="pTxt"></p><div class="acc" id="pAcc"></div></div></section>
+<div class="hud ayuda cristal" id="ayuda">Toca el suelo para andar, o mantén pulsado · flechas en el ordenador</div>
+<a class="hud volver cristal" href="index.html">← Bocetos · 10</a>
+
+<div class="velo" id="velo" role="dialog" aria-modal="true" aria-labelledby="pTitulo"><div class="panel" id="panel"><button class="cerrar" id="cerrar" aria-label="Volver al campus">✕</button><div id="cuerpo"></div></div></div>
+
+<script type="module">
+import { crearCampus, webglOk, EDIFICIOS } from './campus.js';
+const $ = s => document.querySelector(s);
+const E = Object.fromEntries(EDIFICIOS.map(e => [e.id, e]));
+
+// ---- Memoria: dónde has estado y qué has visto (en la red, en el servidor) ----
+const MEM = 'campus10-v1';
+let mem; try { mem = JSON.parse(localStorage.getItem(MEM)) || {}; } catch { mem = {}; }
+mem.visitados = mem.visitados || {}; mem.vistas = mem.vistas || {}; mem.ahoraNo = mem.ahoraNo || {};
+const guardar = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch {} };
+
+// ---- Contenido inventado de cada espacio ----
+const ENTRADAS = {
+  cafe: [{ id: 'c1', quien: 'Morfema Curioso', cuando: 'hace 20 min', txt: 'Yo tengo los apuntes de Fonética del martes, te los paso por aquí.', paraTi: true }, { id: 'c2', quien: 'Prefijo Alegre', cuando: 'hace 2 h', txt: '¿Alguien sabe si la cafetería abre el sábado?' }, { id: 'c3', quien: 'Gerundio Ágil', cuando: 'ayer', txt: 'Hoy hay quedada a las 19 h en la terraza.' }],
+  biblio: [{ id: 'b1', quien: 'Tilde Discreta', cuando: 'hace 3 h', txt: '¿Qué manual de Fonética recomendáis para 2.º?', pregunta: true }, { id: 'b2', quien: 'Adverbio Sereno', cuando: 'ayer', txt: 'Dejo un resumen de los capítulos 3 y 4 del manual de Sintaxis.' }],
+  aula: [], taller: [], patio: [{ id: 'p1', quien: 'Sílaba Tónica', cuando: 'hoy', txt: '¡Voy por 12 puntos en la palabra del día!' }],
+  tfg: [{ id: 't1', quien: 'Elipsis Breve', cuando: 'hace 2 días', txt: '¿Alguien hace el TFG de análisis del discurso? Podemos compartir bibliografía.' }],
+  empleo: [{ id: 'e1', quien: 'Coordinación', cuando: 'hace 3 días', txt: 'Prácticas de corrección en una editorial de Cádiz. Plazo en la ficha de la oferta.' }],
+  conserjeria: [{ id: 'k1', quien: 'Conserjería', cuando: '', txt: 'Cómo funciona la red: los espacios son los edificios; la lista de siempre está en «Lista».' }], invest: [],
+};
+const VIDEOS = [['Lenguas de signos en el aula', 'Charla · 48 min', '#c8b3df'], ['Cómo se hace un corpus', 'Taller · 35 min', '#b8d9ce'], ['Escribir el TFG sin morir', 'Mesa redonda · 1 h', '#f4b37d'], ['Fonética para curiosos', 'Clase abierta · 25 min', '#b9cde0']];
+const RETO = [['¿Cuántas academias elaboraron la Nueva gramática?', ['10', '22', '35'], 1], ['¿Qué estudia la pragmática?', ['El uso del lenguaje en contexto', 'Los sonidos', 'El origen de las palabras'], 0], ['«Murciélago» tiene…', ['Todas las vocales', 'Solo tres vocales', 'Ninguna tilde'], 0]];
+const nuevas = id => (ENTRADAS[id] || []).filter(x => !mem.vistas[x.id]).length + (id === 'aula' && !mem.visitados.aula ? VIDEOS.length : 0) + (id === 'taller' && !mem.retoHecho ? 1 : 0);
+
+// ---- El guía: pistas con nota; gana una, sin abrumar ----
+function candidatas() {
+  const c = [];
+  if (!mem.vistas.c1) c.push({ id: 'aviso-c1', imp: true, nota: 100, ed: 'cafe', em: '💬', tipo: 'Te han respondido', txt: 'Morfema Curioso, en la Cafetería: «Yo tengo los apuntes de Fonética del martes…»' });
+  if (!mem.vistas.b1 && !mem.respondida) c.push({ id: 'preg-b1', pregunta: true, nota: 80, ed: 'biblio', em: '❓', tipo: 'Una pregunta para ti', txt: 'Tilde Discreta pregunta en la Biblioteca: «¿Qué manual de Fonética recomendáis para 2.º?»' });
+  if (!mem.retoHecho) c.push({ id: 'reto', nota: 60, ed: 'taller', em: '⚡', tipo: 'El reto de hoy', txt: 'Tres preguntas rápidas en El taller. Un punto por acierto.' });
+  for (const e of EDIFICIOS) if (!mem.visitados[e.id] && e.id !== 'conserjeria') c.push({ id: 'nuevo-' + e.id, nota: e.id === 'aula' ? 45 : 30, ed: e.id, em: '✨', tipo: 'Aún no has entrado aquí', txt: e.id === 'aula' ? 'En el Aula magna hay 4 charlas grabadas.' : e.name + ': échale un vistazo cuando quieras.' });
+  return c.filter(p => (mem.ahoraNo[p.id] || 0) < 2).sort((a, b) => b.nota - a.nota);
+}
+let campus = null, pistaActual = null, mostradas = 0, esperaPista = null;
+const MAX_POR_VISITA = 3;
+function programarPista(ms) { clearTimeout(esperaPista); if (mostradas >= MAX_POR_VISITA) return; esperaPista = setTimeout(mostrarPista, ms); }
+function mostrarPista() {
+  if (document.body.classList.contains('abierto')) return programarPista(8000);
+  const p = candidatas()[0]; if (!p) return;
+  pistaActual = p; mostradas++;
+  $('#pEm').textContent = p.em; $('#pTipo').textContent = p.tipo; $('#pTxt').textContent = p.txt;
+  const acc = $('#pAcc'); acc.innerHTML = '';
+  if (p.pregunta) {
+    const inp = document.createElement('input'); inp.placeholder = 'Responder aquí mismo…'; inp.setAttribute('aria-label', 'Tu respuesta'); acc.before(inp); acc.dataset.inp = '1';
+    acc.append(boton('Responder', () => { if (!inp.value.trim()) return inp.focus(); mem.respondida = true; mem.vistas.b1 = true; guardar(); inp.remove(); $('#pTxt').textContent = '¡Gracias! Tu respuesta se ha publicado en la Biblioteca.'; acc.innerHTML = ''; acc.append(boton('Vale', cerrarPista)); actualizarAvisos(); }), boton('Ver en la Biblioteca', () => llevar(p)), boton('Ahora no', () => ahoraNo(p), true));
+  } else acc.append(boton('Ir', () => llevar(p)), boton('Ahora no', () => ahoraNo(p), true));
+  $('#pista').classList.add('ver'); document.body.classList.add('con-pista');
+  campus && campus.señalar(p.ed);
+}
+function boton(t, f, suave) { const b = document.createElement('button'); b.className = 'btn' + (suave ? ' suave' : ''); b.textContent = t; b.onclick = f; return b; }
+function cerrarPista() { const i = $('#pista input'); if (i) i.remove(); $('#pista').classList.remove('ver'); document.body.classList.remove('con-pista'); pistaActual = null; campus && campus.señalar(null); programarPista(25000); }
+function ahoraNo(p) { mem.ahoraNo[p.id] = (mem.ahoraNo[p.id] || 0) + 1; guardar(); cerrarPista(); }
+let destinoGuiado = null;
+function llevar(p) { const i = $('#pista input'); if (i) i.remove(); $('#pista').classList.remove('ver'); document.body.classList.remove('con-pista'); destinoGuiado = p.ed; campus && campus.ir(p.ed); }
+
+// ---- Avisos: solo lo importante (como mucho uno) ----
+function actualizarAvisos() { const imp = candidatas().filter(c => c.imp); $('#nAvisos').hidden = !imp.length; $('#nAvisos').textContent = imp.length; }
+
+// ---- El tiempo de la red (reglas comprobables; aquí, inventadas) ----
+const CLIMAS = { sol: ['☀️', 'Sol', 'Esta semana: 9 publicaciones y 5 respuestas en 4 espacios.'], nubes: ['⛅', 'Nubes', 'Hay movimiento, pero menos que otras semanas.'], lluvia: ['🌧️', 'Lluvia', '4 preguntas esperan respuesta desde hace más de 2 días.'], tormenta: ['⛈️', 'Tormenta', '8 preguntas esperan respuesta; algunas, desde hace una semana.'] };
+let climaAhora = 'sol';
+function ponerClima(c) { climaAhora = c; $('#tIco').textContent = CLIMAS[c][0]; $('#tTxt').textContent = CLIMAS[c][1]; $('#solbrillo').style.opacity = { sol: 1, nubes: .55, lluvia: .15, tormenta: 0 }[c]; campus && campus.tiempo(c); }
+
+// ---- Paneles delante del mundo ----
+let foco = null;
+function abrir(html, alAbrir) {
+  foco = document.activeElement; $('#cuerpo').innerHTML = html; document.body.classList.add('abierto'); campus && campus.congelar(true);
+  $('#cerrar').focus(); alAbrir && alAbrir($('#cuerpo'));
+}
+function cerrar() { document.body.classList.remove('abierto'); campus && campus.congelar(false); foco && foco.focus && foco.focus(); actualizarAvisos(); programarPista(15000); }
+$('#cerrar').onclick = cerrar; $('#velo').addEventListener('click', e => { if (e.target.id === 'velo') cerrar(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('abierto')) cerrar(); });
+const NOTA = '<p class="nota">En la red de verdad, aquí se abre la página del espacio en HumHub: se publica y se responde como siempre.</p>';
+function entrada(x) { return `<div class="entrada ${mem.vistas[x.id] ? '' : 'nueva'}"><b>${x.quien}</b> <span class="meta">${x.cuando ? '· ' + x.cuando : ''}${x.paraTi ? ' · te responde a ti' : ''}</span><p>${x.txt}</p><span class="meta">${x.pregunta ? 'Responder' : 'Comentar'} · Me gusta</span></div>`; }
+function entrar(id) {
+  const e = E[id]; const primera = !mem.visitados[id]; mem.visitados[id] = true;
+  const lista = ENTRADAS[id] || [], sinVer = lista.filter(x => !mem.vistas[x.id]), vistas = lista.filter(x => mem.vistas[x.id]);
+  let html = `<h2 id="pTitulo">${e.name}</h2><p class="sub">${primera ? 'Es tu primera vez aquí.' : 'Lo nuevo desde tu última visita va primero.'}</p>${NOTA}`;
+  if (id === 'aula') html += `<div id="rep"></div><div class="videos">` + VIDEOS.map((v, i) => `<button class="video" data-v="${i}"><div class="min" style="background:${v[2]}">▶</div><b>${v[0]}</b><span>${v[1]}</span></button>`).join('') + `</div><p class="visto">Solo se carga el vídeo que eliges; los demás son imágenes, para que nada se atasque.</p>`;
+  if (id === 'taller') html += `<div class="reto" id="reto"></div>`;
+  if (sinVer.length) html += sinVer.map(entrada).join('');
+  if (lista.length && !sinVer.length) html += '<p class="visto">Ya lo has visto todo. Esto es lo anterior:</p>';
+  if (vistas.length) html += vistas.map(entrada).join('');
+  if (!lista.length && id !== 'aula' && id !== 'taller') html += '<p class="visto">Todavía no hay nada aquí. ¿Empiezas tú?</p>';
+  abrir(html, c => {
+    lista.forEach(x => mem.vistas[x.id] = true); guardar();
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = VIDEOS[b.dataset.v]; c.querySelector('#rep').innerHTML = `<div class="reproductor"><div><b>${v[0]}</b><br><span style="opacity:.8">Aquí se reproduciría el vídeo del Aula magna (solo se carga este).</span></div></div>`; c.querySelector('#rep').scrollIntoView({ block: 'nearest' }); });
+    if (id === 'taller') pintarReto(c.querySelector('#reto'), 0, 0);
+  });
+}
+function pintarReto(cont, i, aciertos) {
+  if (i >= RETO.length) { mem.retoHecho = true; guardar(); cont.innerHTML = `<div class="entrada nueva"><b>¡Reto hecho!</b><p>${aciertos} de ${RETO.length} aciertos · +${aciertos} puntos para tu mochila.</p></div>`; return; }
+  const [q, ops, ok] = RETO[i];
+  cont.innerHTML = `<p class="meta">Pregunta ${i + 1} de ${RETO.length}</p><p><b>${q}</b></p>` + ops.map((o, k) => `<button class="op" data-k="${k}">${o}</button>`).join('');
+  cont.querySelectorAll('.op').forEach(b => b.onclick = () => { const k = +b.dataset.k; b.classList.add(k === ok ? 'bien' : 'mal'); cont.querySelectorAll('.op').forEach(x => x.disabled = true); setTimeout(() => pintarReto(cont, i + 1, aciertos + (k === ok ? 1 : 0)), 700); });
+}
+
+// ---- Mapa y lista: llegar sin andar ----
+$('#bMapa').onclick = () => {
+  const tu = campus ? campus.cerca() : null;
+  const btns = EDIFICIOS.map(e => { const x = (e.x + 60) / 120 * 100, y = (e.z + 48) / 82 * 100; return `<button data-ed="${e.id}" class="${mem.visitados[e.id] ? '' : 'sin-ver'}" style="left:${x}%;top:${y}%">${e.name}</button>`; }).join('');
+  abrir(`<h2 id="pTitulo">El campus</h2><p class="sub">Toca un edificio para ir. El puntito naranja es lo que aún no has visto.</p>
+    <div class="mapa"><svg class="tierra" viewBox="0 0 120 82" preserveAspectRatio="none"><path d="M2 2 H116 V60 L 86 78 H2 Z" fill="#bcd59a"/><path d="M86 78 L116 60 V64 L 88 81 Z" fill="#f1dcae"/></svg>${btns}</div>
+    <div class="climas" aria-label="Probar el tiempo de la red (solo en el boceto)"><span class="meta" style="align-self:center;margin-right:4px">Probar el tiempo:</span>${Object.keys(CLIMAS).map(k => `<button data-c="${k}">${CLIMAS[k][0]}</button>`).join('')}</div>`, c => {
+    c.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { cerrar(); destinoGuiado = b.dataset.ed; campus && campus.teletransportar(b.dataset.ed); setTimeout(() => entrarCartel(E[b.dataset.ed]), 300); });
+    c.querySelectorAll('[data-c]').forEach(b => b.onclick = () => ponerClima(b.dataset.c));
+  });
+};
+$('#bLista').onclick = () => abrir(`<h2 id="pTitulo">Lista</h2><p class="sub">Todo, sin campus. Es el inicio de siempre.</p><div class="lista">` + EDIFICIOS.map(e => { const n = nuevas(e.id); return `<button class="fila" data-ent="${e.id}"><b>${e.name}</b>${n ? `<em>${n} sin ver</em>` : '<span>al día</span>'}</button>`; }).join('') + `</div>`, c => c.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => entrar(b.dataset.ent)));
+$('#bAvisos').onclick = () => { const imp = candidatas().filter(c => c.imp); abrir(`<h2 id="pTitulo">Avisos</h2><p class="sub">Solo lo importante.</p><div class="lista">` + (imp.length ? imp.map(p => `<button class="fila" data-ent="${p.ed}"><b>${p.tipo}</b><span>${p.txt}</span></button>`).join('') : '<p class="visto">No hay nada importante. Puedes pasear tranquilamente.</p>') + `</div>`, c => c.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => entrar(b.dataset.ent))); };
+$('#tiempo').onclick = () => abrir(`<h2 id="pTitulo">${CLIMAS[climaAhora][0]} El tiempo de la red: ${CLIMAS[climaAhora][1].toLowerCase()}</h2><p class="sub">${CLIMAS[climaAhora][2]}</p><p class="nota">El tiempo sale de reglas que se pueden comprobar: publicaciones y respuestas de la semana y preguntas que esperan. Nunca dice quién participa y quién no.</p>`);
+
+// ---- Sonido (apagado al principio): campana y chapuzón ----
+let ac = null, sonido = false;
+$('#bSonido').onclick = () => { sonido = !sonido; $('#bSonido').textContent = sonido ? '🔊' : '🔇'; $('#bSonido').setAttribute('aria-pressed', sonido); $('#bSonido').setAttribute('aria-label', sonido ? 'Quitar el sonido' : 'Activar el sonido'); };
+function campana() { if (!sonido) return; try { ac = ac || new AudioContext(); const t = ac.currentTime; for (const [f, v] of [[523, .2], [1046, .08], [1567, .05]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 2.5); } } catch {} }
+function chof() { if (!sonido) return; try { ac = ac || new AudioContext(); const t = ac.currentTime, n = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = n; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .5; s.connect(f).connect(g).connect(ac.destination); s.start(t); } catch {} }
+function bocadillo(p, t) { const d = document.createElement('div'); d.className = 'bocadillo'; d.textContent = t; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1300); }
+
+// ---- Cartel al acercarte ----
+let cercano = null;
+function entrarCartel(e) { cercano = e; if (!e) return $('#cartel').classList.remove('ver'); const n = nuevas(e.id); $('#cartelTxt').innerHTML = `<b>${e.name}</b>${n ? ` · <em style="font-style:normal;color:#c46a2c">${n} sin ver</em>` : ''}`; $('#cartel').classList.add('ver'); }
+$('#cartelBtn').onclick = () => cercano && entrar(cercano.id);
+
+if (webglOk()) {
+  campus = crearCampus($('#mundo'), {
+    onPaso: () => $('#ayuda').classList.add('fuera'),
+    onCerca: e => { entrarCartel(e); if (e && pistaActual && e.id === pistaActual.ed) { $('#pista').classList.remove('ver'); document.body.classList.remove('con-pista'); } },
+    onLlegada: () => { if (destinoGuiado) { const id = destinoGuiado; destinoGuiado = null; entrarCartel(E[id]); campus.señalar(null); } },
+    onToque: e => { destinoGuiado = e.id; campus.ir(e.id); },
+    onCampana: p => { bocadillo(p, '¡Dong!'); campana(); },
+    onChapuzon: p => { bocadillo(p, '¡Chof!'); chof(); },
+    onFrame: () => { if (!campus) return;
+      // Etiqueta del edificio cercano o señalado; flecha si lo señalado no se ve
+      const obj = campus.objetivo(), cerca = campus.cerca(), et = $('#etiqueta'), fl = $('#flecha');
+      const mostrar = obj || cerca;
+      if (mostrar) { const p = campus.posEdificio(mostrar.id); if (p.dentro) { et.style.left = p.x + 'px'; et.style.top = p.y + 'px'; const n = nuevas(mostrar.id); et.innerHTML = mostrar.name + (n ? ` · <em>${n}</em>` : ''); et.style.opacity = 1; } else et.style.opacity = 0; } else et.style.opacity = 0;
+      if (obj) { const p = campus.posEdificio(obj.id); if (!p.dentro) { const cx = innerWidth / 2, cy = innerHeight / 2, a = Math.atan2(p.y - cy, p.x - cx), r = Math.min(innerWidth, innerHeight) / 2 - 40; fl.style.left = (cx + Math.cos(a) * Math.min(r * 1.6, innerWidth / 2 - 34)) + 'px'; fl.style.top = (cy + Math.sin(a) * Math.min(r, innerHeight / 2 - 34)) + 'px'; fl.style.transform = `translate(-50%,-50%) rotate(${a}rad)`; fl.classList.add('ver'); } else fl.classList.remove('ver'); } else fl.classList.remove('ver');
+    },
+  });
+}
+ponerClima('sol'); actualizarAvisos();
+programarPista(5000);
+</script></body></html>
