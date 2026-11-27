@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263238">
+  <title>Portal de Egresados · Universidad de Cádiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;800;900&display=swap">
+  <style id="uca-piezas-comunes">
+:root{--uca-barra:#263238;--uca-pie:#005877;--uca-web:#8c5e00}
+.uca-cabecera-comun,.uca-cabecera-comun *,.uca-pie-comun,.uca-pie-comun *{font-family:Lato,Arial,sans-serif!important}
+/* DECISIÓN (Mario, 22/11/2026): solo lo que la guía exige; las fuentes de cada estética no se tocan fuera de cabecera y pie. */
+.uca-cabecera-comun{position:relative;z-index:1000;background:#263238!important;color:#fff!important}
+.uca-intranet{height:32px!important;min-height:32px!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:18px!important;padding:0 34px!important;overflow:hidden!important;background:#263238!important;color:#fff!important;font-size:13px!important;transition:height .3s ease,opacity .3s ease!important}
+.uca-intranet a{color:#fff!important;text-decoration:none!important;font-size:13px!important;line-height:32px!important;white-space:nowrap!important}
+.uca-intranet a:hover,.uca-intranet a:focus-visible{text-decoration:underline!important;text-underline-offset:3px!important}
+.uca-cabecera-principal{height:auto!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;padding:0!important;background:#263238!important;transition:height .3s ease!important}
+.uca-marca-digital{height:44px!important;padding:0 34px!important;display:flex!important;flex-direction:row!important;align-items:center!important;color:#fff!important;text-decoration:none!important;font-size:27px!important;font-weight:800!important;line-height:1!important;white-space:nowrap!important}
+.uca-marca-digital span{font-size:13px!important;font-weight:700!important;margin:0 1px!important}
+/* Manual de estilo web p.7: recuadro en la parte inferior de la cabecera, a todo el ancho, con nombre en dos líneas y menú. */
+.uca-web-box{flex:1 0 100%!important;width:100%!important;height:48px!important;display:flex!important;align-items:center!important;gap:55px!important;padding:0 34px!important;box-sizing:border-box!important;background:#8c5e00!important;transition:height .3s ease,padding .3s ease!important}
+.uca-web-nombre{display:flex!important;flex-direction:column!important;justify-content:center!important;color:#fff!important;text-decoration:none!important;min-width:122px!important;line-height:1.05!important}
+.uca-web-nombre span{font-size:13px!important;font-weight:400!important}
+.uca-web-nombre strong{font-size:21px!important;font-weight:800!important}
+.uca-menu{display:flex!important;align-items:center!important;gap:34px!important}
+.uca-menu a{color:#fff!important;text-decoration:none!important;font-size:15px!important;font-weight:700!important;white-space:nowrap!important}
+.uca-menu a:hover,.uca-menu a:focus-visible,.uca-menu a[aria-current]{text-decoration:underline!important;text-underline-offset:5px!important}
+.uca-cabecera-comun.uca-colapsada .uca-intranet{height:0!important;min-height:0!important;opacity:0!important;pointer-events:none!important}
+.uca-cabecera-comun.uca-colapsada .uca-marca-digital{height:40px!important}
+.uca-cabecera-comun.uca-colapsada .uca-web-box{height:44px!important}
+.uca-cabecera-comun.uca-colapsada .uca-marca-digital{font-size:23px!important}
+.uca-cabecera-comun.uca-colapsada .uca-web-nombre strong{font-size:18px!important}
+.uca-pie-comun{width:100%!important;min-height:129px!important;margin:0!important;padding:20px 34px!important;box-sizing:border-box!important;background:#005877!important;color:#fff!important;border:0!important}
+.uca-pie-contenido{max-width:1200px!important;min-height:89px!important;margin:0 auto!important;display:grid!important;grid-template-columns:230px 1fr!important;grid-template-rows:auto auto!important;align-items:center!important;gap:8px 28px!important}
+.uca-pie-logo{grid-row:1/3!important;height:89px!important;width:auto!important;max-width:230px!important;object-fit:contain!important;display:block!important}
+.uca-pie-contacto{display:flex!important;flex-direction:column!important;justify-content:center!important;color:#fff!important;font-size:13px!important;line-height:1.45!important}
+.uca-pie-contacto strong,.uca-pie-contacto span{font-size:13px!important;color:#fff!important}
+.uca-pie-enlaces{display:flex!important;flex-wrap:wrap!important;gap:8px 18px!important}
+.uca-pie-enlaces a{color:#fff!important;font-size:13px!important;text-decoration:underline!important;text-underline-offset:3px!important}
+.uca-cabecera-comun a:focus-visible,.uca-pie-comun a:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
+@media(max-width:700px){
+ .uca-intranet{display:none!important}
+ .uca-cabecera-principal{height:auto!important;min-height:76px!important;padding:8px 16px!important;flex-wrap:wrap!important}
+ .uca-marca-digital{font-size:20px!important}
+ .uca-web-box{width:100%!important;height:auto!important;min-height:58px!important;gap:10px!important;padding:7px 12px!important}
+ .uca-web-nombre{min-width:105px!important}
+ .uca-web-nombre strong{font-size:21px!important}
+ .uca-menu{flex:1!important;justify-content:flex-end!important;gap:8px!important}
+ .uca-pie-comun{padding:18px 16px!important}
+ .uca-pie-contenido{grid-template-columns:1fr!important;grid-template-rows:auto!important;gap:12px!important}
+ .uca-pie-logo{grid-row:auto!important;height:89px!important}
+}
+@media(prefers-reduced-motion:reduce){.uca-intranet,.uca-cabecera-principal,.uca-web-box{transition:none!important}}
+</style>
+<script>
+(() => {
+ const cab = document.querySelector('.uca-cabecera-comun');
+ if (!cab) return;
+ const actualizar = () => cab.classList.toggle('uca-colapsada', window.scrollY > 55);
+ window.addEventListener('scroll', actualizar, {passive:true});
+ actualizar();
+})();
+</script>
+  <style>
+    :root {
+      color-scheme: light;
+      --uca-blue: #005877;
+      --uca-orange: #e87b00;
+      --uca-ochre: #8c5e00;
+      --ink: #263238;
+      --paper: #f7f8f8;
+      --gutter: 9px;
+      font-family: Lato, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--paper);
+      font-family: Lato, Arial, sans-serif;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--uca-orange);
+      outline-offset: 4px;
+    }
+
+    #principal {
+      display: block;
+      width: 100%;
+      overflow: clip;
+    }
+
+    .apertura {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(290px, 1fr) minmax(0, 1.618fr);
+      align-items: center;
+      gap: clamp(24px, 4vw, 58px);
+      min-height: max(490px, calc(100svh - 145px));
+      padding: clamp(24px, 3.2vw, 46px) max(22px, calc((100% - 1320px) / 2));
+      overflow: hidden;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 86% 9%, rgb(0 88 119 / 42%), transparent 37%),
+        var(--ink);
+    }
+
+    .apertura::before,
+    .apertura::after {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+    }
+
+    .apertura::before {
+      top: -19rem;
+      right: 3%;
+      width: 29rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgb(232 123 0 / 11%);
+      filter: blur(2px);
+      animation: luz-lenta 22s ease-in-out infinite alternate;
+    }
+
+    .apertura::after {
+      right: 20%;
+      bottom: -16rem;
+      width: 27rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgb(0 88 119 / 40%);
+    }
+
+    .presentacion {
+      position: relative;
+      z-index: 1;
+      max-width: 33rem;
+    }
+
+    .antetitulo {
+      margin: 0 0 19px;
+      color: #fff;
+      font-size: .9rem;
+      font-weight: 700;
+      letter-spacing: .045em;
+    }
+
+    h1 {
+      max-width: 10ch;
+      margin: 0;
+      font-size: clamp(3rem, 4.5vw, 4.25rem);
+      font-weight: 900;
+      line-height: .98;
+      letter-spacing: -.052em;
+      text-wrap: balance;
+    }
+
+    h1 span {
+      color: var(--uca-orange);
+    }
+
+    .entradilla {
+      max-width: 32rem;
+      margin: 21px 0 0;
+      color: #f7f8f8;
+      font-size: clamp(1rem, 1.25vw, 1.13rem);
+      line-height: 1.52;
+    }
+
+    .mapa {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .mapa h2 {
+      margin: 0 0 13px;
+      color: #fff;
+      font-size: 1.13rem;
+      font-weight: 800;
+      letter-spacing: -.015em;
+    }
+
+    .mosaico {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+      grid-template-rows: minmax(150px, 1.618fr) minmax(135px, 1fr) minmax(110px, .62fr);
+      gap: var(--gutter);
+      padding: var(--gutter);
+      background: #11191d;
+    }
+
+    .avance {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: clamp(13px, 1.35vw, 19px);
+      overflow: hidden;
+      color: var(--ink);
+      background: var(--paper);
+      text-decoration: none;
+      transform: translateZ(0);
+      animation: aparece .78s cubic-bezier(.2, .7, .2, 1) both;
+      animation-delay: var(--retraso, 0s);
+      grid-column: var(--columna, auto);
+      grid-row: var(--fila, auto);
+      transition: transform .24s ease, filter .24s ease;
+    }
+
+    .avance:hover,
+    .avance:focus-visible {
+      z-index: 2;
+      filter: brightness(1.06);
+      transform: translateY(-4px);
+    }
+
+    .avance:focus-visible {
+      outline-color: #fff;
+      outline-offset: -7px;
+    }
+
+    .avance h3 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 6px;
+      font-size: clamp(1rem, 1.35vw, 1.23rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -.025em;
+    }
+
+    .avance p {
+      position: relative;
+      z-index: 1;
+      max-width: 35ch;
+      margin: 0;
+      font-size: clamp(.84rem, 1vw, .94rem);
+      line-height: 1.32;
+    }
+
+    .avance--azul {
+      --columna: 1; --fila: 1;
+      color: #fff;
+      background: var(--uca-blue);
+    }
+
+    .avance--naranja {
+      --columna: 2; --fila: 1;
+      color: #263238;
+      background: var(--uca-orange);
+    }
+
+    .avance--claro {
+      --columna: 1; --fila: 2;
+      background: #f7f8f8;
+    }
+
+    .avance--foto {
+      --columna: 2; --fila: 2;
+      color: #fff;
+      background: #172228;
+    }
+
+    .avance--foto--estrecha {
+      --columna: 2; --fila: 1;
+    }
+
+    .avance--foto img,
+    .avance--foto::after {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .avance--foto img {
+      object-fit: cover;
+      object-position: center 43%;
+      opacity: .78;
+      transition: transform .65s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .avance--foto::after {
+      content: "";
+      background: linear-gradient(90deg, rgb(20 30 35 / 90%) 0%, rgb(20 30 35 / 86%) 100%);
+    }
+
+    .avance--foto:hover img,
+    .avance--foto:focus-visible img {
+      transform: scale(1.045);
+    }
+
+    .avance--ocre {
+      --columna: 1; --fila: 3;
+      color: #fff;
+      background: var(--uca-ochre);
+    }
+
+    .avance--oscuro {
+      --columna: 2; --fila: 3;
+      color: #fff;
+      background: #34444b;
+    }
+
+    .avance--oscuro::before {
+      position: absolute;
+      top: -52px;
+      right: -44px;
+      width: 116px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgb(232 123 0 / 86%);
+      content: "";
+      transition: transform .38s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .avance--oscuro:hover::before,
+    .avance--oscuro:focus-visible::before {
+      transform: translate(-10px, 10px) scale(1.08);
+    }
+
+    .avance:nth-child(1) { --retraso: .1s; }
+    .avance:nth-child(2) { --retraso: .2s; }
+    .avance:nth-child(3) { --retraso: .3s; }
+    .avance:nth-child(4) { --retraso: .5s; }
+    .avance:nth-child(5) { --retraso: .8s; }
+    .avance:nth-child(6) { --retraso: 1.3s; }
+
+    .siguiente {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 1.618fr);
+      gap: clamp(30px, 7vw, 110px);
+      align-items: center;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: clamp(54px, 8vw, 100px) clamp(22px, 4vw, 48px);
+    }
+
+    .estado {
+      max-width: 44rem;
+    }
+
+    .estado p {
+      margin: 0;
+      font-size: clamp(1.13rem, 1.8vw, 1.55rem);
+      line-height: 1.42;
+      text-wrap: pretty;
+    }
+
+    .cifra {
+      display: inline-block;
+      margin-right: .04em;
+      color: var(--uca-blue);
+      font-size: clamp(3.2rem, 6.5vw, 5.2rem);
+      font-weight: 900;
+      line-height: .85;
+      letter-spacing: -.07em;
+      vertical-align: -.09em;
+    }
+
+    .enlaces h2 {
+      margin: 0 0 15px;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .enlaces ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .enlaces a {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      padding: 10px 15px;
+      color: var(--uca-blue);
+      font-size: .98rem;
+      font-weight: 800;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+      background: #e5eef0;
+      transition: color .2s ease, background .2s ease, transform .2s ease;
+    }
+
+    .enlaces a:hover,
+    .enlaces a:focus-visible {
+      color: #fff;
+      background: var(--uca-blue);
+      transform: translateY(-2px);
+    }
+
+    .cierre {
+      margin: 0;
+      padding: 0 22px clamp(36px, 5vw, 62px);
+      color: #515b60;
+      font-size: .96rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .has-observer .revelable {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity .65s ease, transform .65s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .has-observer .revelable.visible { opacity: 1; transform: none; }
+    .revelable { opacity: 1; transform: none; }
+    .has-observer .revelable { opacity: 0; transform: translateY(18px); }
+    .contenido-listo .revelable { opacity: 1 !important; transform: none !important; }
+
+    @property --a { syntax: "<number>"; inherits: true; initial-value: 1; }
+    @property --b { syntax: "<number>"; inherits: true; initial-value: 1.618; }
+    @property --c { syntax: "<number>"; inherits: true; initial-value: 1.618; }
+    @property --d { syntax: "<number>"; inherits: true; initial-value: 1; }
+    @property --e { syntax: "<number>"; inherits: true; initial-value: .62; }
+
+    @keyframes neo-baile {
+      0% { --a: .62; --b: 1; --c: 1; --d: 1.618; --e: 1; }
+      55% { --a: 1.618; --b: 1; --c: 1; --d: .62; --e: 1.618; }
+      100% { --a: 1; --b: 1.618; --c: 1.618; --d: 1; --e: .62; }
+    }
+
+    .mosaico {
+      --a: 1; --b: 1.618; --c: 1.618; --d: 1; --e: .62;
+      grid-template-columns: calc(var(--a) * 1fr) calc(var(--b) * 1fr);
+      grid-template-rows: calc(var(--c) * 1fr) calc(var(--d) * 1fr) calc(var(--e) * 1fr);
+      animation: neo-baile 3s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    @keyframes aparece {
+      from { clip-path: inset(0 0 100% 0); opacity: .35; transform: translateY(12px); }
+      to { clip-path: inset(0); opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes luz-lenta {
+      from { transform: translate3d(-12px, 9px, 0) scale(.96); }
+      to { transform: translate3d(12px, -7px, 0) scale(1.04); }
+    }
+
+    @media (max-width: 980px) {
+      .apertura {
+        grid-template-columns: minmax(250px, 1fr) minmax(0, 1.618fr);
+        gap: 25px;
+        padding-inline: 25px;
+      }
+
+      .mosaico {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+        grid-template-rows: minmax(132px, 1.618fr) minmax(132px, 1fr) minmax(132px, .62fr);
+      }
+
+      .avance--azul, .avance--claro, .avance--ocre { --columna: 1; }
+      .avance--naranja, .avance--foto, .avance--foto--estrecha, .avance--oscuro { --columna: 2; }
+      .avance--azul, .avance--naranja { --fila: 1; }
+      .avance--claro, .avance--foto { --fila: 2; }
+      .avance--ocre, .avance--oscuro { --fila: 3; }
+
+      .avance {
+        padding: 13px;
+      }
+
+      .avance p {
+        font-size: .84rem;
+      }
+
+      .siguiente {
+        gap: 34px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .apertura {
+        display: block;
+        min-height: auto;
+        padding: 32px 20px 28px;
+      }
+
+      .presentacion {
+        max-width: 39rem;
+      }
+
+      .antetitulo {
+        margin-bottom: 15px;
+      }
+
+      h1 {
+        max-width: 12ch;
+        font-size: clamp(2.7rem, 9.5vw, 4rem);
+      }
+
+      .entradilla {
+        margin-top: 17px;
+      }
+
+      .mapa {
+        margin-top: 33px;
+      }
+
+      .mosaico {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+        grid-template-rows: minmax(142px, 1.618fr) minmax(142px, 1fr) minmax(142px, .62fr);
+        gap: 7px;
+        padding: 7px;
+      }
+
+
+
+      .avance {
+        padding: 14px;
+      }
+
+      .avance h3 {
+        font-size: 1rem;
+      }
+
+      .avance p {
+        font-size: .875rem;
+      }
+
+      .siguiente {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        padding: 52px 22px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .apertura {
+        padding-inline: 16px;
+      }
+
+      .mosaico {
+        grid-template-rows: minmax(152px, 1.618fr) minmax(152px, 1fr) minmax(152px, .62fr);
+      }
+
+      .avance {
+        padding: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+
+      .has-observer .revelable {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- DECISIÓN (Mario, 22/11/2026): normativa UCA de espacios web (Manual de estilo web, pp. 5-13) --><header class="uca-cabecera-comun"><nav class="uca-intranet" aria-label="Accesos institucionales"><a href="https://intranet.uca.es/">Intranet UCA</a><a href="https://sedelectronica.uca.es/">Sede Electrónica</a><a href="https://campusvirtual.uca.es/">Campus Virtual</a><a href="https://cau.uca.es/cau/indiceGlobal.do">CAU</a><a href="https://directorio.uca.es/cau/directorio.do">Directorio</a><a href="https://bouca.uca.es/">BOUCA</a><a href="https://biblioteca.uca.es/">Biblioteca</a></nav><div class="uca-cabecera-principal"><a class="uca-marca-digital marca-uca" href="https://www.uca.es/">Universidad<span>de</span>Cádiz</a><div class="uca-web-box"><a class="uca-web-nombre" href="#principal"><span>Portal de</span><strong>Egresados</strong></a></div></div></header>
+  <main id="principal">
+    <section class="apertura" aria-labelledby="titular">
+      <div class="presentacion">
+        <p class="antetitulo">Portal de Egresados · Universidad de Cádiz</p>
+        <h1 id="titular">Estamos preparando <span>tu sitio en la UCA</span></h1>
+        <p class="entradilla">Un solo lugar para quienes estudiaron en la Universidad de Cádiz: tus trámites, lo que puedes seguir usando y la gente con la que compartes historia. Ya falta poco.</p>
+      </div>
+
+      <section class="mapa" aria-labelledby="lo-que-encontraras">
+        <h2 id="lo-que-encontraras">Lo que vas a encontrar</h2>
+        <div class="mosaico">
+          <article class="avance avance--azul">
+            <h3>Ventanilla única</h3>
+            <p>Tu título, certificados y programas de asignaturas, explicados paso a paso.</p>
+          </article>
+          <article class="avance avance--foto avance--foto--estrecha">
+            <img src="fotos/lectura-biblioteca.jpg" alt="Personas leen en una biblioteca">
+            <h3>Recursos UCA</h3>
+            <p>Lo que sigue siendo tuyo: biblioteca, deporte, idiomas y correo.</p>
+          </article>
+          <article class="avance avance--claro">
+            <h3>Volver a la UCA</h3>
+            <p>Otro grado, un máster, microcredenciales, cultura y formas de participar.</p>
+          </article>
+          <article class="avance avance--foto">
+            <img src="fotos/cafe-amigas.jpg" alt="Personas conversan en un encuentro">
+            <h3>Red de egresados</h3>
+            <p>Gente de todas las promociones y caminos, y mentoría para quien empieza.</p>
+          </article>
+          <article class="avance avance--ocre">
+            <h3>Oportunidades y retos</h3>
+            <p>Proyectos y retos en los que colaborar con otros egresados.</p>
+          </article>
+          <article class="avance avance--oscuro">
+            <h3>Mi espacio</h3>
+            <p>Tu carné digital de egresado y tus solicitudes, en un mismo sitio.</p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section class="siguiente">
+      <div class="estado revelable">
+        <p>Ya hemos reunido <strong class="cifra">41</strong><!-- TRAMPA: 41 = fichas de la copia local (18+14+9); actualizar al publicar --> servicios de la UCA para egresados. Ahora los revisamos con cada unidad para que cada uno diga lo justo y te lleve a donde toca.</p>
+      </div>
+      <nav class="enlaces revelable" aria-labelledby="mientras-tanto">
+        <h2 id="mientras-tanto">Mientras tanto</h2>
+        <ul>
+          <li><a href="https://sedelectronica.uca.es/">Sede Electrónica</a></li>
+          <li><a href="https://biblioteca.uca.es/">Biblioteca</a></li>
+          <li><a href="https://cau.uca.es/cau/indiceGlobal.do">CAU</a></li>
+        </ul>
+      </nav>
+    </section>
+
+    <p class="cierre">Hayas estudiado lo que hayas estudiado, estés donde estés.</p>
+  </main>
+  <script>
+    (() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!("IntersectionObserver" in window)) return;
+      document.documentElement.classList.add("has-observer");
+      const observer = new IntersectionObserver((entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("visible");
+          currentObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll(".revelable").forEach((section) => observer.observe(section));
+      window.setTimeout(() => { document.documentElement.classList.add("contenido-listo"); observer.disconnect(); }, 3000);
+    })();
+  </script>
+  <!-- DECISIÓN (Mario, 22/11/2026): normativa UCA de espacios web (Manual de estilo web, pp. 5-13) --><footer class="uca-pie-comun"><div class="uca-pie-contenido"><img class="uca-pie-logo" src="data:image/png;base64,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" alt="Universidad de Cádiz" height="89"><div class="uca-pie-contacto"><strong>Oficina de Egresados</strong><span>Vicerrectorado de Estudiantes</span><!-- TRAMPA: faltan correo, teléfono y dirección reales de la Oficina; no inventarlos --></div><nav class="uca-pie-enlaces" aria-label="Información institucional"><a href="https://www.uca.es/accesibilidad">Accesibilidad</a><a href="https://www.uca.es/aviso-legal">Aviso legal</a><a href="https://www.uca.es/politica-de-privacidad">Política de privacidad</a><a href="https://www.uca.es/cookies">Cookies</a></nav></div></footer>
+</body>
+</html>

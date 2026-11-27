@@ -1,0 +1,36 @@
+# Fotos (Unsplash, licencia gratuita de Unsplash; descargadas el 22/11/2026)
+- manos-agua.jpg — https://images.unsplash.com/photo-1542887800-faca0261c9e1
+- manos-encuentro.jpg — https://images.unsplash.com/photo-1566592802312-4fb1d22b3d60
+- mano-turquesa.jpg — https://images.unsplash.com/photo-1596180316165-0974ef954468
+- mano-silueta.jpg — https://images.unsplash.com/photo-1640598131758-e0dfa817f1a9
+- manos-calidas.jpg — https://images.unsplash.com/photo-1620348579043-b634c3813717
+- manos-cuidado.jpg — https://images.unsplash.com/photo-1569508926450-cd832544c4ae
+- enfermera.jpg — https://images.unsplash.com/photo-1741707039536-113e200f9e0d
+- libreria.jpg — https://images.unsplash.com/photo-1518373714866-3f1478910cc0
+- laboratorio.jpg — https://images.unsplash.com/photo-1631556761867-50fd6cf7f0bb
+- estudia-mayor.jpg — https://images.unsplash.com/photo-1706806594552-3a40b26ecb7f
+- cuidados.jpg — https://images.unsplash.com/photo-1762955911431-4c44c7c3f408
+- taller.jpg — https://images.unsplash.com/photo-1728379891769-5429538b17fc
+- cafe-amigas.jpg — https://images.unsplash.com/photo-1590650046871-92c887180603
+- cadiz-catedral.jpg — https://images.unsplash.com/photo-1655540801223-f2737a0f68dd
+- cadiz-paseo.jpg — https://images.unsplash.com/photo-1610807974000-c536ca329d61
+# Lote 24/11/2026 (Manos 2d; Mario: «que no sean IA»)
+- medicina-mayor.jpg — https://images.unsplash.com/photo-1758691462413-b07dee2933fe — Vitaly Gariev (Medicina)
+- red-pesca.jpg — https://images.unsplash.com/photo-1702236263130-042ea1adc7ce — Patrick Marah (Ciencias del Mar)
+- soldadura-taller.jpg — https://images.unsplash.com/photo-1683470157201-3838760a7e51 — Rizky Nuriman (Ingeniería)
+- documentos.jpg — https://images.unsplash.com/photo-1775163024488-e88e4a71179f — Olena Kholina (Derecho)
+- docencia-aula.jpg — https://images.unsplash.com/photo-1744809482817-9a9d4fc280af — David Geneugelijk (Educación)
+- lectura-biblioteca.jpg — https://images.unsplash.com/photo-1711763560415-17e4d2341f78 — Büşra Salkım (Humanidades)
+- microscopio.jpg — https://images.unsplash.com/photo-1766297246931-7b861269dab0 — Chidera Faustina Okeke (Biología)
+- guia-museo.jpg — https://images.unsplash.com/photo-1745183997663-45bc0ac9d653 — Arthur Tseng (Turismo)
+# Lote 24/11/2026 (Manos 2d-2e; egresados ejerciendo)
+- medica-consulta.jpg — https://images.unsplash.com/photo-1631217868264-e5b90bb7e133 — National Cancer Institute (medicina)
+- enfermeria-hospital.jpg — https://images.unsplash.com/photo-1749065312519-1902cb8431ae — Maria Luísa Queiroz (enfermería)
+- ingeniera-fabrica.jpg — https://images.unsplash.com/photo-1581091212991-8891c7d4bd9b — ThisisEngineering (ingeniería)
+- abogacia-contrato.jpg — https://images.unsplash.com/photo-1758518731462-d091b0b4ed0d — Vitaly Gariev (abogacía)
+- maestra-aula.jpg — https://images.unsplash.com/photo-1771765767087-ce71e4a7916a — Ahmadreza Rezaie (docencia)
+- oceanografia-barco.jpg — https://images.unsplash.com/photo-1573483387033-3121eaa077d7 — NOAA (oceanografía)
+- arquitectas-planos.jpg — https://images.unsplash.com/photo-1774600166834-175d06febcd4 — Fiqih Alfarish (arquitectura)
+- investigadora-laboratorio.jpg — https://images.unsplash.com/photo-1655814563963-0fe0a7d6c279 — Julia Koblitz (investigación)
+- cocinero-restaurante.jpg — https://images.unsplash.com/photo-1772436867541-47b878d1a6e7 — Eugeniya Belova (hostelería)
+- joyero-taller.jpg — https://images.unsplash.com/photo-1781617783301-554c857fc7ea — YiChuan Li (joyería artesanal)

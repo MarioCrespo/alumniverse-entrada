@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estamos preparando tu sitio en la UCA · Portal de Egresados</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&amp;display=swap">
+<style id="uca-piezas-comunes">
+:root{--uca-barra:#263238;--uca-pie:#005877;--uca-web:#8c5e00}
+.uca-cabecera-comun,.uca-cabecera-comun *,.uca-pie-comun,.uca-pie-comun *{font-family:Lato,Arial,sans-serif!important}
+/* DECISIÓN (Mario, 22/11/2026): solo lo que la guía exige; las fuentes de cada estética no se tocan fuera de cabecera y pie. */
+.uca-cabecera-comun{position:relative;z-index:1000;background:#263238!important;color:#fff!important}
+.uca-intranet{height:32px!important;min-height:32px!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:18px!important;padding:0 34px!important;overflow:hidden!important;background:#263238!important;color:#fff!important;font-size:13px!important;transition:height .3s ease,opacity .3s ease!important}
+.uca-intranet a{color:#fff!important;text-decoration:none!important;font-size:13px!important;line-height:32px!important;white-space:nowrap!important}
+.uca-intranet a:hover,.uca-intranet a:focus-visible{text-decoration:underline!important;text-underline-offset:3px!important}
+.uca-cabecera-principal{height:auto!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;padding:0!important;background:#263238!important;transition:height .3s ease!important}
+.uca-marca-digital{height:44px!important;padding:0 34px!important;display:flex!important;flex-direction:row!important;align-items:center!important;color:#fff!important;text-decoration:none!important;font-size:27px!important;font-weight:800!important;line-height:1!important;white-space:nowrap!important}
+.uca-marca-digital span{font-size:13px!important;font-weight:700!important;margin:0 1px!important}
+/* Manual de estilo web p.7: recuadro en la parte inferior de la cabecera, a todo el ancho, con nombre en dos líneas y menú. */
+.uca-web-box{flex:1 0 100%!important;width:100%!important;height:48px!important;display:flex!important;align-items:center!important;gap:55px!important;padding:0 34px!important;box-sizing:border-box!important;background:#8c5e00!important;transition:height .3s ease,padding .3s ease!important}
+.uca-web-nombre{display:flex!important;flex-direction:column!important;justify-content:center!important;color:#fff!important;text-decoration:none!important;min-width:122px!important;line-height:1.05!important}
+.uca-web-nombre span{font-size:13px!important;font-weight:400!important}
+.uca-web-nombre strong{font-size:21px!important;font-weight:800!important}
+.uca-menu{display:flex!important;align-items:center!important;gap:34px!important}
+.uca-menu a{color:#fff!important;text-decoration:none!important;font-size:15px!important;font-weight:700!important;white-space:nowrap!important}
+.uca-menu a:hover,.uca-menu a:focus-visible,.uca-menu a[aria-current]{text-decoration:underline!important;text-underline-offset:5px!important}
+.uca-cabecera-comun.uca-colapsada .uca-intranet{height:0!important;min-height:0!important;opacity:0!important;pointer-events:none!important}
+.uca-cabecera-comun.uca-colapsada .uca-marca-digital{height:40px!important}
+.uca-cabecera-comun.uca-colapsada .uca-web-box{height:44px!important}
+.uca-cabecera-comun.uca-colapsada .uca-marca-digital{font-size:23px!important}
+.uca-cabecera-comun.uca-colapsada .uca-web-nombre strong{font-size:18px!important}
+.uca-pie-comun{width:100%!important;min-height:129px!important;margin:0!important;padding:20px 34px!important;box-sizing:border-box!important;background:#005877!important;color:#fff!important;border:0!important}
+.uca-pie-contenido{max-width:1200px!important;min-height:89px!important;margin:0 auto!important;display:grid!important;grid-template-columns:230px 1fr!important;grid-template-rows:auto auto!important;align-items:center!important;gap:8px 28px!important}
+.uca-pie-logo{grid-row:1/3!important;height:89px!important;width:auto!important;max-width:230px!important;object-fit:contain!important;display:block!important}
+.uca-pie-contacto{display:flex!important;flex-direction:column!important;justify-content:center!important;color:#fff!important;font-size:13px!important;line-height:1.45!important}
+.uca-pie-contacto strong,.uca-pie-contacto span{font-size:13px!important;color:#fff!important}
+.uca-pie-enlaces{display:flex!important;flex-wrap:wrap!important;gap:8px 18px!important}
+.uca-pie-enlaces a{color:#fff!important;font-size:13px!important;text-decoration:underline!important;text-underline-offset:3px!important}
+.uca-cabecera-comun a:focus-visible,.uca-pie-comun a:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
+@media(max-width:700px){
+ .uca-intranet{display:none!important}
+ .uca-cabecera-principal{height:auto!important;min-height:76px!important;padding:8px 16px!important;flex-wrap:wrap!important}
+ .uca-marca-digital{font-size:20px!important}
+ .uca-web-box{width:100%!important;height:auto!important;min-height:58px!important;gap:10px!important;padding:7px 12px!important}
+ .uca-web-nombre{min-width:105px!important}
+ .uca-web-nombre strong{font-size:21px!important}
+ .uca-menu{flex:1!important;justify-content:flex-end!important;gap:8px!important}
+ .uca-pie-comun{padding:18px 16px!important}
+ .uca-pie-contenido{grid-template-columns:1fr!important;grid-template-rows:auto!important;gap:12px!important}
+ .uca-pie-logo{grid-row:auto!important;height:89px!important}
+}
+@media(prefers-reduced-motion:reduce){.uca-intranet,.uca-cabecera-principal,.uca-web-box{transition:none!important}}
+</style>
+<script>
+(() => {
+ const cab = document.querySelector('.uca-cabecera-comun');
+ if (!cab) return;
+ const actualizar = () => cab.classList.toggle('uca-colapsada', window.scrollY > 55);
+ window.addEventListener('scroll', actualizar, {passive:true});
+ actualizar();
+})();
+</script>
+<style>
+body { margin: 0 }
+#principal {
+  --ink: #172b35; --muted: #495963; --blue: #005877;
+  color: var(--ink); background: white; font: 400 1rem/1.5 Lato, "Segoe UI", Arial, sans-serif;
+}
+#principal *, #principal *::before, #principal *::after { box-sizing: border-box }
+#principal :is(h1,h2,p) { margin: 0 }
+.cr-show { max-width: 1500px; margin: auto; padding: 27px clamp(20px,4vw,68px) 44px; text-align: center }
+.cr-gallery { margin: 0 auto 27px; max-width: 1296px }
+#principal .cr-gallery h2, .cr-kicker { font-size: .86rem; font-weight: 700; letter-spacing: .055em }
+.cr-gallery h2 { color: var(--muted) }
+.cr-pieces { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: clamp(8px,1.5vw,24px); margin-top: 10px }
+.cr-piece { min-width: 0; position: relative; --cant: -16deg; --delay: 0s }
+.cr-piece:nth-child(2) { --cant: -24deg; --delay: .08s }
+.cr-piece:nth-child(3) { --cant: 17deg; --delay: .16s }
+.cr-piece:nth-child(4) { --cant: -12deg; --delay: .24s }
+.cr-piece:nth-child(5) { --cant: -31deg; --delay: .32s }
+.cr-piece:nth-child(6) { --cant: 12deg; --delay: .4s }
+.cr-title { display: block; color: var(--ink); padding: 0 0 4px; text-align: center; font: 700 clamp(.99rem,1.3vw,1.22rem)/1.25 Lato,"Segoe UI",Arial,sans-serif }
+#principal :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px }
+.cr-piece p { min-height: 3.8em; font-size: .96rem; line-height: 1.42; color: var(--muted); text-wrap: pretty }
+.cr-stage { height: 136px; position: relative; display: grid; place-items: center; isolation: isolate; --mx: 0px; --my: 0px }
+.cr-stage::before { content: ""; position: absolute; width: 58%; height: 11px; bottom: 13px; background: #8ca1aa24; border-radius: 50%; filter: blur(10px); transform: rotate(-5deg) }
+.cr-object { display: block; position: relative; width: 114px; height: 64px; transform: translate(var(--mx),var(--my)) rotate(0deg); transition: transform .22s ease-out, filter .32s ease; filter: drop-shadow(0 5px 7px #31596a12) }
+.cr-glass, .cr-core { position: absolute; display: block; border-radius: 100px }
+.cr-glass {
+  inset: 0; backdrop-filter: blur(1px);
+  background: linear-gradient(150deg,#ffffffed 0%,#ffffff70 14%,#d5f5ff4a 29%,transparent 42% 56%,#85d8ef45 68%,#ffffffca 84%,#7798a766 100%);
+  box-shadow: inset 2px 3px 3px white,inset -2px -3px 3px #47677866,0 1px 2px #46647455,0 7px 10px #39637a18;
+}
+.cr-glass::after { content: ""; position: absolute; left: calc(15% + var(--mx,0px)); top: calc(6% + var(--my,0px)); width: 50%; height: 15%; border-radius: inherit; background: linear-gradient(174deg,#fff,transparent 68%); transition: left .18s ease-out,top .18s ease-out }
+.cr-core { inset: 16% 8%; background: radial-gradient(ellipse at 30% 24%,#d7fbff 0 6%,#68d5f1 27%,#0a6d91 58%,#034367 78%,#48cef7); box-shadow: inset 2px 3px 5px #ffffff70,inset -2px -3px 6px #00355555 }
+.cr-switch .cr-glass { inset: 18% 0; border-radius: 999px; background: linear-gradient(145deg,#d9f7ffb8,#79cde344 46%,#8ddff06b 72%,#dffaffad); box-shadow: inset 1px 2px 3px #fff,inset -1px -2px 3px #4a91a344,0 2px 4px #31596a16 }
+.cr-switch .cr-core { inset: 5px auto 5px 5px; width: 54px; border-radius: 50%; background: radial-gradient(circle at 32% 25%,#fff 0 20%,#f8feff 48%,#d9f2f8 78%,#b9dce5); box-shadow: inset 1px 2px 3px #fff,0 2px 5px #31596a24 }
+.cr-piece:nth-child(5) .cr-switch .cr-glass { background: linear-gradient(145deg,#fff0d4c2,#f3b55252 46%,#e87b0052 72%,#fff3d8c2) }
+.cr-piece:nth-child(5) .cr-switch .cr-core { background: radial-gradient(circle at 32% 25%,#fff 0 20%,#fffdf8 48%,#f8ebd8 78%,#e8d1b5) }
+.cr-loop { width: 108px; height: 108px; border-radius: 50%; background: conic-gradient(from 18deg,#f8ffff,#88a8b8 12%,#e4f8fb 20%,#fff 39%,#7da8b8 54%,#c8eff8 62%,#fff 77%,#8ca9b8 91%,#f8ffff); box-shadow: inset 2px 3px 3px white,inset -2px -2px 4px #a5bbc2,0 4px 8px #35586612 }
+.cr-loop .cr-core { display:none }
+.cr-loop .cr-glass { inset: 26%; display: block; border-radius: 50%; background: #fff; box-shadow: inset 1px 1px 3px #fff,0 1px 3px #7b9aa522 }
+.cr-stack { width: 100px; height: 103px }
+.cr-stack i { border-radius: 50%; inset: 7% 14% 7% 0 }
+.cr-stack .cr-core { transform: translate(14%,14%); background: linear-gradient(155deg,#f0ffff,#82daed 46%,#13819e 91%) }
+.cr-stack .cr-glass { background-color: #defaff60 }
+.cr-pair { width: 126px; height: 108px }
+.cr-pair .cr-core { inset: 17% 38% 0 0; border-radius: 50%; background: radial-gradient(circle at 32% 20%,#daffff,#6ac7df 33%,#126e91 66%,#7ee4f7 93%) }
+.cr-pair .cr-glass { inset: 0 0 0 40%; background: linear-gradient(145deg,#ffffffab,#c9f2ff29 44%,#76cce94f 70%,#ffffff91); border-radius: 50% }
+.cr-amber { width: 122px; height: 74px }
+.cr-amber .cr-core { inset: 14% 4%; background: radial-gradient(ellipse at 28% 24%,#fff3c5,#ffbf3e 39%,#E87B00 68%,#aa4f00 95%) }
+.cr-amber .cr-glass { inset: -3% 16%; background: linear-gradient(155deg,#fffde2bd,#fff2d12b 47%,#ffffffa6) }
+.cr-tile { width: 96px; height: 96px }
+.cr-tile i { border-radius: 50% }
+.cr-tile .cr-core { inset: 20%; border-radius: 50%; background: radial-gradient(circle at 36% 26%,white,#e1ebef 33%,#94aebf 72%,#f4ffff) }
+.cr-kicker { color: var(--blue) }
+#principal h1 { margin: 8px auto 12px; font-size: clamp(2.35rem,4.6vw,4.6rem); line-height: 1.02; font-weight: 700; letter-spacing: -.055em; text-wrap: balance }
+.cr-intro { max-width: 690px; margin-inline: auto!important; font-size: clamp(1rem,1.4vw,1.22rem); line-height: 1.46; color: var(--muted); text-wrap: pretty }
+.cr-notes { background: #f4f7f8; padding: 40px max(6vw,calc((100% - 1030px)/2)); display: grid; grid-template-columns: 1.5fr 1fr; gap: 36px 9%; align-items: center }
+.cr-progress { max-width: 48ch; text-wrap: pretty }
+.cr-progress strong { color: var(--blue); font-size: 1.55em; letter-spacing: -.05em }
+#principal .cr-notes h2 { font-size: 1.2rem }
+.cr-links { display: flex; flex-wrap: wrap; gap: 0 16px }
+.cr-links a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--blue); font-weight: 700; text-underline-offset: .2em }
+.cr-close { grid-column: 1/-1; text-align: center; font-size: .92rem; color: var(--muted) }
+@keyframes cr-arrive { from { opacity: 0; transform: translateY(-11px) scale(.86) } 72% { transform: translateY(2px) scale(1.035) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion:no-preference) { .cr-object { animation: cr-arrive .72s var(--delay) both ease-out } }
+@media (prefers-reduced-motion:reduce) { .cr-object { animation: none!important; transition: none!important; transform: none!important } }
+@media (max-width: 900px) {
+ .cr-show { display: flex; flex-direction: column; padding: 30px 20px }
+ .cr-gallery { order: 1; margin: 32px auto 0; width: 100% }
+ .cr-pieces { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px 16px }
+ .cr-stage { height: 110px }
+}
+@media (max-width: 580px) {
+ .cr-pieces { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 14px }
+ .cr-notes { grid-template-columns: 1fr; gap: 22px; padding: 30px 22px }
+ .cr-title { font-size: 1rem }
+ .cr-piece p { min-height: 0 }
+}
+.cr-settled .cr-object { animation: none!important; opacity: 1!important; transform: none!important }
+</style>
+</head>
+<body><!-- DECISIÓN (Mario, 22/11/2026): normativa UCA de espacios web (Manual de estilo web, pp. 5-13) --><header class="uca-cabecera-comun"><nav class="uca-intranet" aria-label="Accesos institucionales"><a href="https://intranet.uca.es/">Intranet UCA</a><a href="https://sedelectronica.uca.es/">Sede Electrónica</a><a href="https://campusvirtual.uca.es/">Campus Virtual</a><a href="https://cau.uca.es/cau/indiceGlobal.do">CAU</a><a href="https://directorio.uca.es/cau/directorio.do">Directorio</a><a href="https://bouca.uca.es/">BOUCA</a><a href="https://biblioteca.uca.es/">Biblioteca</a></nav><div class="uca-cabecera-principal"><a class="uca-marca-digital marca-uca" href="https://www.uca.es/">Universidad<span>de</span>Cádiz</a><div class="uca-web-box"><a class="uca-web-nombre" href="#principal"><span>Portal de</span><strong>Egresados</strong></a></div></div></header>
+<main id="principal">
+<div class="cr-show">
+<section class="cr-gallery" aria-labelledby="avances">
+<h2 id="avances">Lo que vas a encontrar</h2>
+<div class="cr-pieces">
+<div class="cr-piece">
+<span class="cr-title">
+<span class="cr-stage" aria-hidden="true"><span class="cr-object cr-switch"><i class="cr-core"></i><i class="cr-glass"></i></span></span>
+Ventanilla única</span>
+<p id="detalle-switch">Tu título, certificados y programas de asignaturas, explicados paso a paso.</p>
+</div>
+<div class="cr-piece">
+<span class="cr-title">
+<span class="cr-stage" aria-hidden="true"><span class="cr-object cr-loop"><i class="cr-core"></i><i class="cr-glass"></i></span></span>
+Recursos UCA</span>
+<p id="detalle-loop">Lo que sigue siendo tuyo: biblioteca, deporte, idiomas y correo.</p>
+</div>
+<div class="cr-piece">
+<span class="cr-title">
+<span class="cr-stage" aria-hidden="true"><span class="cr-object cr-stack"><i class="cr-core"></i><i class="cr-glass"></i></span></span>
+Volver a la UCA</span>
+<p id="detalle-stack">Otro grado, un máster, microcredenciales, cultura y formas de participar.</p>
+</div>
+<div class="cr-piece">
+<span class="cr-title">
+<span class="cr-stage" aria-hidden="true"><span class="cr-object cr-pair"><i class="cr-core"></i><i class="cr-glass"></i></span></span>
+Red de egresados</span>
+<p id="detalle-pair">Gente de todas las promociones y caminos, y mentoría para quien empieza.</p>
+</div>
+<div class="cr-piece">
+<span class="cr-title">
+<span class="cr-stage" aria-hidden="true"><span class="cr-object cr-amber"><i class="cr-core"></i><i class="cr-glass"></i></span></span>
+Oportunidades y retos</span>
+<p id="detalle-amber">Proyectos y retos en los que colaborar con otros egresados.</p>
+</div>
+<div class="cr-piece">
+<span class="cr-title">
+<span class="cr-stage" aria-hidden="true"><span class="cr-object cr-tile"><i class="cr-core"></i><i class="cr-glass"></i></span></span>
+Mi espacio</span>
+<p id="detalle-tile">Tu carné digital de egresado y tus solicitudes, en un mismo sitio.</p>
+</div>
+</div>
+</section>
+<header>
+<p class="cr-kicker">Portal de Egresados · Universidad de Cádiz</p>
+<h1>Estamos preparando tu sitio en la UCA</h1>
+<p class="cr-intro">Un solo lugar para quienes estudiaron en la Universidad de Cádiz: tus trámites, lo que puedes seguir usando y la gente con la que compartes historia. Ya falta poco.</p>
+</header>
+</div>
+<div class="cr-notes">
+<p class="cr-progress">Ya hemos reunido <strong>41</strong><!-- TRAMPA: 41 = fichas de la copia local (18+14+9); actualizar al publicar --> servicios de la UCA para egresados. Ahora los revisamos con cada unidad para que cada uno diga lo justo y te lleve a donde toca.</p>
+<nav aria-labelledby="mientras"><h2 id="mientras">Mientras tanto</h2>
+<div class="cr-links"><a href="https://sedelectronica.uca.es/">Sede Electrónica</a><a href="https://biblioteca.uca.es/">Biblioteca</a><a href="https://cau.uca.es/cau/indiceGlobal.do">CAU</a></div>
+</nav>
+<p class="cr-close">Hayas estudiado lo que hayas estudiado, estés donde estés.</p>
+</div>
+</main>
+<script>
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const stages = document.querySelectorAll('.cr-stage');
+function reflect(stage, x, y) {
+  const box = stage.getBoundingClientRect();
+  const dx = (x - box.left) / box.width - .5;
+  const dy = (y - box.top) / box.height - .5;
+  stage.style.setProperty('--mx', `${(dx * 12).toFixed(1)}px`);
+  stage.style.setProperty('--my', `${(dy * 8).toFixed(1)}px`);
+}
+for (const stage of stages) {
+  stage.addEventListener('pointermove', e => { if (!reducedMotion.matches && e.pointerType === 'mouse') reflect(stage, e.clientX, e.clientY); }, { passive: true });
+  stage.addEventListener('pointerleave', () => { stage.style.setProperty('--mx', '0px'); stage.style.setProperty('--my', '0px'); }, { passive: true });
+  stage.addEventListener('pointerdown', e => { if (!reducedMotion.matches && e.pointerType !== 'mouse') reflect(stage, e.clientX, e.clientY); }, { passive: true });
+}
+window.setTimeout(() => document.documentElement.classList.add('cr-settled'), 2400);
+document.addEventListener('visibilitychange', () => { if (document.hidden) document.documentElement.classList.add('cr-settled'); });
+</script>
+<!-- DECISIÓN (Mario, 22/11/2026): normativa UCA de espacios web (Manual de estilo web, pp. 5-13) --><footer class="uca-pie-comun"><div class="uca-pie-contenido"><img class="uca-pie-logo" src="data:image/png;base64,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" alt="Universidad de Cádiz" height="89"><div class="uca-pie-contacto"><strong>Oficina de Egresados</strong><span>Vicerrectorado de Estudiantes</span><!-- TRAMPA: faltan correo, teléfono y dirección reales de la Oficina; no inventarlos --></div><nav class="uca-pie-enlaces" aria-label="Información institucional"><a href="https://www.uca.es/accesibilidad">Accesibilidad</a><a href="https://www.uca.es/aviso-legal">Aviso legal</a><a href="https://www.uca.es/politica-de-privacidad">Política de privacidad</a><a href="https://www.uca.es/cookies">Cookies</a></nav></div></footer></body>
+</html>
