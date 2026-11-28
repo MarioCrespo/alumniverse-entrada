@@ -180,6 +180,12 @@ body.abierto .panel{transform:none}
 /* Modo tranquilo: el campus queda como paisaje, sin juego */
 body.tranquilo .izqcol,body.tranquilo #chipIzq,body.tranquilo .nivel,body.tranquilo .mochila,body.tranquilo #avisoBreve,body.tranquilo [data-m=palabra],body.tranquilo [data-m=reto],body.tranquilo [data-m=tema],body.tranquilo #fReg,body.tranquilo .paginas [data-ir=equipo]{display:none!important}
 @media (max-width:760px){.piezas-btn{left:auto;right:16px;bottom:auto;top:62px;padding:6px 11px;font-size:12px}.compartir .txt{display:none}}
+
+.mapita{display:block;width:100%;max-width:440px;margin:6px auto 0;height:auto;border:1px solid var(--linea);border-radius:14px;background:#eef3e6;margin-top:6px;touch-action:manipulation}
+.mapita .h{cursor:pointer}.mapita .h.ocupado{cursor:default}
+.casilla{display:flex;gap:8px;align-items:center;margin-top:12px;font:600 13.5px Inter}.casilla input{width:auto}
+.medidor{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:55;background:#24213a;color:#fff;border-radius:12px;padding:8px 14px;font:600 13px Inter;display:none;cursor:pointer}.medidor.ver{display:block}
+.placa-txt{font:400 17px/1.5 'Bricolage Grotesque',Inter;background:#fbf3df;border-radius:14px;padding:16px 18px;border-left:4px solid #c9a15c}
 /* «Tu día en el campus»: recuadros de juego a la derecha (abajo en el móvil) */
 .dia{top:72px;right:14px;width:300px;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 160px);overflow:auto;scrollbar-width:thin}
 .dia .cab{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px}
@@ -469,6 +475,7 @@ colocarColumnas(); addEventListener('resize', colocarColumnas);
 
 if (webglOk()) {
   campus = crearCampus($('#mundo'), {
+    onPlaca: (d, pt) => abrirPlaca(d),
     gente: GENTE, perdidos: [[44, 31, 'a'], [-12, -33, 'b'], [-52, 14, 'c']].filter(x => !mem.perdidos[x[2]]),
     onPersona: (g, p) => { const t = $('#ptip'); if (!g || fichaDe) return t.classList.remove('ver'); t.innerHTML = `<b>${g.alias}</b> <span>· ${g.equipo}</span>`; t.style.left = p.x + 'px'; t.style.top = p.y + 'px'; t.classList.add('ver'); },
     onPersonaClick: (g, p) => abrirFicha(g, p),
@@ -845,4 +852,87 @@ $('#bPiezas').onclick = () => {
 pintarNivel();
 { const espera = setInterval(() => { if (campus) { clearInterval(espera); reflejarLibros(); cargarFichas(); } }, 200); setTimeout(() => clearInterval(espera), 20000); }
 if (!webglOk()) cargarFichas();
+
+// ---- Placas con historia: «Lo vivido» con un sitio en el mapa ----
+const PLACAS_BASE = [
+  { id: 'b1', hueco: 'biblio-1', en: 'biblio', color: '#f4d8a5', alias: 'Tilde Discreta', curso: '2.º', txt: 'Aquí preparé Fonética. Lo que me salvó fue transcribir 10 minutos al día audios de la radio.' },
+  { id: 'b2', hueco: 'tfg-3', en: 'tfg', color: '#d9ede4', alias: 'Elipsis Breve', curso: 'egresado 2024', txt: 'Mi TFG cambió de tema dos veces. Lo que aprendí: empieza por el corpus, no por la teoría.' },
+  { id: 'b3', hueco: 'cafe-0', en: 'cafe', color: '#e6dcf2', alias: 'Sílaba Tónica', curso: '2.º', txt: 'En esta mesa nos juntábamos a repasar Sintaxis. Si buscas grupo de estudio, pregunta aquí.' },
+];
+mem.placas = mem.placas || []; mem.sirvio = mem.sirvio || {};
+let PRUEBA = []; // placas de la prueba de carga
+const todasPlacas = () => PLACAS_BASE.concat(mem.placas.filter(x => x.aprobada), PRUEBA);
+function pintarPlacas() { campus && campus.placas(todasPlacas()); }
+function abrirPlaca(d) {
+  if (d.prueba) return discreto('Placa de la prueba de carga');
+  const E2 = E[d.en];
+  abrir(`<h2 id="pTitulo">Placa · ${E2 ? E2.name : ''}</h2><p class="sub">Es «Lo vivido»: el texto está en la red. Si se edita allí, la placa cambia; si se retira, desaparece.</p>
+  <p class="placa-txt">${d.txt}</p><p class="visto">— ${d.alias} · ${d.curso}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn suave" id="plSirve">${mem.sirvio[d.id] ? '✓ Me sirvió' : 'Me sirvió'}</button></div>
+  <label style="display:block;font:600 13px Inter;margin:16px 0 4px">Responder a ${d.alias}</label><textarea id="plResp" rows="2" style="width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit"></textarea>
+  <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="plEnv">Enviar</button></div>
+  <p class="peque">«Me sirvió» no muestra nombres ni cuántos lo han marcado.</p>`, c => {
+    c.querySelector('#plResp').addEventListener('keydown', e => e.stopPropagation());
+    c.querySelector('#plSirve').onclick = e => { mem.sirvio[d.id] = !mem.sirvio[d.id]; guardar(); e.target.textContent = mem.sirvio[d.id] ? '✓ Me sirvió' : 'Me sirvió'; };
+    c.querySelector('#plEnv').onclick = e => { const t = c.querySelector('#plResp'); if (!t.value.trim()) return t.focus(); t.value = ''; e.target.textContent = 'Enviado ✓'; };
+  });
+}
+// Mapa pequeño con los huecos libres; sugiere el más cercano al edificio del espacio
+function mapaHuecos(elegir, enId) {
+  // Girado como la cámara del campus, para que el mapa se vea igual que el mundo
+  const U = (x, z) => .84 * x - .54 * z, V = (x, z) => .54 * x + .84 * z, CORTO = { patio: 'Patio', conserjeria: 'Conserjería', cafe: 'Cafetería', biblio: 'Biblioteca', aula: 'Aula magna', tfg: 'TFG', taller: 'Taller', empleo: 'Empleo', invest: 'Investigación' };
+  const H = campus ? campus.huecos() : [], ocup = new Set(todasPlacas().map(x => x.hueco).filter(Boolean)), xs = EDIFICIOS.map(e => U(e.x, e.z)), zs = EDIFICIOS.map(e => V(e.x, e.z));
+  const x0 = Math.min(...xs) - 14, x1 = Math.max(...xs) + 14, z0 = Math.min(...zs) - 14, z1 = Math.max(...zs) + 14, W = 340, Hh = Math.round(W * (z1 - z0) / (x1 - x0));
+  const X = (x, z) => ((U(x, z) - x0) / (x1 - x0) * W).toFixed(1), Z = (x, z) => ((V(x, z) - z0) / (z1 - z0) * Hh).toFixed(1);
+  const e0 = E[enId] || E.patio, libres = H.filter(h => !ocup.has(h.id)).sort((a, b) => Math.hypot(a.x - e0.x, a.z - e0.z) - Math.hypot(b.x - e0.x, b.z - e0.z)), sug = libres[0];
+  const circ = EDIFICIOS.map(e => `<circle cx="${X(e.x, e.z)}" cy="${Z(e.x, e.z)}" r="${(e.r * W / (x1 - x0)).toFixed(1)}" fill="${e.id === e0.id ? '#f4d8a5' : '#d9d2c3'}"/>`).join('');
+  const nom = EDIFICIOS.map(e => `<text x="${X(e.x, e.z)}" y="${Z(e.x, e.z)}" font-size="8.5" font-weight="600" text-anchor="middle" dy="3" fill="#24213a" stroke="#eef3e6" stroke-width="3" paint-order="stroke" font-family="Inter" pointer-events="none">${CORTO[e.id] || e.name}</text>`).join('');
+  const pts = H.map(h => `<circle class="h ${ocup.has(h.id) ? 'ocupado' : ''}" data-h="${h.id}" cx="${X(h.x, h.z)}" cy="${Z(h.x, h.z)}" r="${h === sug ? 6 : 4.5}" fill="${ocup.has(h.id) ? '#9a958c' : h === sug ? '#ff8a6b' : '#ffffff'}" stroke="#24213a" stroke-width="${h === sug ? 2 : 1}"/>`).join('');
+  const svg = `<svg class="mapita" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Huecos libres para placas">${circ}${pts}${nom}</svg>`;
+  return { svg, sug };
+}
+function formExperiencia(c) {
+  if (mem.placas.length >= 3) { c.querySelector('.sub').textContent = 'Ya tienes 3 placas en el campus (el máximo por persona). Puedes quitar o mover una desde «Lo mío».'; return; }
+  let elegido = null;
+  c.innerHTML = `<h2 id="pTitulo">Una experiencia</h2><p class="sub">Es «Lo vivido» de siempre. Se publica en la red, con su moderación.</p>
+  <div class="form-serio"><label>¿De qué espacio es?</label><select id="xEsp">${EDIFICIOS.filter(e => e.id !== 'patio').map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</select>
+  <label>Tu experiencia (1–3 frases)</label><textarea id="xTxt" rows="3" placeholder="p. ej. «Aquí preparé Fonética. Lo que me salvó fue…»"></textarea>
+  <label class="casilla"><input type="checkbox" id="xPlaca" checked> Ponerla también en el campus como placa</label>
+  <div id="xMapa"></div><p class="peque" id="xMsg">Toca un hueco blanco para elegir otro sitio. En naranja, el que te sugerimos (el más cercano a su edificio).</p>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="xEnv">Enviar</button></div></div>`;
+  c.querySelectorAll('textarea').forEach(x => x.addEventListener('keydown', e => e.stopPropagation()));
+  const pintar = () => { const m = mapaHuecos(null, c.querySelector('#xEsp').value); if (!elegido || !m.sug || elegido.en !== c.querySelector('#xEsp').value) elegido = m.sug; c.querySelector('#xMapa').innerHTML = m.svg;
+    c.querySelectorAll('.h').forEach(n => { if (elegido && n.dataset.h === elegido.id) { n.setAttribute('fill', '#ff8a6b'); n.setAttribute('r', 6); } else if (!n.classList.contains('ocupado')) { n.setAttribute('fill', '#ffffff'); n.setAttribute('r', 4.5); }
+      n.onclick = () => { if (n.classList.contains('ocupado')) return; elegido = campus.huecos().find(h => h.id === n.dataset.h); pintarSel(); }; }); };
+  const pintarSel = () => { c.querySelectorAll('.h:not(.ocupado)').forEach(n => { const s2 = elegido && n.dataset.h === elegido.id; n.setAttribute('fill', s2 ? '#ff8a6b' : '#ffffff'); n.setAttribute('r', s2 ? 6 : 4.5); }); c.querySelector('#xMsg').textContent = elegido ? 'Irá junto a ' + E[elegido.en].name + '.' : 'No quedan huecos libres.'; };
+  c.querySelector('#xEsp').onchange = () => { elegido = null; pintar(); pintarSel(); }; c.querySelector('#xPlaca').onchange = e => { c.querySelector('#xMapa').style.display = e.target.checked ? '' : 'none'; };
+  pintar(); pintarSel();
+  c.querySelector('#xEnv').onclick = () => {
+    const t = c.querySelector('#xTxt').value.trim(); if (!t) return c.querySelector('#xTxt').focus();
+    const conPlaca = c.querySelector('#xPlaca').checked && elegido;
+    const pl = { id: 'm' + Date.now(), hueco: conPlaca ? elegido.id : null, en: conPlaca ? elegido.en : c.querySelector('#xEsp').value, color: '#ffd9a0', alias: 'Tú', curso: '2.º', txt: t, aprobada: false };
+    if (conPlaca) mem.placas.push(pl); guardar(); cerrar();
+    discreto('Publicado en «Lo vivido» · pendiente de revisión');
+    if (conPlaca) setTimeout(() => { pl.aprobada = true; guardar(); pintarPlacas(); discreto('Aprobada: tu placa ya está junto a ' + E[pl.en].name); campus && campus.señalar && campus.señalar(pl.en); }, 5000);
+  };
+}
+// Conectar «Una experiencia» en Compartir (antes decía que solo estaba hecha la lectura)
+const compartirAntes = $('#bCompartir').onclick;
+$('#bCompartir').onclick = () => { compartirAntes(); const b = $('#cuerpo [data-o=vivido]'); if (b) b.onclick = () => formExperiencia($('#cuerpo')); };
+
+// ---- ¿Sobrecarga? Prueba de carga con medidor (se mide con el mundo en marcha, no con el panel abierto) ----
+let medT = null;
+function pruebaCarga(n) {
+  const H = campus.huecos(); PRUEBA = [];
+  for (let i = 0; i < n; i++) { const e = EDIFICIOS[i % EDIFICIOS.length], a = i * 2.399, r = e.r + 4 + (i % 7) * 1.1; PRUEBA.push({ prueba: true, x: e.x + Math.cos(a) * r, z: e.z + Math.sin(a) * r, en: e.id, color: ['#f4d8a5', '#d9ede4', '#e6dcf2', '#dbe8f6'][i % 4] }); }
+  const total = campus.placas(todasPlacas()); cerrar();
+  const m = $('#medidor') || Object.assign(document.createElement('div'), { id: 'medidor', className: 'medidor' }); if (!m.parentElement) { document.body.appendChild(m); m.onclick = () => { m.classList.remove('ver'); clearInterval(medT); }; }
+  m.classList.add('ver'); clearInterval(medT); let k = 0;
+  medT = setInterval(() => { const r = campus.rendimiento(); m.textContent = `⏱ ${r.ms.toFixed(0)} ms por imagen · ${total} placas · calidad ${r.calidad}/2 ${r.ms <= 40 ? '✓ fluido' : '⚠ lento'} (toca para cerrar)`; if (++k > 60) { clearInterval(medT); m.classList.remove('ver'); } }, 500);
+}
+const piezasAntes = $('#bPiezas').onclick;
+$('#bPiezas').onclick = () => { piezasAntes(); const c = $('#cuerpo'), d = document.createElement('div'); d.className = 'interruptor';
+  d.innerHTML = `<div><b>¿Sobrecarga? Pruébalo</b><br><small style="color:var(--suave)">Todas las placas, sean 3 o 300, se dibujan como dos objetos (como los árboles). Pon muchas y mira el medidor arriba: por debajo de 40 ms por imagen va fluido.</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-n="0">Normal</button><button data-n="50">+50</button><button data-n="297">+300</button></div>`;
+  c.insertBefore(d, c.querySelector('#listaFichas')); d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => pruebaCarga(+b.dataset.n)); };
+{ const espera2 = setInterval(() => { if (campus) { clearInterval(espera2); pintarPlacas(); window.__campus = campus; } }, 250); setTimeout(() => clearInterval(espera2), 20000); }
 </script></body></html>

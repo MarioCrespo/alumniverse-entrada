@@ -213,7 +213,8 @@ export function crearCampus(host, o = {}) {
     else if (e.pointerType === 'mouse') {
       const ahora = performance.now(); if (ahora - ultimoRayo < 100) return; ultimoRayo = ahora;
       const per = personaEn(e.clientX, e.clientY); if (per !== encimaP) { encimaP = per; o.onPersona && o.onPersona(per == null ? null : paseantes[per].userData.g, per == null ? null : pantalla(paseantes[per].position, 3.2)); }
-      const id = per == null ? edificioEn(e.clientX, e.clientY) : null; if (id !== encima) encima = id; el.style.cursor = (id || per != null) ? 'pointer' : 'default';
+      const pl = per == null ? placaEn(e.clientX, e.clientY) : null;
+      const id = per == null && pl == null ? edificioEn(e.clientX, e.clientY) : null; if (id !== encima) encima = id; el.style.cursor = (id || per != null || pl != null) ? 'pointer' : 'default';
     }
   });
   let encima = null, encimaP = null, ultimoRayo = 0;
@@ -222,7 +223,9 @@ export function crearCampus(host, o = {}) {
     if (dedo && tap && !dedo.mando && performance.now() - dedo.t0 < 280) {
       const id = edificioEn(dedo.x0, dedo.y0);
       const per = personaEn(dedo.x0, dedo.y0);
+      const pl = per == null ? placaEn(dedo.x0, dedo.y0) : null;
       if (per != null) { o.onPersonaClick && o.onPersonaClick(paseantes[per].userData.g, pantalla(paseantes[per].position, 3.2)); }
+      else if (pl != null) { const d = datosPlacas[pl]; o.onPlaca && o.onPlaca(d, pantalla({ x: d.x, y: 0, z: d.z }, 1.6)); }
       else if (id) { o.onToque && o.onToque(edif.get(id).e); } else { const p = suelo(dedo.x0, dedo.y0); if (p) ruta = [p]; }
     }
     dedo = null;
@@ -357,9 +360,38 @@ export function crearCampus(host, o = {}) {
   for (let i = 0; i < NC; i++) cp.set([Math.random() * 70 - 35, Math.random() * 26, Math.random() * 70 - 35], i * 3);
   gc.setAttribute('position', new THREE.BufferAttribute(cp, 3));
   const copos = new THREE.Points(gc, new THREE.PointsMaterial({ color: '#ffffff', size: .22, transparent: true, opacity: .9, depthWrite: false })); copos.visible = false; copos.frustumCulled = false; scene.add(copos);
+
+  // ---- Placas con historia: todas en DOS objetos instanciados (postes y tablas), cuesten lo que cuesten ----
+  const MAXP = 300, HUECOS = [];
+  EDIFICIOS.forEach(e => { for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + .5; HUECOS.push({ id: e.id + '-' + k, en: e.id, x: e.x + Math.cos(a) * (e.r + 3.2), z: e.z + Math.sin(a) * (e.r + 3.2) }); } });
+  const postes = new THREE.InstancedMesh(new THREE.CylinderGeometry(.07, .07, 1.1, 5), mat('#8a6a4a'), MAXP);
+  const tablas = new THREE.InstancedMesh(new THREE.BoxGeometry(.95, .58, .09), new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: .8 }), MAXP);
+  postes.count = tablas.count = 0; postes.castShadow = tablas.castShadow = true; scene.add(postes, tablas);
+  const marcas = new THREE.InstancedMesh(new THREE.CircleGeometry(.5, 14), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8, depthWrite: false }), HUECOS.length); marcas.count = 0; scene.add(marcas);
+  let datosPlacas = [];
+  const EJE = new THREE.Vector3(0, 1, 0);
+  function placas(lista) {
+    datosPlacas = (lista || []).slice(0, MAXP).map(p => { const h = p.hueco ? HUECOS.find(x => x.id === p.hueco) : p; return h ? { ...p, x: h.x, z: h.z, en: p.en || h.en } : null; }).filter(Boolean);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), uno = new THREE.Vector3(1, 1, 1);
+    datosPlacas.forEach((p, i) => {
+      const e = EDIFICIOS.find(b => b.id === p.en); q.setFromAxisAngle(EJE, e ? Math.atan2(p.x - e.x, p.z - e.z) : 0);
+      m.compose(new THREE.Vector3(p.x, .55, p.z), q, uno); postes.setMatrixAt(i, m);
+      m.compose(new THREE.Vector3(p.x, 1.2, p.z), q, uno); tablas.setMatrixAt(i, m); tablas.setColorAt(i, c.set(p.color || '#f4d8a5'));
+    });
+    postes.count = tablas.count = datosPlacas.length; postes.instanceMatrix.needsUpdate = tablas.instanceMatrix.needsUpdate = true;
+    if (tablas.instanceColor) tablas.instanceColor.needsUpdate = true; postes.boundingSphere = tablas.boundingSphere = null;
+    renderer.shadowMap.needsUpdate = true; yaQuieto = false; return datosPlacas.length;
+  }
+  function mostrarHuecos(ocupados) {
+    if (!ocupados) { marcas.count = 0; yaQuieto = false; return; }
+    const libres = HUECOS.filter(h => !ocupados.has(h.id)), m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), uno = new THREE.Vector3(1, 1, 1);
+    libres.forEach((h, i) => { m.compose(new THREE.Vector3(h.x, .06, h.z), q, uno); marcas.setMatrixAt(i, m); });
+    marcas.count = libres.length; marcas.instanceMatrix.needsUpdate = true; yaQuieto = false;
+  }
+  const placaEn = (cx, cy) => { if (!tablas.count) return null; aRayo(cx, cy); const h = ray.intersectObject(tablas, false)[0]; return h ? h.instanceId : null; };
   let yaQuieto = false;
   bucle();
   document.addEventListener('visibilitychange', () => { parado = document.hidden; if (!parado) { prev = reloj.getElapsedTime(); bucle(); } });
   const pantallaPersona = g => { const p = paseantes.find(x => x.userData.g === g); return p ? pantalla(p.position, 3.2) : null; };
-  return { pantallaPersona, calidad: () => calidad, ir, teletransportar, señalar, posEdificio, pantallaYo: () => pantalla(yo.position, 2.6), tiempo, congelar: s => { congelado = s; if (!s) yaQuieto = false; teclas.clear(); dedo = null; }, objetivo: () => objetivo && objetivo.e, cerca: () => cercaDe, decorar, reflejar, nieve: v => { copos.visible = !!v; yaQuieto = false; }, piezas: () => Object.keys(PIEZAS) };
+  return { pantallaPersona, calidad: () => calidad, ir, teletransportar, señalar, posEdificio, pantallaYo: () => pantalla(yo.position, 2.6), tiempo, congelar: s => { congelado = s; if (!s) yaQuieto = false; teclas.clear(); dedo = null; }, objetivo: () => objetivo && objetivo.e, cerca: () => cercaDe, decorar, reflejar, nieve: v => { copos.visible = !!v; yaQuieto = false; }, piezas: () => Object.keys(PIEZAS), placas, mostrarHuecos, huecos: () => HUECOS.slice(), rendimiento: () => ({ ms: medio, calidad }), pantallaDe: (x, z, alto = 0) => pantalla({ x, y: 0, z }, alto) };
 }
