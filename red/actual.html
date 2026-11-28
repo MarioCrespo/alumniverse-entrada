@@ -945,10 +945,7 @@ if (!VISTA_ALUMNO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
   avisoVersion('2026-11-28-1208');
   const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
   const ir = id => () => { const c = window.__campus || campus; c && c.teletransportar(id); };
-  { const b = document.createElement('a'); b.href = 'https://claude.ai/artifact/6W73vG8JU6SNewnESA2bKX'; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '💬 Hablar con Claude';
-    b.style.cssText = 'position:fixed;left:16px;bottom:104px;z-index:40;border-radius:999px;padding:9px 15px;font:700 13.5px Inter,system-ui;background:#ff8a6b;color:#24213a;text-decoration:none;box-shadow:0 6px 18px rgba(36,33,58,.2)';
-    if (matchMedia('(max-width:760px)').matches) b.style.cssText += ';bottom:auto;top:100px;padding:6px 11px;font-size:12px'; document.body.appendChild(b); }
-  montarGuia({ version: '2026-11-28-1208', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla. Al contarle algo a Claude, di la versión (abajo).', pasos: [
+  montarGuia({ version: '2026-11-28-1208', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
     { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. Pulsa «Ir» o «Ahora no».' },
     { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
     { t: 'Tema del mes', d: 'En «Tu día», toca «Tema del mes». Responde las 4 y ganas un regalo.', acc: [['Abrir Tu día', abrirDia]] },
