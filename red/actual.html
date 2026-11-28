@@ -937,7 +937,7 @@ $('#bPiezas').onclick = () => { piezasAntes(); const c = $('#cuerpo'), d = docum
 { const espera2 = setInterval(() => { if (campus) { clearInterval(espera2); pintarPlacas(); window.__campus = campus; } }, 250); setTimeout(() => clearInterval(espera2), 20000); }
 
 // ---- Guía de prueba (solo para Mario; los alumnos descubren el mundo sin guía) ----
-// MODO PRUEBA: guía, «Hablar con Claude», aviso de versión y «Cómo está hecho» son solo para probar.
+// MODO PRUEBA: guía, aviso de versión y «Cómo está hecho» son solo para probar.
 // Con #alumno al final del enlace se ve como lo verá el alumnado (sin nada de esto).
 const VISTA_ALUMNO = /alumno/.test(location.search + location.hash);
 if (VISTA_ALUMNO) { const p = $('#bPiezas'); p && p.remove(); }
