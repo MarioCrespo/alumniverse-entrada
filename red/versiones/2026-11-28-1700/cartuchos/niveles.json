@@ -1,0 +1,3 @@
+{ "molde": "niveles", "version_molde": 1, "id": "niveles", "nota": "Cada temporada se pueden añadir niveles por arriba sin programar.",
+  "rangos": [[1, "Recién llegado"], [5, "Conocido"], [13, "Habitual"], [26, "Veterano"], [41, "Referente"]],
+  "abre": { "2": "Colores de otoño para tu personaje", "3": "Una bufanda", "4": "Ver los retos ocultos de los demás (sin la solución)", "5": "Dejar apuntes escondidos", "6": "Un gorro", "8": "Colgar una placa con historia", "13": "Crear retos lingüísticos y murales", "26": "Proponer eventos y piezas" } }

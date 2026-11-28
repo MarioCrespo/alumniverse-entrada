@@ -1,6 +1,7 @@
 // «El campus que te lleva» (boceto 10). Three.js 0.160. Claude, 27/11/2026.
 // Un campus abierto junto al mar: un edificio por espacio, caminos desde la plaza, un guía sutil.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { figura, PIELES } from './figuras.js';
 
 export const EDIFICIOS = [
   { id: 'patio', name: 'El patio', x: 0, z: 0, r: 7.5, tipo: 'plaza', nuevas: 2 },
@@ -140,21 +141,27 @@ export function crearCampus(host, o = {}) {
   for (const [x, z, c] of [[20, 42, '#f2a7a3'], [48, 12, '#b9cde0'], [-10, 40, '#f4d8a5']]) { const g = new THREE.Group(); g.position.set(x, -.5, z); box(g, 0, .2, 0, 1.2, .4, 2.6, c); cyl(g, 0, 1.4, 0, .05, .05, 2.2, '#ffffff', 4); const v = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.6), new THREE.MeshStandardMaterial({ color: '#ffffff', side: THREE.DoubleSide })); v.position.set(0, 1.6, .3); v.rotation.y = Math.PI / 2; g.add(v); scene.add(g); g.userData.barca = true; }
 
   // ---- Gente que pasea (sin nombre) y tú ----
-  const persona = (c, mochila = false) => { const g = new THREE.Group(); cyl(g, 0, .45, 0, .22, .26, .6, c, 8); bola(g, 0, .95, 0, .24, '#f3d9c0'); if (mochila) box(g, 0, .5, -.24, .3, .36, .14, AZUL); g.scale.setScalar(1.25); return g; };
+  // Cada persona es un contenedor (aro, punto, zona de toque) con su figura dentro; la figura se cambia sin tocar lo demás
+  let catalogoFig = o.catalogo || new Map();
+  const PELOS = ['corto', 'moño', 'largo', 'rizado', 'rapado'], CPELO = ['#4a3426', '#2b2622', '#8a5a36', '#c99a5b', '#6b6b6b'];
+  const aspectoAnonimo = i => ({ ropa: ROPA[i % ROPA.length], piel: PIELES[(i * 3) % PIELES.length], pelo: PELOS[(i * 2) % PELOS.length], colorPelo: CPELO[i % CPELO.length], acento: ROPA[(i + 3) % ROPA.length], espalda: i % 3 ? null : 'mochila' });
+  const vestirUno = (g, asp) => { if (g.cuerpo) g.remove(g.cuerpo); g.cuerpo = figura(asp, catalogoFig); g.add(g.cuerpo); };
+  const persona = asp => { const g = new THREE.Group(); vestirUno(g, asp); g.aspecto = asp; g.scale.setScalar(1.15); return g; };
   const paseantes = [], pickGente = [];
   const gente = o.gente || [];
   for (let i = 0; i < Math.max(9, gente.length); i++) {
-    const g = gente[i]; const p = persona(g ? g.color : ROPA[i % ROPA.length]); const e = g ? EDIFICIOS.find(x => x.id === g.cerca) : EDIFICIOS[(i * 2) % EDIFICIOS.length];
+    const g = gente[i]; const p = persona(g ? (g.aspecto || { ...aspectoAnonimo(i), ropa: g.color }) : aspectoAnonimo(i)); const e = g ? EDIFICIOS.find(x => x.id === g.cerca) : EDIFICIOS[(i * 2) % EDIFICIOS.length];
     const fuera = new THREE.Vector3(-e.x, 0, -e.z); if (!fuera.lengthSq()) fuera.set(0, 0, 1); fuera.normalize();
     p.userData = g ? { cx: e.x + fuera.x * (e.r + 3.5), cz: e.z + fuera.z * (e.r + 3.5), r: 1.4, a: i, v: .12 + (i % 3) * .03, g } : { cx: e.x * .55, cz: e.z * .55, r: 2 + (i % 3), a: i, v: .18 + (i % 4) * .04 };
     if (g) { const caja = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 2.6, 6), new THREE.MeshBasicMaterial({ visible: false })); caja.position.y = 1.1; caja.userData.persona = i; p.add(caja); pickGente.push(caja); }
-    if (g) { const aro = new THREE.Mesh(new THREE.RingGeometry(.5, .74, 28), new THREE.MeshBasicMaterial({ color: g.color, transparent: true, opacity: .9 })); aro.rotation.x = -Math.PI / 2; aro.position.y = .05; p.add(aro); const pto = new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 8), new THREE.MeshBasicMaterial({ color: '#5fbf5a' })); pto.position.y = 1.55; p.add(pto); p.userData.pto = pto; }
+    if (g) { const aro = new THREE.Mesh(new THREE.RingGeometry(.5, .74, 28), new THREE.MeshBasicMaterial({ color: g.color, transparent: true, opacity: .9 })); aro.rotation.x = -Math.PI / 2; aro.position.y = .05; p.add(aro); const pto = new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 8), new THREE.MeshBasicMaterial({ color: '#5fbf5a' })); pto.position.y = 1.75; p.add(pto); p.userData.pto = pto; }
     scene.add(p); paseantes.push(p);
   }
   // Apuntes perdidos (reto oculto): solo brillan cuando estás cerca
   const perdidos = (o.perdidos || []).map(([x, z, id]) => { const g = new THREE.Group(); g.position.set(x, .4, z); const l = box(g, 0, 0, 0, .5, .08, .65, '#f4d8a5'); l.material = l.material.clone(); l.material.emissive = new THREE.Color('#ffc36b'); l.material.emissiveIntensity = .6; const b = new THREE.Mesh(new THREE.SphereGeometry(.9, 12, 8), new THREE.MeshBasicMaterial({ color: '#fff2c4', transparent: true, opacity: 0, depthWrite: false })); g.add(b); g.userData = { id, brillo: b, cogido: false }; g.visible = false; scene.add(g); return g; });
-  const yo = persona('#ff8a6b', true); scene.add(yo);
+  const yo = persona(o.aspecto || { ropa: '#ff8a6b', espalda: 'mochila' }); scene.add(yo);
   const halo = new THREE.Mesh(new THREE.RingGeometry(.45, .58, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8 })); halo.rotation.x = -Math.PI / 2; halo.position.y = .06; yo.add(halo);
+  const cajaYo = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, 1.6, 6), new THREE.MeshBasicMaterial({ visible: false })); cajaYo.position.y = .8; yo.add(cajaYo);
   yo.position.set(2, 0, 26.5); yo.rotation.y = Math.PI;
 
   // ---- Gaviotas: las del mar y la que guía ----
@@ -222,6 +229,7 @@ export function crearCampus(host, o = {}) {
   const soltar = tap => {
     if (dedo && tap && !dedo.mando && performance.now() - dedo.t0 < 280) {
       const id = edificioEn(dedo.x0, dedo.y0);
+      aRayo(dedo.x0, dedo.y0); if (o.onYo && ray.intersectObject(cajaYo, false).length) { o.onYo(); dedo = null; return; }
       const per = personaEn(dedo.x0, dedo.y0);
       const pl = per == null ? placaEn(dedo.x0, dedo.y0) : null;
       if (per != null) { o.onPersonaClick && o.onPersonaClick(paseantes[per].userData.g, pantalla(paseantes[per].position, 3.2)); }
@@ -286,6 +294,14 @@ export function crearCampus(host, o = {}) {
   function pantalla(v3, alto = 0) { const p = new THREE.Vector3(v3.x, (v3.y || 0) + alto, v3.z).project(camera); return { x: (p.x + 1) / 2 * (host.clientWidth || innerWidth), y: (1 - p.y) / 2 * (host.clientHeight || innerHeight), dentro: Math.abs(p.x) < .92 && Math.abs(p.y) < .88 && p.z < 1 }; }
   const posEdificio = id => { const e = edif.get(id).e; return pantalla({ x: e.x, y: 0, z: e.z }, e.id === 'biblio' ? 10 : 6); };
 
+  const braceo = (p, v) => { const b = p.cuerpo && p.cuerpo.userData.brazos; if (b) { b[0].rotation.x = v; b[1].rotation.x = -v; } };
+  // Cambiar aspectos (al cargar el catálogo o al vestirse): solo se rehacen las figuras
+  function vestir({ catalogo, yo: miAsp, gente: aspGente } = {}) {
+    if (catalogo) catalogoFig = catalogo;
+    if (miAsp) yo.aspecto = miAsp; vestirUno(yo, yo.aspecto);
+    paseantes.forEach((p, i) => { const g = p.userData.g; if (g && aspGente) { const a = aspGente(g); if (a) p.aspecto = a; } vestirUno(p, p.aspecto); });
+    renderer.shadowMap.needsUpdate = true; yaQuieto = false;
+  }
   // ---- Bucle ----
   const reloj = new THREE.Clock(); let parado = false, prev = 0;
   const movil = matchMedia('(pointer: coarse)').matches, paso = movil ? 1 / 30 : 0;
@@ -302,8 +318,8 @@ export function crearCampus(host, o = {}) {
     if (!congelado) {
       mover(dt);
       quiere.set(yo.position.x, 0, yo.position.z); mira.lerp(quiere, reduced ? 1 : .05); colocarCamara();
-      yo.position.y = enAgua ? yo.position.y : (yo.userData.anda ? Math.abs(Math.sin(t * 13)) * .12 : 0); halo.material.opacity = .5 + Math.sin(t * 3) * .3;
-      for (const p of paseantes) { const u = p.userData, a = u.a + t * u.v; p.position.set(u.cx + Math.cos(a) * u.r * 2, Math.abs(Math.sin(t * 7 + u.a)) * .08, u.cz + Math.sin(a) * u.r); p.rotation.y = -a; if (u.pto) u.pto.position.y = 1.55 + Math.sin(t * 2.5 + u.a) * .06; }
+      yo.position.y = enAgua ? yo.position.y : (yo.userData.anda ? Math.abs(Math.sin(t * 13)) * .12 : 0); braceo(yo, yo.userData.anda ? Math.sin(t * 13) * .7 : 0); halo.material.opacity = .5 + Math.sin(t * 3) * .3;
+      for (const p of paseantes) { const u = p.userData, a = u.a + t * u.v; p.position.set(u.cx + Math.cos(a) * u.r * 2, Math.abs(Math.sin(t * 7 + u.a)) * .08, u.cz + Math.sin(a) * u.r); p.rotation.y = -a; braceo(p, Math.sin(t * 7 + u.a) * .45); if (u.pto) u.pto.position.y = 1.75 + Math.sin(t * 2.5 + u.a) * .06; }
       for (const b of aves) { const u = b.userData, a = u.a + t * u.v; b.position.set(u.cx + Math.cos(a) * u.r, u.h + Math.sin(t + u.a) * .5, u.cz + Math.sin(a) * u.r * .6); b.rotation.y = -a; const p = b.geometry.attributes.position.array, w = Math.sin(t * 9 + u.a) * .25; p[1] = w; p[10] = w; b.geometry.attributes.position.needsUpdate = true; }
       for (const n of nubes) { n.position.x += dt * 1.6; if (n.position.x > 80) n.position.x = -80; }
       scene.children.forEach(c => { if (c.userData.barca) { c.position.y = -.5 + Math.sin(t * 1.4 + c.position.x) * .12; c.rotation.z = Math.sin(t + c.position.z) * .06; } });
@@ -393,5 +409,5 @@ export function crearCampus(host, o = {}) {
   bucle();
   document.addEventListener('visibilitychange', () => { parado = document.hidden; if (!parado) { prev = reloj.getElapsedTime(); bucle(); } });
   const pantallaPersona = g => { const p = paseantes.find(x => x.userData.g === g); return p ? pantalla(p.position, 3.2) : null; };
-  return { pantallaPersona, calidad: () => calidad, ir, teletransportar, señalar, posEdificio, pantallaYo: () => pantalla(yo.position, 2.6), tiempo, congelar: s => { congelado = s; if (!s) yaQuieto = false; teclas.clear(); dedo = null; }, objetivo: () => objetivo && objetivo.e, cerca: () => cercaDe, decorar, reflejar, nieve: v => { copos.visible = !!v; yaQuieto = false; }, piezas: () => Object.keys(PIEZAS), placas, mostrarHuecos, huecos: () => HUECOS.slice(), rendimiento: () => ({ ms: medio, calidad }), pantallaDe: (x, z, alto = 0) => pantalla({ x, y: 0, z }, alto) };
+  return { pantallaPersona, calidad: () => calidad, ir, teletransportar, señalar, posEdificio, pantallaYo: () => pantalla(yo.position, 2.6), tiempo, congelar: s => { congelado = s; if (!s) yaQuieto = false; teclas.clear(); dedo = null; }, objetivo: () => objetivo && objetivo.e, cerca: () => cercaDe, decorar, reflejar, nieve: v => { copos.visible = !!v; yaQuieto = false; }, piezas: () => Object.keys(PIEZAS), placas, mostrarHuecos, huecos: () => HUECOS.slice(), rendimiento: () => ({ ms: medio, calidad }), pantallaDe: (x, z, alto = 0) => pantalla({ x, y: 0, z }, alto), vestir };
 }

@@ -101,7 +101,16 @@ body.abierto .panel{transform:none}
 /* Ficha de una persona */
 .persona-tip{position:fixed;z-index:7;transform:translate(-50%,-110%);border-radius:14px;padding:6px 11px;font-size:13px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .15s}
 .persona-tip.ver{opacity:1}.persona-tip b{font-weight:700}.persona-tip span{color:var(--suave)}
-.ficha{position:fixed;z-index:8;transform:translate(-50%,-106%);width:250px;border-radius:18px;padding:12px 14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.ficha{position:fixed;z-index:8;left:50%!important;top:auto!important;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));border-radius:20px;padding:12px 14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.ficha .encuentro{position:relative;margin:-4px -6px 6px;height:190px;border-radius:16px;background:linear-gradient(#dcebf0,#eef4ea)}.ficha .encuentro canvas{width:100%;height:100%;display:block}
+.ficha .encuentro span{position:absolute;bottom:6px;font:700 12px Inter,system-ui;background:rgba(255,255,255,.85);border-radius:999px;padding:2px 9px}.ficha .encuentro .n1{left:18%;transform:translateX(-50%)}.ficha .encuentro .n2{left:82%;transform:translateX(-50%);white-space:nowrap}
+.ficha .rama{margin:0 0 8px;font-size:13px;background:#eef1fb;border-radius:10px;padding:6px 10px}
+@media (max-width:760px){.ficha .encuentro{height:150px}.ficha{bottom:10px}#bAspecto{display:none}}
+.probador{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.probador canvas{width:100%;height:240px;border-radius:16px;background:linear-gradient(#dcebf0,#eef4ea);display:block}
+.probador h4{margin:6px 0 4px;font:700 14px Inter,system-ui}.probador .tonos{display:flex;gap:8px;flex-wrap:wrap}.probador .tonos button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(36,33,58,.12);cursor:pointer}.probador .tonos button[aria-pressed=true]{outline:3px solid #24213a;outline-offset:2px}
+.probador .piezas{display:flex;gap:6px;flex-wrap:wrap}.probador .piezas button{border:1px solid var(--linea);background:#fff;border-radius:12px;padding:6px 10px;font:600 13px Inter,system-ui;cursor:pointer;text-align:left}.probador .piezas button[aria-pressed=true]{background:#24213a;color:#fff}
+.probador .piezas button.cerrada{background:rgba(36,33,58,.05);color:#6b6780;cursor:help}.probador .piezas small{display:block;font-weight:500;font-size:11.5px;opacity:.85}
+.probador .malas{font-size:12.5px;color:#a33}
 .ficha.ver{opacity:1;pointer-events:auto}
 .ficha .quien{display:flex;gap:10px;align-items:center;margin-bottom:8px}.ficha .av{width:34px;height:34px;border-radius:50%;flex:none}
 .ficha b{display:block}.ficha small{color:var(--suave);font-size:12px}
@@ -251,7 +260,7 @@ body.tranquilo .izqcol,body.tranquilo #chipIzq,body.tranquilo .nivel,body.tranqu
   <button class="ico cristal" id="bMapa" aria-label="Mapa del campus">🗺️</button>
   <button class="ico cristal texto compartir" id="bCompartir" aria-label="Compartir"><span class="txt">Compartir</span><span class="ic" aria-hidden="true">＋</span></button>
   <button class="ico cristal texto" id="bLista" aria-label="Lista: el inicio de siempre"><span class="txt">Lista</span><span class="ic" aria-hidden="true">☰</span></button>
-  <button class="ico cristal" id="bSonido" aria-label="Activar el sonido" aria-pressed="false">🔇</button>
+  <button class="ico cristal" id="bAspecto" aria-label="Tu aspecto">🧍</button><button class="ico cristal" id="bSonido" aria-label="Activar el sonido" aria-pressed="false">🔇</button>
 </div>
 <div class="etiqueta cristal" id="etiqueta" style="opacity:0"></div>
 <div class="flecha cristal" id="flecha" aria-hidden="true">➜</div>
@@ -267,7 +276,7 @@ body.tranquilo .izqcol,body.tranquilo #chipIzq,body.tranquilo .nivel,body.tranqu
     <div class="mas"><div class="ocultos" id="ocultos"></div><p class="pista-oculta" id="ocPista">Toca una casilla para ver su pista.</p></div></section>
 </aside>
 <div class="persona-tip cristal" id="ptip"></div>
-<div class="ficha cristal" id="ficha" role="dialog" aria-label="Compañero"><button class="x" id="fichaX" aria-label="Cerrar">✕</button><div class="quien"><span class="av" id="fAv"></span><div><b id="fNom"></b><small id="fEq"></small></div></div>
+<div class="ficha cristal" id="ficha" role="dialog" aria-label="Compañero"><button class="x" id="fichaX" aria-label="Cerrar">✕</button><div class="encuentro"><canvas id="fEsc" aria-hidden="true"></canvas><span class="n1">Tú</span><span class="n2" id="fN2"></span></div><p class="rama" id="fRama" hidden></p><div class="quien"><span class="av" id="fAv"></span><div><b id="fNom"></b><small id="fEq"></small></div></div>
   <textarea id="fMsg" rows="2" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea><div class="acc"><button class="btn" id="fEnv">Mandar</button><button class="btn suave" id="fSal">👋 Saludar</button><button class="btn suave" id="fReg" hidden>🎁 Regalar</button></div></div>
 <aside class="hud dia cristal" id="dia" aria-label="Tu día en el campus">
   <div class="cab"><b>Tu día en el campus</b><button class="nivel" id="nivel" title="Tu nivel">Nv <b id="nNivel">3</b><i><s id="nBarra"></s></i></button><span class="mochila" id="mochila" title="Tus apuntes (puntos)">🎒 <span id="nApuntes">14</span></span><button class="xpanel" id="xDia" aria-label="Quitar el panel «Tu día»">✕</button><nav class="paginas" role="tablist" aria-label="Páginas"><button role="tab" data-ir="dia" aria-selected="true">Tu día</button><button role="tab" data-ir="equipo">Tu equipo</button><button role="tab" data-ir="gente">Gente</button><button role="tab" data-ir="espacios">Espacios</button></nav></div>
@@ -290,6 +299,7 @@ body.tranquilo .izqcol,body.tranquilo #chipIzq,body.tranquilo .nivel,body.tranqu
 
 <script type="module">
 import { crearCampus, webglOk, EDIFICIOS } from './campus.js';
+import { escena, validarPieza, PIELES, ASPECTO_BASE, HUECOS_ASPECTO } from './figuras.js';
 const $ = s => document.querySelector(s);
 const E = Object.fromEntries(EDIFICIOS.map(e => [e.id, e]));
 
@@ -451,23 +461,26 @@ if (new Date().getHours() < 9) setTimeout(() => hallar('madrugador'), 3000);
 
 // ---- Gente: nombre al pasar; ficha para saludar o mandar un mensaje ----
 const GENTE = [
-  { alias: 'Morfema Curioso', equipo: 'Morfema', curso: '4.º', color: '#f4d8a5', cerca: 'cafe' },
-  { alias: 'Tilde Discreta', equipo: 'Fonema', curso: '2.º', color: '#a9c78a', cerca: 'biblio' },
-  { alias: 'Sílaba Tónica', equipo: 'Lexema', curso: '2.º', color: '#b8d9ce', cerca: 'patio' },
-  { alias: 'Gerundio Ágil', equipo: 'Sintagma', curso: 'egresada 2025 · mentora de prácticas', color: '#b9cde0', cerca: 'empleo' },
-  { alias: 'Elipsis Breve', equipo: 'Morfema', curso: 'egresado 2024 · mentor de TFG', color: '#c8b3df', cerca: 'tfg' },
+  { alias: 'Morfema Curioso', equipo: 'Morfema', curso: '4.º', color: '#f4d8a5', cerca: 'cafe', aspecto: { ropa: '#f4d8a5', piel: '#d9a57c', pelo: 'rizado', colorPelo: '#2b2622', acento: '#7a4a8c', cara: 'gafas', rama: 'diccionario', espalda: 'bolsa-tela' } },
+  { alias: 'Tilde Discreta', equipo: 'Fonema', curso: '2.º', color: '#a9c78a', cerca: 'biblio', aspecto: { ropa: '#a9c78a', piel: '#f6dcc6', pelo: 'moño', colorPelo: '#8a5a36', acento: '#d8584e', cuello: 'bufanda', rama: 'auriculares' } },
+  { alias: 'Sílaba Tónica', equipo: 'Lexema', curso: '2.º', color: '#b8d9ce', cerca: 'patio', aspecto: { ropa: '#b8d9ce', piel: '#b07a52', pelo: 'corto', colorPelo: '#2b2622', acento: '#f6d36b', cabeza: 'gorro-navidad', espalda: 'mochila' } },
+  { alias: 'Gerundio Ágil', equipo: 'Sintagma', curso: 'egresada 2025 · mentora de prácticas', color: '#b9cde0', cerca: 'empleo', aspecto: { ropa: '#b9cde0', piel: '#efc9a4', pelo: 'largo', colorPelo: '#c99a5b', acento: '#5b7fbf', cabeza: 'birrete', rama: 'grabadora' } },
+  { alias: 'Elipsis Breve', equipo: 'Morfema', curso: 'egresado 2024 · mentor de TFG', color: '#c8b3df', cerca: 'tfg', aspecto: { ropa: '#c8b3df', piel: '#7d5236', pelo: 'rapado', colorPelo: '#2b2622', acento: '#a9c78a', cabeza: 'boina', cara: 'gafas-sol', rama: 'lapiz-rojo' } },
 ];
 let fichaDe = null;
+let escFicha = null;
 function abrirFicha(g, p) {
-  fichaDe = g; $('#ptip').classList.remove('ver'); $('#fAv').style.background = g.color; $('#fNom').textContent = g.alias; $('#fEq').textContent = g.curso + ' · equipo ' + g.equipo;
+  fichaDe = g; $('#fN2').textContent = g.alias.split(' ')[0];
+  const rm = g.aspecto && g.aspecto.rama && CATALOGO.get(g.aspecto.rama); $('#fRama').hidden = !rm; if (rm) $('#fRama').textContent = `Lleva ${rm.nombre.toLowerCase()}: hace ${rm.gana.rama}. Pregúntale.`;
+  try { if (!escFicha) escFicha = escena($('#fEsc')); escFicha.poner([mem.aspecto, g.aspecto || { ropa: g.color }], CATALOGO); } catch { escFicha = null; } $('#ptip').classList.remove('ver'); $('#fAv').style.background = g.color; $('#fNom').textContent = g.alias; $('#fEq').textContent = g.curso + ' · equipo ' + g.equipo;
   $('#fMsg').value = ''; $('#fEnv').textContent = 'Mandar'; $('#fSal').textContent = '👋 Saludar';
   const f = $('#ficha'); f.style.left = Math.min(innerWidth - 135, Math.max(135, p.x)) + 'px'; f.style.top = Math.max(200, p.y) + 'px'; f.classList.add('ver');
 }
-const cerrarFicha = () => { $('#ficha').classList.remove('ver'); fichaDe = null; };
+const cerrarFicha = () => { $('#ficha').classList.remove('ver'); fichaDe = null; if (escFicha) { escFicha.destruir(); escFicha = null; } };
 $('#fichaX').onclick = cerrarFicha;
 $('#fMsg').addEventListener('keydown', e => e.stopPropagation());
-$('#fEnv').onclick = () => { if (!$('#fMsg').value.trim()) return $('#fMsg').focus(); $('#fEnv').textContent = 'Enviado ✓'; $('#fMsg').value = ''; setTimeout(cerrarFicha, 900); };
-$('#fSal').onclick = () => { $('#fSal').textContent = '¡Saludado!'; hallar('saludo'); setTimeout(cerrarFicha, 900); };
+$('#fEnv').onclick = () => { if (!$('#fMsg').value.trim()) return $('#fMsg').focus(); $('#fEnv').textContent = 'Enviado ✓'; $('#fMsg').value = ''; escFicha && escFicha.saludar(0); setTimeout(cerrarFicha, 900); };
+$('#fSal').onclick = () => { $('#fSal').textContent = '¡Saludado!'; hallar('saludo'); if (escFicha) { escFicha.saludar(0); setTimeout(() => escFicha && escFicha.saludar(1), 800); } setTimeout(cerrarFicha, 2600); };
 pintarEquipos(); pintarOcultos();
 // En el móvil, equipo y retos ocultos van dentro de la misma hoja que «Tu día»
 function colocarColumnas() { const m = matchMedia('(max-width:760px)').matches, iz = $('.izqcol'), dia = $('#dia'); if (m && iz.parentElement !== dia) { dia.insertBefore(iz, dia.children[1]); iz.querySelectorAll('.caja').forEach(c => { c.classList.remove('abierta'); c.querySelector('button.cabeza').setAttribute('aria-expanded', 'false'); }); } if (!m && iz.parentElement === dia) document.body.insertBefore(iz, dia); }
@@ -479,6 +492,7 @@ if (webglOk()) {
     gente: GENTE, perdidos: [[44, 31, 'a'], [-12, -33, 'b'], [-52, 14, 'c']].filter(x => !mem.perdidos[x[2]]),
     onPersona: (g, p) => { const t = $('#ptip'); if (!g || fichaDe) return t.classList.remove('ver'); t.innerHTML = `<b>${g.alias}</b> <span>· ${g.equipo}</span>`; t.style.left = p.x + 'px'; t.style.top = p.y + 'px'; t.classList.add('ver'); },
     onPersonaClick: (g, p) => abrirFicha(g, p),
+    onYo: () => abrirProbador(),
     onHallazgo: (id, p) => { mem.perdidos[id] = true; guardar(); const n = Object.keys(mem.perdidos).length; bocadillo(p, '📓 ' + n + ' de 3'); if (n >= 3) hallar('perdidos', p); else { ganar(1, $('#cajaOc')); pintarOcultos(); } },
     onPaso: () => $('#ayuda').classList.add('fuera'),
     onCerca: e => { entrarCartel(e); if (e && pistaActual && e.id === pistaActual.ed) { $('#pista').classList.remove('ver'); document.body.classList.remove('con-pista'); } },
@@ -730,7 +744,11 @@ const MOLDES = {
   evento: { validar: f => [!f.titulo && 'falta el título', !f.desde && 'falta «desde»', !f.hasta && 'falta «hasta»', !Array.isArray(f.decoracion) && 'falta la decoración'].filter(Boolean) },
   tema: { validar: f => [!f.titulo && 'falta el título', !f.desde && 'falta «desde»', !f.hasta && 'falta «hasta»', !(Array.isArray(f.retos) && f.retos.length) && 'faltan los retos'].filter(Boolean) },
   niveles: { validar: f => [!(f.abre && f.rangos) && 'faltan «abre» o «rangos»'].filter(Boolean) },
+  aspectos: { validar: f => [!(Array.isArray(f.piezas) && f.piezas.length) && 'no tiene piezas'].filter(Boolean) },
 };
+// Catálogo de aspecto: cada pieza se comprueba por separado; una mala se ignora y las demás valen
+let CATALOGO = new Map(), PIEZAS_MALAS = [];
+mem.aspecto = { ...ASPECTO_BASE, ...(mem.aspecto || {}) }; mem.tengo = mem.tengo || {}; mem.gastado = mem.gastado || 0;
 let FICHAS = []; // { archivo, ficha, estado: activa|espera|ignorada, motivo }
 async function cargarFichas() {
   try {
@@ -754,7 +772,51 @@ function aplicarFichas() {
   const tm = FICHAS.find(x => x.estado === 'activa' && x.ficha.molde === 'tema');
   pintarTema(tm && tm.ficha, ev && ev.ficha); pintarEquipos();
   const nv = FICHAS.find(x => x.ficha && x.ficha.molde === 'niveles' && x.estado === 'activa'); NIVELES = nv ? nv.ficha : null; pintarNivel();
+  CATALOGO = new Map(); PIEZAS_MALAS = [];
+  for (const x of FICHAS) if (x.estado === 'activa' && x.ficha.molde === 'aspectos') for (const pz of x.ficha.piezas) { const e = validarPieza(pz); if (e.length) PIEZAS_MALAS.push({ id: pz && pz.id, nombre: pz && pz.nombre, motivo: e.join(', ') }); else CATALOGO.set(pz.id, pz); }
+  TEMPORADA = new Set(ev && ev.ficha.aspectos || []);
+  if (campus && campus.vestir) campus.vestir({ catalogo: CATALOGO, yo: mem.aspecto, gente: g => g.aspecto });
 }
+let TEMPORADA = new Set();
+// ¿Puede llevar esta pieza? Devuelve null si sí, o el texto de cómo se consigue
+function faltaPara(pz) {
+  const g = pz.gana || {};
+  if (g.tipo === 'libre' || mem.tengo[pz.id]) return null;
+  if (g.tipo === 'nivel') return nivelDe(mem.apuntes) >= g.nivel ? null : `Desde el nivel ${g.nivel}`;
+  if (g.tipo === 'puntos') return `Cuesta ${g.puntos} apuntes`;
+  if (g.tipo === 'temporada') return TEMPORADA.has(pz.id) ? null : (g.texto || 'De temporada');
+  if (g.tipo === 'egresado') return g.texto || 'Solo egresados';
+  if (g.tipo === 'rama') return `${g.rama}: ${g.texto} (en debate)`;
+  return 'No disponible';
+}
+const libres = () => mem.apuntes - mem.gastado;
+// ---- Tu aspecto: el probador ----
+const TONOS_ROPA = ['#ff8a6b', '#f4d8a5', '#a9c78a', '#b8d9ce', '#b9cde0', '#c8b3df', '#f2a7a3', '#24213a'], TONOS_PELO = ['#2b2622', '#4a3426', '#8a5a36', '#c99a5b', '#e8d5a8', '#6b6b6b', '#c8553d', '#5b7fbf'], TONOS_ACENTO = ['#5b7fbf', '#d8584e', '#f6d36b', '#7a4a8c', '#a9c78a', '#2f7d5b', '#ff8a6b', '#fbf8f2'];
+const NOMBRE_HUECO = { pelo: 'Pelo', cabeza: 'Cabeza', cara: 'Cara', cuello: 'Cuello', espalda: 'Espalda', rama: 'Tu rama de la lingüística' };
+function abrirProbador() {
+  const tranquilo = document.body.classList.contains('tranquilo');
+  const tonos = (clave, lista) => `<div class="tonos">` + lista.map(c => `<button data-k="${clave}" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${mem.aspecto[clave] === c}"></button>`).join('') + `</div>`;
+  const piezas = h => { const l = [...CATALOGO.values()].filter(p => p.hueco === h); if (!l.length) return '';
+    const vis = tranquilo ? l.filter(p => !faltaPara(p)) : l;
+    return `<h4>${NOMBRE_HUECO[h]}</h4><div class="piezas">` + (h === 'pelo' ? '' : `<button data-h="${h}" data-p="" aria-pressed="${!mem.aspecto[h]}">Nada</button>`) + vis.map(p => { const f = faltaPara(p);
+      return `<button data-h="${h}" data-p="${p.id}" ${f ? 'class="cerrada"' : ''} aria-pressed="${mem.aspecto[h] === p.id}">${f ? '🔒 ' : ''}${p.nombre}${f ? `<small>${f}</small>` : ''}</button>`; }).join('') + `</div>`; };
+  abrir(`<h2 id="pTitulo">Tu aspecto</h2><p class="sub">${tranquilo ? 'Modo tranquilo: solo colores y lo que ya tienes.' : 'Lo básico es libre. Lo demás se gana: con el nivel, con apuntes o con lingüística. Te quedan <b id="pLibres">' + libres() + '</b> apuntes para gastar (el nivel no baja al gastar).'}</p>
+    <div class="probador"><canvas id="pEsc" aria-hidden="true"></canvas><div>
+    <h4>Ropa</h4>${tonos('ropa', TONOS_ROPA)}<h4>Piel</h4>${tonos('piel', PIELES)}<h4>Color de pelo</h4>${tonos('colorPelo', TONOS_PELO)}<h4>Color de los complementos</h4>${tonos('acento', TONOS_ACENTO)}
+    ${HUECOS_ASPECTO.map(piezas).join('')}
+    <p class="visto" id="pAviso" aria-live="polite"></p>
+    ${PIEZAS_MALAS.length ? `<p class="malas">Piezas ignoradas por estar mal hechas: ${PIEZAS_MALAS.map(m => `«${m.nombre || m.id}» (${m.motivo})`).join('; ')}.</p>` : ''}</div></div>`, c => {
+    const es = escena(c.querySelector('#pEsc')); es.poner([mem.aspecto], CATALOGO); es.girar(.6);
+    const repintar = () => { es.poner([mem.aspecto], CATALOGO); es.girar(.6); guardar(); campus && campus.vestir && campus.vestir({ yo: mem.aspecto }); };
+    c.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { mem.aspecto[b.dataset.k] = b.dataset.c; c.querySelectorAll(`[data-k=${b.dataset.k}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); repintar(); });
+    c.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const h = b.dataset.h, id = b.dataset.p, pz = CATALOGO.get(id), av = c.querySelector('#pAviso');
+      if (pz) { const f = faltaPara(pz);
+        if (f && pz.gana.tipo === 'puntos') { if (libres() < pz.gana.puntos) { av.textContent = `Te faltan ${pz.gana.puntos - libres()} apuntes para «${pz.nombre}».`; return; } mem.gastado += pz.gana.puntos; mem.tengo[pz.id] = true; b.classList.remove('cerrada'); b.textContent = pz.nombre; const pl = c.querySelector('#pLibres'); if (pl) pl.textContent = libres(); av.textContent = `Conseguido: ${pz.nombre} (−${pz.gana.puntos} apuntes). Es tuyo para siempre.`; }
+        else if (f) { av.textContent = `«${pz.nombre}»: ${f}.`; return; } }
+      mem.aspecto[h] = id || null; c.querySelectorAll(`[data-h=${h}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); repintar(); });
+  });
+}
+$('#bAspecto').onclick = abrirProbador;
 
 // ---- Tema del mes: igual para todos; cerrarlo da un regalo (los regalos se ganan con lingüística) ----
 mem.temas = mem.temas || {}; mem.regalos = mem.regalos ?? 0; mem.regalosEnviados = mem.regalosEnviados || 0;
@@ -779,8 +841,8 @@ actualizarRegalo();
 $('#fReg').onclick = () => {
   const m = $('#fMsg').value.trim(); if (!m) { $('#fMsg').placeholder = 'Un regalo siempre lleva un mensaje…'; return $('#fMsg').focus(); }
   if (mem.regalosEnviados >= 3) return discreto('Ya has enviado los 3 regalos de este cuatrimestre.');
-  mem.regalos--; mem.regalosEnviados++; guardar(); $('#fMsg').value = ''; $('#fReg').textContent = '🎁 Enviado'; actualizarRegalo();
-  setTimeout(() => { $('#fReg').textContent = '🎁 Regalar'; cerrarFicha(); }, 1000);
+  mem.regalos--; mem.regalosEnviados++; guardar(); $('#fMsg').value = ''; escFicha && escFicha.regalo(); $('#fReg').textContent = '🎁 Enviado'; actualizarRegalo();
+  setTimeout(() => { $('#fReg').textContent = '🎁 Regalar'; cerrarFicha(); }, 2600);
 };
 
 // ---- Nivel personal: sale solo de lo que haces tú; los niveles son una ficha que crece ----
@@ -942,10 +1004,10 @@ $('#bPiezas').onclick = () => { piezasAntes(); const c = $('#cuerpo'), d = docum
 const VISTA_ALUMNO = /alumno/.test(location.search + location.hash);
 if (VISTA_ALUMNO) { const p = $('#bPiezas'); p && p.remove(); }
 if (!VISTA_ALUMNO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
-  avisoVersion('2026-11-28-1315'); window.__versionBoceto = '2026-11-28-1315';
+  avisoVersion('2026-11-28-1700'); window.__versionBoceto = '2026-11-28-1700';
   const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
   const ir = id => () => { const c = window.__campus || campus; c && c.teletransportar(id); };
-  montarGuia({ version: '2026-11-28-1315', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
+  montarGuia({ version: '2026-11-28-1700', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
     { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. Pulsa «Ir» o «Ahora no».' },
     { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
     { t: 'Tema del mes', d: 'En «Tu día», toca «Tema del mes». Responde las 4 y ganas un regalo.', acc: [['Abrir Tu día', abrirDia]] },
@@ -958,6 +1020,8 @@ if (!VISTA_ALUMNO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
     { t: 'Navidad y Carnaval sin programar', d: 'En «Cómo está hecho», pulsa «10 feb 2027»: el campus cambia a Carnaval. Las dos fichas rojas están rotas a propósito.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
     { t: '¿Sobrecarga?', d: 'En «Cómo está hecho», pulsa «+300» y mira el medidor de arriba en tu móvil. Por debajo de 40 ms va fluido.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
     { t: 'Modo tranquilo', d: 'En la Lista, actívalo: el campus queda como paisaje, sin juego. Vuelve a desactivarlo después.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Tu aspecto', d: 'Toca tu muñeco (o 🧍 arriba, en el ordenador). Lo básico es libre; lo demás se gana con el nivel, con apuntes o con lingüística. Prueba a conseguir las gafas con apuntes. La «capa gigante» está mal a propósito y se ignora.', acc: [['Abrir Tu aspecto', () => $('#bAspecto').click()]] },
+    { t: 'Encontrarse con alguien', d: 'Abre la ficha de alguien (Lista → Gente, o tócale en el campus): salís los dos en grande, con vuestro aspecto. Si lleva una pieza de rama (auriculares, diccionario…), te dice qué lingüística hace. Saluda y mira.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
     { t: 'Egresados como mentores', d: 'En la Lista, «Gente»: Gerundio Ágil y Elipsis Breve son egresados mentores.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
     { t: 'Retos ocultos', d: 'Choca con la torre del reloj (campana), métete en el mar (chapuzón), busca libretas que brillan en el suelo, saluda a alguien…' },
     { t: 'El tiempo de la red', d: 'En el mapa 🗺️ hay botones para probar sol, nubes, lluvia y tormenta (el tiempo es el estado de la comunidad).', acc: [['Abrir el mapa', () => $('#bMapa').click()]] },

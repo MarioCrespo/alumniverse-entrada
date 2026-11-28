@@ -1,0 +1,48 @@
+{ "molde": "aspectos", "version_molde": 1, "id": "aspectos-base",
+  "nota": "Catálogo de piezas para el aspecto. Cada pieza son formas simples (bola, caja, cil, cono, aro) con posición, tamaño y color. Añadir una pieza = añadir un bloque aquí; si una pieza está mal, se ignora y el resto funciona. La figura mide unos 1,3: la cabeza está en y=1, radio 0,25.",
+  "piezas": [
+    { "id": "corto", "nombre": "Pelo corto", "hueco": "pelo", "gana": { "tipo": "libre" },
+      "formas": [ { "f": "bola", "p": [0, 1.07, -0.03], "s": [0.27, 0.2, 0.27], "c": "pelo" } ] },
+    { "id": "moño", "nombre": "Moño", "hueco": "pelo", "gana": { "tipo": "libre" },
+      "formas": [ { "f": "bola", "p": [0, 1.07, -0.03], "s": [0.27, 0.2, 0.27], "c": "pelo" }, { "f": "bola", "p": [0, 1.29, -0.1], "s": [0.11], "c": "pelo" } ] },
+    { "id": "largo", "nombre": "Pelo largo", "hueco": "pelo", "gana": { "tipo": "libre" },
+      "formas": [ { "f": "bola", "p": [0, 1.07, -0.03], "s": [0.27, 0.2, 0.27], "c": "pelo" }, { "f": "caja", "p": [0, 0.86, -0.13], "s": [0.46, 0.42, 0.14], "c": "pelo" } ] },
+    { "id": "rizado", "nombre": "Rizos", "hueco": "pelo", "gana": { "tipo": "libre" },
+      "formas": [ { "f": "bola", "p": [0, 1.17, 0], "s": [0.14], "c": "pelo" }, { "f": "bola", "p": [-0.17, 1.1, -0.02], "s": [0.13], "c": "pelo" }, { "f": "bola", "p": [0.17, 1.1, -0.02], "s": [0.13], "c": "pelo" }, { "f": "bola", "p": [0, 1.12, -0.17], "s": [0.14], "c": "pelo" }, { "f": "bola", "p": [-0.12, 1.17, 0.1], "s": [0.1], "c": "pelo" }, { "f": "bola", "p": [0.12, 1.17, 0.1], "s": [0.1], "c": "pelo" } ] },
+    { "id": "rapado", "nombre": "Rapado", "hueco": "pelo", "gana": { "tipo": "libre" },
+      "formas": [ { "f": "bola", "p": [0, 1.03, -0.02], "s": [0.256, 0.235, 0.256], "c": "pelo" } ] },
+
+    { "id": "mochila", "nombre": "Mochila", "hueco": "espalda", "gana": { "tipo": "libre" },
+      "formas": [ { "f": "caja", "p": [0, 0.5, -0.27], "s": [0.3, 0.36, 0.14], "c": "acento" } ] },
+    { "id": "bolsa-tela", "nombre": "Bolsa de tela", "hueco": "espalda", "gana": { "tipo": "puntos", "puntos": 15 },
+      "formas": [ { "f": "caja", "p": [0.29, 0.4, -0.02], "s": [0.05, 0.3, 0.26], "c": "#e9dcc0" }, { "f": "caja", "p": [0.2, 0.68, -0.02], "s": [0.03, 0.32, 0.03], "c": "#e9dcc0", "r": [0, 0, 0.6] } ] },
+
+    { "id": "bufanda", "nombre": "Bufanda", "hueco": "cuello", "gana": { "tipo": "nivel", "nivel": 3 },
+      "formas": [ { "f": "aro", "p": [0, 0.78, 0], "s": [0.19, 0.065], "c": "acento", "r": [1.5708, 0, 0] }, { "f": "caja", "p": [0.1, 0.6, 0.2], "s": [0.09, 0.24, 0.05], "c": "acento" } ] },
+
+    { "id": "gafas", "nombre": "Gafas redondas", "hueco": "cara", "gana": { "tipo": "puntos", "puntos": 20 },
+      "formas": [ { "f": "aro", "p": [-0.09, 1.02, 0.235], "s": [0.065, 0.013], "c": "oscuro" }, { "f": "aro", "p": [0.09, 1.02, 0.235], "s": [0.065, 0.013], "c": "oscuro" }, { "f": "caja", "p": [0, 1.03, 0.24], "s": [0.06, 0.014, 0.014], "c": "oscuro" } ] },
+    { "id": "gafas-sol", "nombre": "Gafas de sol", "hueco": "cara", "gana": { "tipo": "puntos", "puntos": 25 },
+      "formas": [ { "f": "caja", "p": [-0.09, 1.02, 0.235], "s": [0.12, 0.07, 0.02], "c": "oscuro" }, { "f": "caja", "p": [0.09, 1.02, 0.235], "s": [0.12, 0.07, 0.02], "c": "oscuro" }, { "f": "caja", "p": [0, 1.04, 0.24], "s": [0.07, 0.015, 0.015], "c": "oscuro" } ] },
+
+    { "id": "gorro", "nombre": "Gorro de lana", "hueco": "cabeza", "gana": { "tipo": "nivel", "nivel": 6 },
+      "formas": [ { "f": "cil", "p": [0, 1.17, 0], "s": [0.22, 0.265, 0.18], "c": "acento" }, { "f": "cil", "p": [0, 1.1, 0], "s": [0.27, 0.27, 0.06], "c": "claro" }, { "f": "bola", "p": [0, 1.31, 0], "s": [0.075], "c": "claro" } ] },
+    { "id": "boina", "nombre": "Boina", "hueco": "cabeza", "gana": { "tipo": "puntos", "puntos": 30 },
+      "formas": [ { "f": "cil", "p": [0.03, 1.2, 0], "s": [0.28, 0.28, 0.06], "c": "oscuro", "r": [0, 0, 0.18] }, { "f": "bola", "p": [0.05, 1.24, 0], "s": [0.03], "c": "oscuro" } ] },
+    { "id": "gorro-navidad", "nombre": "Gorro de Navidad", "hueco": "cabeza", "gana": { "tipo": "temporada", "texto": "Solo en diciembre (lo trae la ficha de Navidad)" },
+      "formas": [ { "f": "cono", "p": [0, 1.32, -0.03], "s": [0.24, 0.36], "c": "#d8584e", "r": [-0.3, 0, 0] }, { "f": "cil", "p": [0, 1.16, 0], "s": [0.27, 0.27, 0.07], "c": "claro" }, { "f": "bola", "p": [0, 1.46, -0.1], "s": [0.06], "c": "claro" } ] },
+    { "id": "birrete", "nombre": "Birrete", "hueco": "cabeza", "gana": { "tipo": "egresado", "texto": "Solo egresados: se recibe al terminar el grado" },
+      "formas": [ { "f": "cil", "p": [0, 1.2, 0], "s": [0.22, 0.25, 0.12], "c": "oscuro" }, { "f": "caja", "p": [0, 1.27, 0], "s": [0.5, 0.03, 0.5], "c": "oscuro", "r": [0, 0.78, 0] }, { "f": "bola", "p": [0.22, 1.2, 0.08], "s": [0.04], "c": "acento" } ] },
+
+    { "id": "auriculares", "nombre": "Auriculares de fonética", "hueco": "rama", "gana": { "tipo": "rama", "rama": "Fonética", "texto": "5 retos de transcripción (AFI) resueltos" },
+      "formas": [ { "f": "caja", "p": [0, 1.27, 0], "s": [0.36, 0.04, 0.06], "c": "oscuro" }, { "f": "caja", "p": [-0.24, 1.17, 0], "s": [0.03, 0.16, 0.05], "c": "oscuro" }, { "f": "caja", "p": [0.24, 1.17, 0], "s": [0.03, 0.16, 0.05], "c": "oscuro" }, { "f": "bola", "p": [-0.26, 1.02, 0], "s": [0.06, 0.09, 0.09], "c": "acento" }, { "f": "bola", "p": [0.26, 1.02, 0], "s": [0.06, 0.09, 0.09], "c": "acento" } ] },
+    { "id": "diccionario", "nombre": "Diccionario bajo el brazo", "hueco": "rama", "gana": { "tipo": "rama", "rama": "Lexicografía", "texto": "3 entradas del Diccionario de la Facultad aprobadas" },
+      "formas": [ { "f": "caja", "p": [0.34, 0.45, 0.04], "s": [0.07, 0.27, 0.2], "c": "#7a4a8c" }, { "f": "caja", "p": [0.34, 0.45, 0.04], "s": [0.075, 0.24, 0.17], "c": "claro" } ] },
+    { "id": "grabadora", "nombre": "Grabadora de campo", "hueco": "rama", "gana": { "tipo": "rama", "rama": "Sociolingüística", "texto": "2 rótulos analizados y aprobados" },
+      "formas": [ { "f": "caja", "p": [-0.31, 0.32, 0.09], "s": [0.09, 0.13, 0.05], "c": "oscuro" }, { "f": "bola", "p": [-0.31, 0.42, 0.09], "s": [0.045], "c": "#9aa3ad" } ] },
+    { "id": "lapiz-rojo", "nombre": "Lápiz rojo", "hueco": "rama", "gana": { "tipo": "rama", "rama": "Lingüística aplicada", "texto": "1 texto en lenguaje claro aprobado" },
+      "formas": [ { "f": "cil", "p": [0.25, 1.08, 0.05], "s": [0.016, 0.016, 0.28], "c": "#d8584e", "r": [0, 0, 1.2] } ] },
+
+    { "id": "capa-gigante", "nombre": "Capa gigante (mal a propósito)", "hueco": "espalda", "gana": { "tipo": "puntos", "puntos": 5 },
+      "formas": [ { "f": "caja", "p": [0, 0.6, -0.4], "s": [1.4, 1.2, 0.05], "c": "#a33" } ] }
+  ] }
