@@ -1,6 +1,6 @@
 // «El campus que te lleva» (boceto 10). Three.js 0.160. Claude, 27/11/2026.
 // Un campus abierto junto al mar: un edificio por espacio, caminos desde la plaza, un guía sutil.
-import * as THREE from 'three';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 export const EDIFICIOS = [
   { id: 'patio', name: 'El patio', x: 0, z: 0, r: 7.5, tipo: 'plaza', nuevas: 2 },
