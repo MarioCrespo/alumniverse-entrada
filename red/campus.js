@@ -305,6 +305,7 @@ export function crearCampus(host, o = {}) {
       for (const n of nubes) { n.position.x += dt * 1.6; if (n.position.x > 80) n.position.x = -80; }
       scene.children.forEach(c => { if (c.userData.barca) { c.position.y = -.5 + Math.sin(t * 1.4 + c.position.x) * .12; c.rotation.z = Math.sin(t + c.position.z) * .06; } });
       if (lluvia.visible) { lluvia.position.set(mira.x, 0, mira.z); const a = gg.attributes.position.array, v = lluvia.userData.v * dt; for (let i = 0; i < NG; i++) { a[i * 6 + 1] -= v; a[i * 6 + 4] -= v; if (a[i * 6 + 4] < 0) { a[i * 6 + 1] += 30; a[i * 6 + 4] += 30; } } gg.attributes.position.needsUpdate = true; }
+      if (copos.visible) { copos.position.set(mira.x, 0, mira.z); const a = gc.attributes.position.array; for (let i = 0; i < NC; i++) { a[i * 3 + 1] -= dt * (1.2 + (i % 5) * .25); a[i * 3] += Math.sin(t + i) * dt * .3; if (a[i * 3 + 1] < 0) a[i * 3 + 1] += 26; } gc.attributes.position.needsUpdate = true; }
       if (clima === 'tormenta') { relampago -= dt; if (relampago < -5 - Math.random() * 6) relampago = .16; hemi.intensity = relampago > 0 ? 3 : TIEMPOS.tormenta.hemi; }
       // Gaviota guía: vuela desde ti hasta el edificio y da vueltas sobre él
       if (guia.visible && objetivo) {
@@ -320,9 +321,45 @@ export function crearCampus(host, o = {}) {
     if (!congelado || !yaQuieto) { renderer.render(scene, camera); yaQuieto = congelado; }
     o.onFrame && o.onFrame();
   }
+
+  // ---- Piezas de catálogo: los cartuchos (eventos, reflejos) solo dicen QUÉ pieza y DÓNDE; el motor sabe pintarlas ----
+  const brillo = c => { const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .9, flatShading: true }); return m; };
+  const PIEZAS = {
+    abeto: g => { cyl(g, 0, .5, 0, .2, .26, 1, '#8a6a4a', 6); cono(g, 0, 1.7, 0, 1.35, 1.8, '#3f7d5a', 7); cono(g, 0, 2.8, 0, 1, 1.5, '#4c8b63', 7); cono(g, 0, 3.7, 0, .6, 1.1, '#5c9c73', 7); const e = new THREE.Mesh(new THREE.OctahedronGeometry(.28, 0), brillo('#f6d36b')); e.position.y = 4.45; g.add(e); ['#e05a4f', '#f6d36b', '#7fb4e0', '#ffffff'].forEach((c, i) => { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.13, 0), brillo(c)); const a = i * 1.7; b.position.set(Math.cos(a) * 1.05, 1.4 + i * .55, Math.sin(a) * 1.05); g.add(b); }); },
+    regalo: (g, e, it) => { const c = it.color || '#d9534f'; box(g, 0, .3, 0, .6, .6, .6, c); box(g, 0, .3, 0, .64, .64, .14, '#f6d36b'); box(g, 0, .3, 0, .14, .64, .64, '#f6d36b'); },
+    luces: (g, e) => { const r = (e ? e.r : 4) + .4, n = 22; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = new THREE.Mesh(new THREE.IcosahedronGeometry(.12, 0), brillo(['#f6d36b', '#e05a4f', '#7fd0a0', '#7fb4e0'][i % 4])); b.position.set(Math.cos(a) * r, 2.4 + Math.sin(i * 1.3) * .12, Math.sin(a) * r); g.add(b); } },
+    farolillos: (g, e) => { const r = (e ? e.r : 4) + .6, n = 10; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = new THREE.Mesh(new THREE.IcosahedronGeometry(.3, 0), brillo(['#e05a4f', '#f6d36b', '#c8b3df', '#7fd0a0', '#ff8a6b'][i % 5])); b.position.set(Math.cos(a) * r, 2.8, Math.sin(a) * r); g.add(b); } },
+    banderines: (g, e) => { const r = (e ? e.r : 4) + .5, n = 26; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, m = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 3), mat(['#e05a4f', '#f6d36b', '#7fb4e0', '#a9c78a', '#c8b3df'][i % 5])); m.position.set(Math.cos(a) * r, 3, Math.sin(a) * r); m.rotation.x = Math.PI; g.add(m); } },
+    antifaz: g => { cyl(g, 0, 1.1, 0, .06, .06, 2.2, '#ffffff', 5); box(g, 0, 2.3, 0, 1.3, .5, .12, '#c8326b'); box(g, -.32, 2.3, .07, .3, .2, .02, '#24213a'); box(g, .32, 2.3, .07, .3, .2, .02, '#24213a'); },
+  };
+  let deco = null;
+  function limpiar(gr) { if (!gr) return; scene.remove(gr); gr.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  function decorar(items) {
+    limpiar(deco); deco = new THREE.Group(); let hechas = 0;
+    for (const it of items || []) {
+      const f = PIEZAS[it.pieza]; if (!f) continue; // pieza desconocida: se ignora, no rompe
+      const e = EDIFICIOS.find(b => b.id === it.en), g = new THREE.Group();
+      g.position.set((e && it.pieza !== 'luces' && it.pieza !== 'farolillos' && it.pieza !== 'banderines' ? e.x + (it.dx ?? e.r + 1.5) : (e ? e.x : 0) + (it.dx || 0)), 0, (e ? e.z : 0) + (it.dz || 0));
+      f(g, e, it); deco.add(g); hechas++;
+    }
+    scene.add(deco); renderer.shadowMap.needsUpdate = true; yaQuieto = false; return hechas;
+  }
+  // Reflejos: cada lectura publicada es un libro en la puerta de la biblioteca (se lee de la red, no se copia)
+  let estante = null;
+  function reflejar(libros) {
+    limpiar(estante); estante = new THREE.Group(); const b = EDIFICIOS.find(x => x.id === 'biblio');
+    estante.position.set(b.x + b.r + 1.2, 0, b.z + 2.2); box(estante, 0, .45, 0, .5, .9, 2.6, '#a78057');
+    (libros || []).slice(0, 12).forEach((l, i) => { const m = box(estante, 0, .98 + Math.floor(i / 6) * .0, -1.05 + (i % 6) * .42, .38, .5 + (i % 3) * .08, .3, l.color || '#7fb4e0'); if (Math.floor(i / 6)) m.position.set(-.05, 1.5, -1.05 + (i % 6) * .42); if (l.nuevo) { m.material = brillo(l.color || '#7fb4e0'); m.material.emissiveIntensity = .5; } });
+    scene.add(estante); renderer.shadowMap.needsUpdate = true; yaQuieto = false;
+  }
+  // Nieve: copos suaves, solo si el evento la pide
+  const NC = 700, gc = new THREE.BufferGeometry(), cp = new Float32Array(NC * 3);
+  for (let i = 0; i < NC; i++) cp.set([Math.random() * 70 - 35, Math.random() * 26, Math.random() * 70 - 35], i * 3);
+  gc.setAttribute('position', new THREE.BufferAttribute(cp, 3));
+  const copos = new THREE.Points(gc, new THREE.PointsMaterial({ color: '#ffffff', size: .22, transparent: true, opacity: .9, depthWrite: false })); copos.visible = false; copos.frustumCulled = false; scene.add(copos);
   let yaQuieto = false;
   bucle();
   document.addEventListener('visibilitychange', () => { parado = document.hidden; if (!parado) { prev = reloj.getElapsedTime(); bucle(); } });
   const pantallaPersona = g => { const p = paseantes.find(x => x.userData.g === g); return p ? pantalla(p.position, 3.2) : null; };
-  return { pantallaPersona, calidad: () => calidad, ir, teletransportar, señalar, posEdificio, pantallaYo: () => pantalla(yo.position, 2.6), tiempo, congelar: s => { congelado = s; if (!s) yaQuieto = false; teclas.clear(); dedo = null; }, objetivo: () => objetivo && objetivo.e, cerca: () => cercaDe };
+  return { pantallaPersona, calidad: () => calidad, ir, teletransportar, señalar, posEdificio, pantallaYo: () => pantalla(yo.position, 2.6), tiempo, congelar: s => { congelado = s; if (!s) yaQuieto = false; teclas.clear(); dedo = null; }, objetivo: () => objetivo && objetivo.e, cerca: () => cercaDe, decorar, reflejar, nieve: v => { copos.visible = !!v; yaQuieto = false; }, piezas: () => Object.keys(PIEZAS) };
 }
