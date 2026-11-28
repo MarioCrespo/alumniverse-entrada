@@ -1004,28 +1004,34 @@ $('#bPiezas').onclick = () => { piezasAntes(); const c = $('#cuerpo'), d = docum
 const VISTA_ALUMNO = /alumno/.test(location.search + location.hash);
 if (VISTA_ALUMNO) { const p = $('#bPiezas'); p && p.remove(); }
 if (!VISTA_ALUMNO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
-  avisoVersion('2026-11-28-1700'); window.__versionBoceto = '2026-11-28-1700';
+  avisoVersion('2026-11-28-1745'); window.__versionBoceto = '2026-11-28-1745';
   const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
   const ir = id => () => { const c = window.__campus || campus; c && c.teletransportar(id); };
-  montarGuia({ version: '2026-11-28-1700', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
+  montarGuia({ version: '2026-11-28-1745', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
     { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. Pulsa «Ir» o «Ahora no».' },
-    { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
-    { t: 'Tema del mes', d: 'En «Tu día», toca «Tema del mes». Responde las 4 y ganas un regalo.', acc: [['Abrir Tu día', abrirDia]] },
-    { t: 'Regalar', d: 'Con el regalo ganado, abre la ficha de alguien (en la Lista, «Gente») y pulsa 🎁 Regalar. Pide un mensaje.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
-    { t: 'Tu nivel', d: 'En «Tu día», toca «Nv»: qué te falta y qué se abre después.', acc: [['Abrir Tu día', abrirDia]] },
+    { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar: es el inicio de siempre, para quien no quiere jugar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Avisos', d: 'La campana 🔔 enseña solo lo importante (como mucho uno a la vez): te han respondido, hay algo nuevo en tu espacio.', acc: [['Abrir los avisos', () => $('#bAvisos').click()]] },
+    { t: 'Tu día: las tarjetas', d: 'En «Tu día» hay tarjetas que cambian: 💡 ¿Sabías que…? (un dato con su fuente), 💭 Cuéntanos (una pregunta a la comunidad), 🔤 la palabra del día y ⚡ el reto relámpago (3 preguntas que dan apuntes). Prueba las cuatro.', acc: [['Abrir Tu día', abrirDia]] },
+    { t: 'Tema del mes', d: 'En «Tu día», toca «Tema del mes». Es igual para todo el mundo. Responde las 4 y ganas un regalo.', acc: [['Abrir Tu día', abrirDia]] },
+    { t: 'Apuntes y nivel', d: '🎒 son tus apuntes (los puntos). Toca «Nv» en «Tu día»: qué te falta para el siguiente nivel y qué se abre después. Gastar apuntes no baja el nivel.', acc: [['Abrir Tu día', abrirDia]] },
     { t: 'Compartir una lectura', d: 'Compartir → Una lectura. A los 6 s se «aprueba» y aparece un libro amarillo en la biblioteca.', acc: [['Compartir', () => $('#bCompartir').click()], ['Ir a la biblioteca', ir('biblio')]] },
     { t: 'Poner una placa', d: 'Compartir → Una experiencia. Elige el espacio, escribe y mira el mapa de huecos. A los 5 s aparece.', acc: [['Compartir', () => $('#bCompartir').click()]] },
     { t: 'Leer una placa', d: 'Hay tres de ejemplo (tablillas de madera). Ve a la cafetería y toca la tablilla.', acc: [['Ir a la cafetería', ir('cafe')], ['Ir a la biblioteca', ir('biblio')]] },
-    { t: 'El equipo cuenta personas', d: 'Panel de la izquierda: «7/15» son los que han participado; la rayita es la meta. Nadie puede hacerlo solo.' },
-    { t: 'Navidad y Carnaval sin programar', d: 'En «Cómo está hecho», pulsa «10 feb 2027»: el campus cambia a Carnaval. Las dos fichas rojas están rotas a propósito.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
-    { t: '¿Sobrecarga?', d: 'En «Cómo está hecho», pulsa «+300» y mira el medidor de arriba en tu móvil. Por debajo de 40 ms va fluido.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
-    { t: 'Modo tranquilo', d: 'En la Lista, actívalo: el campus queda como paisaje, sin juego. Vuelve a desactivarlo después.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
-    { t: 'Tu aspecto', d: 'Toca tu muñeco (o 🧍 arriba, en el ordenador). Lo básico es libre; lo demás se gana con el nivel, con apuntes o con lingüística. Prueba a conseguir las gafas con apuntes. La «capa gigante» está mal a propósito y se ignora.', acc: [['Abrir Tu aspecto', () => $('#bAspecto').click()]] },
-    { t: 'Encontrarse con alguien', d: 'Abre la ficha de alguien (Lista → Gente, o tócale en el campus): salís los dos en grande, con vuestro aspecto. Si lleva una pieza de rama (auriculares, diccionario…), te dice qué lingüística hace. Saluda y mira.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
-    { t: 'Egresados como mentores', d: 'En la Lista, «Gente»: Gerundio Ágil y Elipsis Breve son egresados mentores.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
-    { t: 'Retos ocultos', d: 'Choca con la torre del reloj (campana), métete en el mar (chapuzón), busca libretas que brillan en el suelo, saluda a alguien…' },
+    { t: 'Tu aspecto', nuevo: true, d: 'Toca tu muñeco (o 🧍 arriba, en el ordenador). Colores libres; las piezas se ganan: bufanda en el nivel 3, gorro en el 6, gafas y boina con apuntes (prueba a conseguir las gafas), gorro de Navidad solo en diciembre, birrete solo egresados. Las piezas de «tu rama» (auriculares, diccionario…) están en debate. La «capa gigante» está mal a propósito y se ignora.', acc: [['Abrir Tu aspecto', () => $('#bAspecto').click()]] },
+    { t: 'Encontrarse con alguien', nuevo: true, d: 'Toca a alguien con aro de color en el campus (o Lista → Gente): salís los dos en grande, con vuestro aspecto. Si lleva una pieza de rama, la ficha dice qué lingüística hace. Prueba 👋 Saludar (os saludáis los dos) y Mandar un mensaje.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Regalar', d: 'Con el regalo del tema del mes, abre la ficha de alguien y pulsa 🎁 Regalar. Pide un mensaje y se ve el regalo entre los dos.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Egresados como mentores', d: 'En la Lista, «Gente»: Gerundio Ágil y Elipsis Breve son egresados mentores (llevan birrete).', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'El equipo cuenta personas', d: 'Panel de la izquierda (en el móvil, dentro de «Tu día»): «7/15» son los que han participado; la rayita es la meta. Cada persona cuenta como mucho 3 veces: nadie puede hacerlo solo.' },
+    { t: 'Retos ocultos', d: 'No se anuncian; se descubren. Choca con la torre del reloj (campana), métete en el mar (chapuzón), busca 3 libretas que brillan en el suelo, saluda a alguien, entra en todos los edificios, o entra antes de las 9 de la mañana. En «Retos ocultos» cada casilla da una pista.' },
     { t: 'El tiempo de la red', d: 'En el mapa 🗺️ hay botones para probar sol, nubes, lluvia y tormenta (el tiempo es el estado de la comunidad).', acc: [['Abrir el mapa', () => $('#bMapa').click()]] },
+    { t: 'Sonido', d: 'El altavoz 🔇 activa el sonido (campana y chapuzón). Empieza apagado.' },
+    { t: 'Modo tranquilo', d: 'En la Lista, actívalo: el campus queda como paisaje, sin retos, puntos ni tienda. Vuelve a desactivarlo después.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Navidad y Carnaval sin programar', d: 'En «Cómo está hecho», pulsa «10 feb 2027»: el campus cambia a Carnaval (y el gorro de Navidad deja de estar disponible). Las dos fichas rojas están rotas a propósito.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
+    { t: '¿Sobrecarga?', d: 'En «Cómo está hecho», pulsa «+300» y mira el medidor de arriba en tu móvil. Por debajo de 40 ms va fluido.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
     { t: 'En el móvil', d: 'Botón «Tu día» abajo: desliza de lado para pasar Tu día · Equipo · Gente · Espacios, y hacia arriba entre tarjetas.' },
+    { t: 'Así lo ve un alumno', d: 'Abre la vista de alumno: sin esta guía, sin notas y sin «Cómo está hecho». Así se descubre el mundo.', acc: [['Vista de alumno', () => open('actual.html#alumno', '_blank')]] },
+    { t: 'Apuntar lo que veas', d: '📝 Apuntar (arriba a la izquierda): escribe o dicta lo que ves, lo que falla o lo que se te ocurre. Le llega a Claude, que contesta debajo de tu nota; Mario decide qué se programa. No escribas nada privado.', acc: [['Abrir las notas', () => { const b = document.querySelector('.notas-btn'); b && b.click(); }]] },
+    { t: 'Versiones', d: 'Cuando hay una versión nueva sale un aviso verde para recargar. Las versiones anteriores quedan guardadas por si algo se pierde.', acc: [['Ver versiones guardadas', () => open('versiones/', '_blank')]] },
   ] });
 });
 

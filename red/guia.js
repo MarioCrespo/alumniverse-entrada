@@ -31,13 +31,13 @@ export function montarGuia({ clave, titulo, intro, pasos, borrar = [], version =
   const ol = panel.querySelector('ol');
   pasos.forEach((p, i) => {
     const li = document.createElement('li');
-    li.innerHTML = `<input type="checkbox" aria-label="Hecho: ${p.t}"><b>${i + 1}. ${p.t}</b><p>${p.d}</p>${p.acc ? '<div class="acc"></div>' : ''}`;
-    const cb = li.querySelector('input'); cb.checked = !!hechos[i]; li.classList.toggle('hecho', cb.checked);
-    cb.onchange = () => { hechos[i] = cb.checked; li.classList.toggle('hecho', cb.checked); guardar(); cuenta(); };
+    li.innerHTML = `<input type="checkbox" aria-label="Hecho: ${p.t}"><b>${i + 1}. ${p.t}${p.nuevo ? ' <em style="font-style:normal;font-size:11px;background:#ff8a6b;color:#24213a;border-radius:999px;padding:1px 7px;margin-left:4px">nuevo</em>' : ''}</b><p>${p.d}</p>${p.acc ? '<div class="acc"></div>' : ''}`;
+    const cb = li.querySelector('input'); cb.checked = !!hechos[p.t]; li.classList.toggle('hecho', cb.checked);
+    cb.onchange = () => { hechos[p.t] = cb.checked; li.classList.toggle('hecho', cb.checked); guardar(); cuenta(); };
     (p.acc || []).forEach(([txt, f]) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => { if (matchMedia('(max-width:760px)').matches) cerrar(); try { f(); } catch (e) { console.warn(e); } }; li.querySelector('.acc').appendChild(b); });
     ol.appendChild(li);
   });
-  const cuenta = () => { const n = pasos.filter((_, i) => hechos[i]).length; panel.querySelector('#guiaCuenta').textContent = `${n} de ${pasos.length} probados`; btn.innerHTML = `🧭 Guía de prueba <b>${n}/${pasos.length}</b>`; };
+  const cuenta = () => { const n = pasos.filter(p => hechos[p.t]).length; panel.querySelector('#guiaCuenta').textContent = `${n} de ${pasos.length} probados`; btn.innerHTML = `🧭 Guía de prueba <b>${n}/${pasos.length}</b>`; };
   const abrir = () => { panel.classList.add('ver'); document.body.classList.add('guia-abierta'); btn.style.display = 'none'; };
   const cerrar = () => { panel.classList.remove('ver'); document.body.classList.remove('guia-abierta'); btn.style.display = ''; };
   btn.onclick = abrir; panel.querySelector('.x').onclick = cerrar;
