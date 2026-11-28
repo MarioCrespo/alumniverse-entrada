@@ -1,6 +1,6 @@
 // Guía de prueba de los bocetos: solo para Mario y las colaboradoras.
 // El alumnado no la tendrá: el mundo se descubre poco a poco.
-export function montarGuia({ clave, titulo, intro, pasos, borrar = [] }) {
+export function montarGuia({ clave, titulo, intro, pasos, borrar = [], version = '' }) {
   const css = document.createElement('style');
   css.textContent = `
   .guia-btn{position:fixed;left:16px;bottom:58px;z-index:40;border:0;border-radius:999px;padding:9px 15px;font:700 13.5px Inter,system-ui;cursor:pointer;background:#24213a;color:#fff;box-shadow:0 6px 18px rgba(36,33,58,.25)}
@@ -26,7 +26,7 @@ export function montarGuia({ clave, titulo, intro, pasos, borrar = [] }) {
   const guardar = () => { try { localStorage.setItem(clave, JSON.stringify(hechos)); } catch {} };
   const btn = document.createElement('button'); btn.className = 'guia-btn'; btn.setAttribute('aria-controls', 'guia');
   const panel = document.createElement('aside'); panel.className = 'guia'; panel.id = 'guia'; panel.setAttribute('aria-label', titulo);
-  panel.innerHTML = `<header><b>🧭 ${titulo}</b><p>${intro}</p><button class="x" aria-label="Cerrar la guía">✕</button></header><ol></ol><footer><span id="guiaCuenta"></span><button id="guiaReset">Empezar de cero</button></footer>`;
+  panel.innerHTML = `<header><b>🧭 ${titulo}</b><p>${intro}</p><button class="x" aria-label="Cerrar la guía">✕</button></header><ol></ol><footer><span><span id="guiaCuenta"></span>${version ? ' · versión ' + version : ''}</span><button id="guiaReset">Empezar de cero</button></footer>`;
   document.body.append(btn, panel);
   const ol = panel.querySelector('ol');
   pasos.forEach((p, i) => {
