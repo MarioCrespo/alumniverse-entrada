@@ -942,10 +942,10 @@ $('#bPiezas').onclick = () => { piezasAntes(); const c = $('#cuerpo'), d = docum
 const VISTA_ALUMNO = /alumno/.test(location.search + location.hash);
 if (VISTA_ALUMNO) { const p = $('#bPiezas'); p && p.remove(); }
 if (!VISTA_ALUMNO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
-  avisoVersion('2026-11-28-1208'); window.__versionBoceto = '2026-11-28-1208';
+  avisoVersion('2026-11-28-1253'); window.__versionBoceto = '2026-11-28-1253';
   const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
   const ir = id => () => { const c = window.__campus || campus; c && c.teletransportar(id); };
-  montarGuia({ version: '2026-11-28-1208', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
+  montarGuia({ version: '2026-11-28-1253', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
     { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. Pulsa «Ir» o «Ahora no».' },
     { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
     { t: 'Tema del mes', d: 'En «Tu día», toca «Tema del mes». Responde las 4 y ganas un regalo.', acc: [['Abrir Tu día', abrirDia]] },
@@ -993,16 +993,43 @@ if (!VISTA_ALUMNO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
   const cerrar = () => { pan.classList.remove('ver'); btn.style.display = ''; try { campus && campus.congelar && campus.congelar(false); } catch {} };
   btn.onclick = abrir; pan.querySelector('header button').onclick = cerrar;
   if (!enClaude) {
-    // En GitHub no hay almacén: las notas se guardan en este móvil y se copian para pegárselas a Claude
-    const K = 'notas-boceto'; const leer = () => { try { return JSON.parse(localStorage.getItem(K)) || []; } catch { return []; } };
-    estado.textContent = 'Se guardan en este aparato. Al volver, «Copiar todas» y pégaselas a Claude.';
-    const copiar = document.createElement('button'); copiar.className = 'suave'; copiar.textContent = 'Copiar todas'; pan.querySelector('.fila').insertBefore(copiar, pan.querySelector('.guardar'));
-    const pintarL = () => { lista.textContent = ''; leer().slice().reverse().forEach(n => { const li = document.createElement('li'); const t = document.createElement('div'); t.textContent = n.texto; const m = document.createElement('small'); m.textContent = new Date(n.cuando).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (n.donde ? ' · ' + n.donde : ''); li.append(t, m); lista.appendChild(li); }); btn.textContent = '📝 Apuntar' + (leer().length ? ' · ' + leer().length : ''); };
-    pan.querySelector('.guardar').onclick = () => { const texto = ta.value.trim(); if (!texto) return ta.focus(); let donde = ''; try { const c = campus && campus.cerca && campus.cerca(); donde = c ? (c.name || c.id || String(c)) : ''; } catch {}
-      const v = leer(); v.push({ texto: texto.slice(0, 2000), cuando: Date.now(), donde }); try { localStorage.setItem(K, JSON.stringify(v)); estado.textContent = 'Guardada ✓ Puedes seguir jugando.'; } catch { estado.textContent = 'Este navegador no deja guardar.'; } ta.value = ''; pintarL(); };
-    copiar.onclick = async () => { const txt = 'Notas del boceto (versión ' + (window.__versionBoceto || '?') + '):\n' + leer().map(n => '- [' + new Date(n.cuando).toLocaleString('es-ES') + (n.donde ? ', ' + n.donde : '') + '] ' + n.texto).join('\n');
-      try { await navigator.clipboard.writeText(txt); estado.textContent = 'Copiadas ✓ Pégalas en el chat con Claude.'; } catch { ta.value = txt; ta.select(); estado.textContent = 'Selecciona el texto de la caja y cópialo.'; } };
-    pintarL(); return;
+    // En GitHub: la nota se envía a un formulario de Google (sin cuenta) y se guarda copia en este aparato.
+    // Claude lee las respuestas del formulario y contesta en respuestas.json, que se ve aquí debajo de cada nota.
+    const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdbHoA-2h3uSW0-6vcFxlFCvRm63lp632Mikk0bJ3kuys9v_g/formResponse';
+    const CAMPO = { texto: 'entry.1693684950', autor: 'entry.454665487', version: 'entry.667082900', lugar: 'entry.1593151684', id: 'entry.1878126136' };
+    const K = 'notas-boceto', KN = 'notas-boceto-nombre';
+    const leer = () => { try { return JSON.parse(localStorage.getItem(K)) || []; } catch { return []; } };
+    const guardarL = v => { try { localStorage.setItem(K, JSON.stringify(v)); } catch {} };
+    let nombre = ''; try { nombre = localStorage.getItem(KN) || ''; } catch {}
+    const nom = document.createElement('input'); nom.type = 'text'; nom.placeholder = 'Tu nombre (una sola vez)'; nom.value = nombre; nom.setAttribute('aria-label', 'Tu nombre');
+    nom.style.cssText = 'width:100%;border:1px solid rgba(36,33,58,.15);border-radius:12px;padding:8px 12px;font:inherit;background:#fff;color:#24213a';
+    nom.addEventListener('keydown', e => e.stopPropagation()); nom.onchange = () => { try { localStorage.setItem(KN, nom.value.trim()); } catch {} };
+    pan.querySelector('.escribir').insertBefore(nom, ta);
+    estado.textContent = 'Le llegan a Claude, que contesta aquí. Mario decide cuáles se programan.';
+    let resp = {};
+    const cargarResp = async () => { try { const r = await fetch('respuestas.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) resp = await r.json(); } catch {} pintarL(); };
+    const pintarL = () => { lista.textContent = ''; let nuevas = 0;
+      leer().slice().reverse().forEach(n => { const li = document.createElement('li'); const t = document.createElement('div'); t.textContent = n.texto;
+        const m = document.createElement('small'); m.textContent = new Date(n.cuando).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (n.donde ? ' · ' + n.donde : '') + (n.enviada ? ' · enviada' : ' · sin enviar (se reintenta)'); li.append(t, m);
+        const r = resp[n.id]; if (r) { const d = document.createElement('div'); d.className = 'resp'; d.textContent = 'Claude: ' + (r.respuesta || r); li.appendChild(d); if (!n.leida) nuevas++; }
+        lista.appendChild(li); });
+      btn.textContent = '📝 Apuntar' + (nuevas ? ' · ' + nuevas + ' respuesta' + (nuevas > 1 ? 's' : '') : ''); };
+    const enviar = async n => { const f = new URLSearchParams(); f.append(CAMPO.texto, n.texto); f.append(CAMPO.autor, n.autor || 'Sin nombre'); f.append(CAMPO.version, window.__versionBoceto || ''); f.append(CAMPO.lugar, n.donde || ''); f.append(CAMPO.id, n.id);
+      try { await fetch(FORM, { method: 'POST', mode: 'no-cors', body: f }); return true; } catch { return false; } };
+    const reintentar = async () => { const v = leer(); let cambio = false; for (const n of v) if (!n.enviada && await enviar(n)) { n.enviada = true; cambio = true; } if (cambio) { guardarL(v); pintarL(); } };
+    pan.querySelector('.guardar').onclick = async () => {
+      const texto = ta.value.trim(); if (!texto) return ta.focus();
+      const autor = nom.value.trim(); if (!autor) { estado.textContent = 'Escribe tu nombre arriba (solo la primera vez).'; return nom.focus(); }
+      try { localStorage.setItem(KN, autor); } catch {}
+      let donde = ''; try { const c = campus && campus.cerca && campus.cerca(); donde = c ? (c.name || c.id || String(c)) : ''; } catch {}
+      const n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), texto: texto.slice(0, 2000), autor, cuando: Date.now(), donde, enviada: false };
+      const v = leer(); v.push(n); guardarL(v); ta.value = ''; estado.textContent = 'Enviando…'; pintarL();
+      n.enviada = await enviar(n); const v2 = leer(); const k = v2.findIndex(x => x.id === n.id); if (k >= 0) { v2[k].enviada = n.enviada; guardarL(v2); }
+      estado.textContent = n.enviada ? 'Enviada ✓ (y guardada en este aparato). Puedes seguir jugando.' : 'Sin conexión: guardada aquí; se enviará sola más tarde.'; pintarL();
+    };
+    btn.addEventListener('click', () => { cargarResp(); reintentar(); const v = leer(); v.forEach(n => { if (resp[n.id]) n.leida = true; }); guardarL(v); });
+    cargarResp(); reintentar(); setInterval(cargarResp, 120000);
+    return;
   }
   const db = await window.claude.use('db');
   if (!db) { estado.textContent = 'Las notas necesitan tu sesión de claude.ai iniciada.'; pan.querySelector('.guardar').disabled = true; return; }

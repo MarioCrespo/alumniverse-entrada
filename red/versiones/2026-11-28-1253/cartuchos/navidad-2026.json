@@ -1,0 +1,10 @@
+{ "molde": "evento", "version_molde": 1, "id": "navidad-2026", "titulo": "Navidad en el campus",
+  "desde": "2026-11-27", "hasta": "2027-01-07", "nieve": true, "sello": "Navidad 2026", "tema": "tema-diciembre",
+  "decoracion": [
+    { "pieza": "abeto", "en": "patio", "dx": 3.2, "dz": 3.4 },
+    { "pieza": "regalo", "en": "patio", "dx": 4.6, "dz": 2.4 },
+    { "pieza": "regalo", "en": "patio", "dx": 2.2, "dz": 4.8, "color": "#7fb4e0" },
+    { "pieza": "luces", "en": "cafe" },
+    { "pieza": "luces", "en": "biblio" },
+    { "pieza": "luces", "en": "aula" }
+  ] }
