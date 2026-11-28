@@ -686,4 +686,22 @@ $('#avisoBreve').onclick = () => {
 };
 setTimeout(mostrarBreve, 30000);
 programarPista(5000);
+
+// ---- Guía de prueba (solo para Mario; los alumnos descubren el mundo sin guía) ----
+import('./guia.js').then(({ montarGuia }) => {
+  const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
+  const ir = id => () => campus && campus.teletransportar(id);
+  montarGuia({ clave: 'guia10', borrar: ['campus10-v1'], titulo: 'Guía de prueba · boceto 10', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco.', pasos: [
+    { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. «Ir» o «Ahora no».' },
+    { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquiera sin andar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Los vídeos del aula magna', d: 'Entra en el aula magna: los vídeos se cargan solo al abrirlos.', acc: [['Ir al aula magna', ir('aula')]] },
+    { t: 'Tu día', d: '¿Sabías que…?, Cuéntanos, la palabra del día y el reto relámpago. Se juegan sin parar el mundo.', acc: [['Abrir Tu día', abrirDia]] },
+    { t: 'Paneles del ordenador', d: 'Cada panel tiene su ✕. «Tu día» se esconde solo y vuelve al acercar el ratón al borde derecho.' },
+    { t: 'Gente', d: 'Pasa el ratón por un compañero (aro de color): ves su alias. Al tocarlo, saludas o le escribes.' },
+    { t: 'Retos ocultos', d: 'Campana de la torre, chapuzón en el mar, libretas que brillan, saludar a alguien…' },
+    { t: 'El tiempo de la red', d: 'En el mapa 🗺️, botones para sol, nubes, lluvia y tormenta.', acc: [['Abrir el mapa', () => $('#bMapa').click()]] },
+    { t: 'Mensajes breves', d: 'De vez en cuando sale arriba un mensaje corto que se va solo.' },
+    { t: 'En el móvil', d: 'Botón «Tu día» abajo: desliza de lado entre páginas y hacia arriba entre tarjetas, con un «clic».' },
+  ] });
+});
 </script></body></html>

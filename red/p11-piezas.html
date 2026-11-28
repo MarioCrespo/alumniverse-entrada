@@ -935,4 +935,28 @@ $('#bPiezas').onclick = () => { piezasAntes(); const c = $('#cuerpo'), d = docum
   d.innerHTML = `<div><b>¿Sobrecarga? Pruébalo</b><br><small style="color:var(--suave)">Todas las placas, sean 3 o 300, se dibujan como dos objetos (como los árboles). Pon muchas y mira el medidor arriba: por debajo de 40 ms por imagen va fluido.</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-n="0">Normal</button><button data-n="50">+50</button><button data-n="297">+300</button></div>`;
   c.insertBefore(d, c.querySelector('#listaFichas')); d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => pruebaCarga(+b.dataset.n)); };
 { const espera2 = setInterval(() => { if (campus) { clearInterval(espera2); pintarPlacas(); window.__campus = campus; } }, 250); setTimeout(() => clearInterval(espera2), 20000); }
+
+// ---- Guía de prueba (solo para Mario; los alumnos descubren el mundo sin guía) ----
+import('./guia.js').then(({ montarGuia }) => {
+  const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
+  const ir = id => () => { const c = window.__campus || campus; c && c.teletransportar(id); };
+  montarGuia({ clave: 'guia11', borrar: ['campus11-v1'], titulo: 'Guía de prueba · boceto 11', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
+    { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. Pulsa «Ir» o «Ahora no».' },
+    { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Tema del mes', d: 'En «Tu día», toca «Tema del mes». Responde las 4 y ganas un regalo.', acc: [['Abrir Tu día', abrirDia]] },
+    { t: 'Regalar', d: 'Con el regalo ganado, abre la ficha de alguien (en la Lista, «Gente») y pulsa 🎁 Regalar. Pide un mensaje.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Tu nivel', d: 'En «Tu día», toca «Nv»: qué te falta y qué se abre después.', acc: [['Abrir Tu día', abrirDia]] },
+    { t: 'Compartir una lectura', d: 'Compartir → Una lectura. A los 6 s se «aprueba» y aparece un libro amarillo en la biblioteca.', acc: [['Compartir', () => $('#bCompartir').click()], ['Ir a la biblioteca', ir('biblio')]] },
+    { t: 'Poner una placa', d: 'Compartir → Una experiencia. Elige el espacio, escribe y mira el mapa de huecos. A los 5 s aparece.', acc: [['Compartir', () => $('#bCompartir').click()]] },
+    { t: 'Leer una placa', d: 'Hay tres de ejemplo (tablillas de madera). Ve a la cafetería y toca la tablilla.', acc: [['Ir a la cafetería', ir('cafe')], ['Ir a la biblioteca', ir('biblio')]] },
+    { t: 'El equipo cuenta personas', d: 'Panel de la izquierda: «7/15» son los que han participado; la rayita es la meta. Nadie puede hacerlo solo.' },
+    { t: 'Navidad y Carnaval sin programar', d: 'En «Cómo está hecho», pulsa «10 feb 2027»: el campus cambia a Carnaval. Las dos fichas rojas están rotas a propósito.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
+    { t: '¿Sobrecarga?', d: 'En «Cómo está hecho», pulsa «+300» y mira el medidor de arriba en tu móvil. Por debajo de 40 ms va fluido.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
+    { t: 'Modo tranquilo', d: 'En la Lista, actívalo: el campus queda como paisaje, sin juego. Vuelve a desactivarlo después.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Egresados como mentores', d: 'En la Lista, «Gente»: Gerundio Ágil y Elipsis Breve son egresados mentores.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Retos ocultos', d: 'Choca con la torre del reloj (campana), métete en el mar (chapuzón), busca libretas que brillan en el suelo, saluda a alguien…' },
+    { t: 'El tiempo de la red', d: 'En el mapa 🗺️ hay botones para probar sol, nubes, lluvia y tormenta (el tiempo es el estado de la comunidad).', acc: [['Abrir el mapa', () => $('#bMapa').click()]] },
+    { t: 'En el móvil', d: 'Botón «Tu día» abajo: desliza de lado para pasar Tu día · Equipo · Gente · Espacios, y hacia arriba entre tarjetas.' },
+  ] });
+});
 </script></body></html>

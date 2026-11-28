@@ -1,0 +1,963 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>El campus que te lleva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{--tinta:#24213a;--suave:#5d5a72;--linea:rgba(36,33,58,.1);--cristal:rgba(255,255,255,.84);--azul:#3f6d8c;--melo:#f4b37d;--rosa:#f2a7a3;--papel:#fbf8f2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd0d8;color:var(--tinta);font:15px/1.45 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+#mundo{position:fixed;inset:0}#mundo canvas{display:block;width:100%;height:100%}
+/* El sol: un brillo cálido en la esquina, que cambia con el tiempo de la red */
+#solbrillo{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 6% 0%,rgba(255,226,170,.55),rgba(255,226,170,0) 42%);mix-blend-mode:screen;transition:opacity 1.5s}
+body.abierto #mundo{filter:blur(6px) saturate(.85);transition:filter .4s}
+.hud{position:fixed;z-index:5;transition:opacity .3s}
+body.abierto .hud{opacity:0;pointer-events:none}
+.cristal{background:var(--cristal);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 34px -16px rgba(30,50,60,.4)}
+.izq{top:14px;left:14px;display:flex;gap:8px;align-items:center}
+.logo{border-radius:16px;padding:7px 14px 10px;font:700 21px 'Bricolage Grotesque',Inter;letter-spacing:-.04em;position:relative}
+.logo::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--melo),var(--rosa))}
+.tiempo{border:0;cursor:pointer;border-radius:999px;padding:7px 12px;display:flex;gap:7px;align-items:center;font-size:13px;font-weight:600;min-height:40px}
+.tiempo span{font-size:18px}
+.der{top:14px;right:14px;display:flex;gap:8px}
+.ico{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:18px;position:relative}
+.ico b{position:absolute;top:-3px;right:-3px;background:#e2553f;color:#fff;font-size:11px;border-radius:999px;padding:1px 6px;border:2px solid #fff}
+.ico.texto{width:auto;border-radius:999px;padding:0 14px;font-weight:600;font-size:13.5px}.ico.texto .ic{display:none}
+/* Etiqueta del edificio cercano o señalado */
+.etiqueta{position:fixed;z-index:4;transform:translate(-50%,-100%);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+.etiqueta em{font-style:normal;color:#c46a2c}
+/* Flecha en el borde cuando lo señalado no se ve */
+.flecha{position:fixed;z-index:4;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;transform:translate(-50%,-50%);opacity:0;transition:opacity .4s;pointer-events:none}
+.flecha.ver{opacity:1}
+body.abierto .etiqueta,body.abierto .flecha{opacity:0!important}
+/* Pista del guía: una cada vez */
+.pista{left:calc(50% - 15px);bottom:22px;transform:translateX(-50%) translateY(14px);width:min(480px,calc(100% - 28px));border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:42px 1fr;gap:12px;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.pista.ver{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.pista .em{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:#f9e3c8}
+.pista small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c46a2c}
+.pista p{margin:2px 0 10px;font-size:14px}
+.pista .acc{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;background:var(--azul);color:#fff;font-weight:600;border-radius:12px;padding:9px 16px;box-shadow:0 3px 0 #2d5470;min-height:40px}
+.btn.suave{background:rgba(36,33,58,.06);color:var(--tinta);box-shadow:none}
+.pista input{width:100%;border:1px solid var(--linea);border-radius:12px;padding:10px 12px;font:inherit;margin-bottom:8px;background:#fff}
+/* Cartel al acercarte */
+.cartel{left:calc(50% - 15px);bottom:22px;transform:translateX(-50%);border-radius:999px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
+.cartel.ver{opacity:1;pointer-events:auto}
+body.con-pista .cartel{bottom:170px}
+.ayuda{left:14px;bottom:16px;font-size:12.5px;color:var(--suave);border-radius:999px;padding:6px 12px;transition:opacity .6s}
+.ayuda.fuera{opacity:0}
+.volver{right:14px;bottom:16px;font-size:12.5px;text-decoration:none;color:var(--tinta);border-radius:999px;padding:6px 12px}
+.bocadillo{position:fixed;z-index:6;pointer-events:none;font:800 19px 'Bricolage Grotesque',Inter;color:var(--azul);text-shadow:0 2px 0 #fff;transform:translate(-50%,-100%);animation:sube 1.2s ease-out forwards}
+@keyframes sube{0%{opacity:0;margin-top:8px}20%{opacity:1}100%{opacity:0;margin-top:-34px}}
+/* Panel delante: el mundo deja de dibujarse mientras está abierto */
+.velo{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .3s}
+body.abierto .velo{opacity:1;pointer-events:auto}
+.panel{width:min(860px,100%);max-height:100%;overflow:auto;border-radius:26px;background:rgba(251,248,242,.96);padding:26px 30px 30px;position:relative;transform:translateY(10px) scale(.97);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+body.abierto .panel{transform:none}
+.cerrar{position:sticky;top:0;float:right;width:42px;height:42px;border-radius:50%;border:1px solid var(--linea);background:#fff;cursor:pointer;font-size:17px;margin:-8px -10px 0 0}
+.panel h2{font:700 28px 'Bricolage Grotesque',Inter;letter-spacing:-.03em;margin:0 0 2px}
+.panel .sub{color:var(--suave);margin:0 0 18px}
+.nota{font-size:12.5px;color:var(--suave);background:rgba(63,109,140,.07);border-radius:12px;padding:8px 12px;margin:0 0 16px}
+.entrada{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.entrada.nueva{border-color:#f4b37d;box-shadow:0 0 0 3px rgba(244,179,125,.18)}
+.entrada .meta{font-size:12.5px;color:var(--suave)}
+.entrada p{margin:6px 0}
+.visto{color:var(--suave);font-size:13px;margin:6px 0 14px}
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.video{border:0;padding:0;cursor:pointer;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--linea);text-align:left}
+.video .min{aspect-ratio:16/9;display:grid;place-items:center;font-size:34px;color:#fff}
+.video b{display:block;padding:10px 12px 2px;font-size:14px}.video span{display:block;padding:0 12px 12px;font-size:12.5px;color:var(--suave)}
+.reproductor{aspect-ratio:16/9;border-radius:16px;background:#24213a;color:#fff;display:grid;place-items:center;text-align:center;padding:20px;margin-bottom:14px}
+.reto .op{display:block;width:100%;text-align:left;border:1px solid var(--linea);background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-weight:500}
+.reto .op.bien{border-color:#7dbb6a;background:#eef7ea}.reto .op.mal{border-color:#e2553f;background:#fbecea}
+.lista a,.lista button.fila{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;text-decoration:none;color:inherit;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--linea);margin-bottom:8px;cursor:pointer}
+.lista span{color:var(--suave);font-size:13px}.lista em{font-style:normal;background:var(--melo);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;align-self:center}
+.mapa{width:100%;aspect-ratio:1.5;background:#7cc3d1;border-radius:18px;position:relative;overflow:hidden}
+.mapa .tierra{position:absolute;inset:0}
+.mapa button{position:absolute;transform:translate(-50%,-50%);border:0;cursor:pointer;background:#fff;border-radius:999px;padding:6px 10px;font-weight:600;font-size:12.5px;box-shadow:0 4px 12px rgba(0,0,0,.15);white-space:nowrap}
+.mapa button.tu{background:#ff8a6b;color:#fff}
+.mapa button.sin-ver::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#f4b37d;margin-left:6px;vertical-align:1px}
+.climas{display:flex;gap:6px;margin-top:10px}.climas button{border:1px solid var(--linea);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer}
+
+
+/* Columna izquierda: tu equipo y los retos ocultos */
+.izqcol{top:72px;left:14px;width:270px;display:flex;flex-direction:column;gap:8px}
+.caja{border-radius:20px;padding:10px 12px}
+.caja button.cabeza{width:100%;border:0;background:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:2px 2px 4px;text-align:left}
+.caja .cabeza b{font:700 15px 'Bricolage Grotesque',Inter;letter-spacing:-.02em}
+.caja .cabeza span{font-size:12px;color:var(--suave)}
+.caja .mas{display:none;padding-top:6px}.caja.abierta .mas{display:block}
+.equipos{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.eq{display:grid;grid-template-columns:92px 1fr 30px;white-space:nowrap;gap:8px;align-items:center;font-size:12.5px}
+.eq .barra{height:8px;border-radius:8px;background:rgba(36,33,58,.08);overflow:hidden}.eq .barra i{display:block;height:100%;border-radius:8px}
+.eq.tuyo{font-weight:700}
+.eq b{text-align:right;font-size:12px}
+.mini{font-size:11.5px;color:var(--suave);margin:8px 0 0;line-height:1.35}
+.ocultos{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:4px}
+.oculto{aspect-ratio:1;border-radius:10px;font-size:16px!important;background:rgba(36,33,58,.06);display:grid;place-items:center;font-size:20px;position:relative;border:0;cursor:help}
+.oculto.hallado{background:linear-gradient(135deg,#fdf0c8,#f9e3c8);box-shadow:inset 0 0 0 1.5px #f4b37d}
+.oculto.hallado.nuevo{animation:salta .7s cubic-bezier(.2,.9,.3,1.6) 2}
+.pista-oculta{font-size:12px;color:var(--suave);margin:8px 2px 0;min-height:32px;font-style:italic}
+/* Ficha de una persona */
+.persona-tip{position:fixed;z-index:7;transform:translate(-50%,-110%);border-radius:14px;padding:6px 11px;font-size:13px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .15s}
+.persona-tip.ver{opacity:1}.persona-tip b{font-weight:700}.persona-tip span{color:var(--suave)}
+.ficha{position:fixed;z-index:8;transform:translate(-50%,-106%);width:250px;border-radius:18px;padding:12px 14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.ficha.ver{opacity:1;pointer-events:auto}
+.ficha .quien{display:flex;gap:10px;align-items:center;margin-bottom:8px}.ficha .av{width:34px;height:34px;border-radius:50%;flex:none}
+.ficha b{display:block}.ficha small{color:var(--suave);font-size:12px}
+.ficha textarea{width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;resize:none;background:#fff}
+.ficha .acc{display:flex;gap:6px;margin-top:6px}.ficha .btn{padding:6px 12px;min-height:34px;font-size:13px}
+.ficha .x{position:absolute;top:6px;right:8px;border:0;background:none;cursor:pointer;font-size:15px;color:var(--suave);width:28px;height:28px}
+
+/* Quitar, esconder y volver a sacar los paneles */
+.dia,.izqcol{transition:transform .45s cubic-bezier(.2,.9,.3,1.05),opacity .35s}
+.xpanel{border:0;background:rgba(36,33,58,.06);cursor:pointer;width:28px;height:28px;border-radius:50%;font-size:13px;color:var(--suave);flex:none}
+.xpanel:hover{background:rgba(36,33,58,.12);color:var(--tinta)}
+.dia .cab{gap:8px}.dia .cab .mochila{margin-left:auto}
+@media (min-width:761px){
+  .dia.escondido{transform:translateX(calc(100% + 20px));opacity:0;pointer-events:none}
+  .izqcol.quitado{transform:translateX(calc(-100% - 20px));opacity:0;pointer-events:none}
+}
+.lengueta{top:50%;right:0;transform:translateY(-50%);border:0;cursor:pointer;border-radius:16px 0 0 16px;padding:12px 8px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:12px;opacity:0;pointer-events:none;transition:opacity .3s}
+.lengueta.ver{opacity:1;pointer-events:auto}
+.lengueta span.v{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
+.lengueta b{background:var(--melo);color:#fff;border-radius:999px;padding:1px 6px;font-size:11px}
+.chip-izq{top:72px;left:14px;border:0;cursor:pointer;border-radius:999px;padding:6px 12px;font-weight:600;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .3s}
+.chip-izq.ver{opacity:1;pointer-events:auto}
+
+.dia>*,.izqcol>*{flex-shrink:0}
+.caja .cabeza{flex:1;min-width:0}
+/* Mensajes breves arriba: aparecen solos y se van */
+.aviso-breve{top:14px;left:50%;transform:translate(-50%,-140%);max-width:min(460px,calc(100% - 28px));border:0;cursor:pointer;border-radius:999px;padding:8px 16px 8px 10px;display:flex;align-items:center;gap:10px;font-size:13.5px;text-align:left;transition:transform .5s cubic-bezier(.2,.9,.3,1.2),opacity .4s;opacity:0}
+.aviso-breve.ver{transform:translate(-50%,0);opacity:1}
+.aviso-breve .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none;background:#fdf0c8}
+.aviso-breve .barrita{position:absolute;left:18px;right:18px;bottom:3px;height:2px;border-radius:2px;background:rgba(36,33,58,.12);overflow:hidden}
+.aviso-breve .barrita i{display:block;height:100%;width:100%;background:var(--melo);transform-origin:left}
+.aviso-breve.ver .barrita i{animation:mengua 12s linear forwards}@keyframes mengua{to{transform:scaleX(0)}}
+
+/* Pasar de un dato a otro (o de una pregunta a otra) deslizando de lado */
+.carrusel{touch-action:pan-y;position:relative}
+.carrusel .hoja{transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .28s}
+.carrusel .hoja.sale-izq{transform:translateX(-40px);opacity:0}.carrusel .hoja.sale-der{transform:translateX(40px);opacity:0}
+.navc{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--suave)}
+.navc button{border:1px solid var(--linea);background:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:15px}
+.navc .pt{display:flex;gap:4px}.navc .pt i{width:6px;height:6px;border-radius:50%;background:rgba(36,33,58,.18)}.navc .pt i.on{background:var(--melo);width:14px;border-radius:4px}
+
+/* Móvil: páginas de la hoja (Tu día · Tu equipo · Gente · Espacios) */
+.paginas{display:none}
+@media (max-width:760px){
+  .paginas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0;padding:0 4px}
+  .paginas::-webkit-scrollbar{display:none}
+  .paginas button{border:0;background:rgba(36,33,58,.06);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--suave)}
+  .paginas button[aria-selected="true"]{background:var(--tinta);color:#fff}
+  .dia .cab{flex-wrap:wrap}
+  .dia [data-pg]{display:none!important}
+  .dia[data-pagina="dia"] [data-pg="dia"],.dia[data-pagina="equipo"] [data-pg="equipo"],.dia[data-pagina="gente"] [data-pg="gente"],.dia[data-pagina="espacios"] [data-pg="espacios"]{display:block!important}
+  .dia.cambia>[data-pg]{animation:entra .28s cubic-bezier(.2,.9,.3,1)}
+  .dia.cambia.atras>[data-pg]{animation-name:entraAtras}
+  @keyframes entra{from{transform:translateX(36px);opacity:0}}@keyframes entraAtras{from{transform:translateX(-36px);opacity:0}}
+}
+.tarjeta-pg{padding:14px}
+.tarjeta-pg .quien{display:flex;gap:12px;align-items:center;margin-bottom:10px}.tarjeta-pg .av{width:44px;height:44px;border-radius:50%;flex:none}
+.tarjeta-pg b{display:block;font-size:15px}.tarjeta-pg small{color:var(--suave);font-size:12.5px}
+.tarjeta-pg textarea{width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;resize:none;background:#fff}
+.tarjeta-pg .acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+/* ---- Boceto 11: piezas, uso serio, modo tranquilo, nivel ---- */
+.piezas-btn{left:auto;bottom:16px;right:118px;border:0;border-radius:999px;padding:8px 14px;font:600 13px Inter;cursor:pointer;color:var(--tinta)}
+.compartir .ic{font-weight:700}
+.nivel{border:0;background:rgba(36,33,58,.06);border-radius:999px;padding:4px 10px;font:600 12px Inter;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--tinta)}
+.nivel i{display:inline-block;width:36px;height:5px;border-radius:3px;background:rgba(36,33,58,.12);overflow:hidden}.nivel s{display:block;height:100%;background:var(--melo);text-decoration:none}
+.tema-reto{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--linea);font-size:13.5px}.tema-reto:first-child{border-top:0}
+.tema-reto button{flex:none;border:1px solid var(--linea);background:#fff;border-radius:8px;padding:3px 8px;font:600 12px Inter;cursor:pointer}.tema-reto.hecho{color:var(--suave)}.tema-reto.hecho button{background:#d9ede4;border-color:#d9ede4}
+.form-serio label{display:block;font:600 13px Inter;margin:10px 0 4px}.form-serio input,.form-serio textarea,.form-serio select{width:100%;border:1px solid var(--linea);border-radius:10px;padding:9px 11px;font:inherit;background:#fff}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.opciones button{border:1px solid var(--linea);background:#fff;border-radius:14px;padding:14px;text-align:left;cursor:pointer;font:inherit}.opciones b{display:block;font-size:15px}.opciones small{color:var(--suave)}
+.discreto{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);opacity:0;transition:all .35s;background:#24213a;color:#fff;border-radius:12px;padding:9px 14px;font:500 13.5px Inter;z-index:60;pointer-events:none;max-width:calc(100% - 32px)}.discreto.ver{transform:translate(-50%,0);opacity:1}
+.cartucho{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 12px;border:1px solid var(--linea);border-radius:12px;margin:8px 0;font-size:13.5px;background:#fff}.cartucho .e{font-size:18px}.cartucho small{color:var(--suave);grid-column:2}
+.cartucho.ignorado{background:#fbeeee}.cartucho.espera{background:#f6f3ea}
+.interruptor{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--linea);border-radius:14px;margin:4px 0 14px;background:#fff}
+.interruptor button{border:0;border-radius:999px;padding:7px 14px;font:600 13px Inter;cursor:pointer;background:rgba(36,33,58,.08)}.interruptor button[aria-pressed="true"]{background:var(--tinta);color:#fff}
+/* Modo tranquilo: el campus queda como paisaje, sin juego */
+body.tranquilo .izqcol,body.tranquilo #chipIzq,body.tranquilo .nivel,body.tranquilo .mochila,body.tranquilo #avisoBreve,body.tranquilo [data-m=palabra],body.tranquilo [data-m=reto],body.tranquilo [data-m=tema],body.tranquilo #fReg,body.tranquilo .paginas [data-ir=equipo]{display:none!important}
+@media (max-width:760px){.piezas-btn{left:auto;right:16px;bottom:auto;top:62px;padding:6px 11px;font-size:12px}.compartir .txt{display:none}}
+
+.mapita{display:block;width:100%;max-width:440px;margin:6px auto 0;height:auto;border:1px solid var(--linea);border-radius:14px;background:#eef3e6;margin-top:6px;touch-action:manipulation}
+.mapita .h{cursor:pointer}.mapita .h.ocupado{cursor:default}
+.casilla{display:flex;gap:8px;align-items:center;margin-top:12px;font:600 13.5px Inter}.casilla input{width:auto}
+.medidor{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:55;background:#24213a;color:#fff;border-radius:12px;padding:8px 14px;font:600 13px Inter;display:none;cursor:pointer}.medidor.ver{display:block}
+.placa-txt{font:400 17px/1.5 'Bricolage Grotesque',Inter;background:#fbf3df;border-radius:14px;padding:16px 18px;border-left:4px solid #c9a15c}
+/* «Tu día en el campus»: recuadros de juego a la derecha (abajo en el móvil) */
+.dia{top:72px;right:14px;width:300px;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 160px);overflow:auto;scrollbar-width:thin}
+.dia .cab{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px}
+.dia .cab b{font:700 16px 'Bricolage Grotesque',Inter;letter-spacing:-.02em}
+.mochila{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;background:#fff;border-radius:999px;padding:4px 10px 4px 6px;border:1px solid var(--linea)}
+.mochila.sube{animation:salta .6s cubic-bezier(.2,.9,.3,1.6)}@keyframes salta{40%{transform:scale(1.25)}}
+.mision{background:rgba(255,255,255,.75);border:1px solid var(--linea);border-radius:16px;overflow:hidden}
+.mision>button{width:100%;border:0;background:none;cursor:pointer;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:9px 10px;text-align:left}
+.mision .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px}
+.mision b{display:block;font-size:13.5px}.mision span.s{display:block;font-size:12px;color:var(--suave);line-height:1.3}
+.estado{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.estado.nuevo{background:var(--melo);color:#fff}.estado.hecho{background:#e3f1dc;color:#3e7a2f}.estado.medio{background:#eef1f6;color:#3f6d8c}
+.mision .dentro{padding:2px 12px 12px;display:none;font-size:13.5px}
+.mision.abierta .dentro{display:block}
+.mision .dentro p{margin:4px 0 8px}
+.mision textarea,.mision input[type=text]{width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;background:#fff;resize:vertical}
+.mision .peque{font-size:11.5px;color:var(--suave);margin:6px 0 0}
+.casillas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:6px 0}
+.casillas i{aspect-ratio:1;border-radius:6px;border:1.5px solid var(--linea);background:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;text-transform:uppercase}
+.casillas i.bien{background:#7dbb6a;border-color:#7dbb6a;color:#fff}.casillas i.casi{background:#f2c46b;border-color:#f2c46b;color:#fff}.casillas i.no{background:#d8d4cc;border-color:#d8d4cc;color:#fff}
+.fila-palabra{display:flex;gap:6px;margin-top:6px}.fila-palabra input{flex:1;text-transform:uppercase;letter-spacing:.15em}
+.mision .btn{padding:7px 12px;min-height:36px;font-size:13.5px}
+.mision .op{display:block;width:100%;text-align:left;border:1px solid var(--linea);background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font-size:13px}
+.mision .op.bien{border-color:#7dbb6a;background:#eef7ea}.mision .op.mal{border-color:#e2553f;background:#fbecea}
+.boton-dia{display:none}
+.vuela{position:fixed;z-index:20;pointer-events:none;font-size:22px;transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .8s}
+@media (max-width:760px){
+  .dia{height:62vh;height:62dvh;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding-top:0;padding-bottom:0;gap:10px}
+  .dia .cab{position:sticky;top:0;z-index:2;background:rgba(251,248,242,.97);margin:0 -12px;padding:12px 16px 8px;border-radius:22px 22px 0 0}
+  .dia .izqcol{display:contents}
+  .dia .mision,.dia .caja{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:118px;height:calc(62dvh - 190px);overflow:auto;transform-origin:50% 0;will-change:transform,opacity;flex-shrink:0}
+  .dia .mision .dentro,.dia .caja .mas{display:block!important}
+  .dia .mision>button .estado{display:none}
+  .dia .mision,.dia .caja{opacity:1}
+  .dia::after{content:"";flex:none;height:60px}
+  .puntos-hoja{display:flex;gap:5px;justify-content:center;position:sticky;bottom:0;padding:6px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(rgba(251,248,242,0),rgba(251,248,242,.96) 40%);margin:0 -12px;z-index:2}
+  .puntos-hoja i{width:6px;height:6px;border-radius:50%;background:rgba(36,33,58,.2);transition:all .25s}.puntos-hoja i.on{width:18px;border-radius:4px;background:var(--melo)}
+  #xIzq{display:none}
+  .aviso-breve{top:62px;border-radius:18px}
+  .lengueta,.chip-izq{display:none}
+  .dia .cab::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;border-radius:4px;background:rgba(36,33,58,.18);transform:translateX(-50%)}.dia .cab{padding-top:12px}
+  .dia{top:auto;bottom:0;right:0;left:0;width:auto;border-radius:22px 22px 0 0;max-height:70vh;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
+  body.dia-abierto .dia{transform:none}
+  .izqcol{display:none}.dia .izqcol{display:flex;position:static;width:auto;opacity:1;pointer-events:auto}.dia .izqcol .caja{box-shadow:none;background:rgba(255,255,255,.6)}
+  .dia{max-height:78vh}
+  .boton-dia{display:flex;left:12px;bottom:14px;border:0;cursor:pointer;border-radius:999px;padding:8px 14px 8px 10px;gap:6px;align-items:center;font-weight:700;font-size:13.5px}
+  body.dia-abierto .boton-dia,body.dia-abierto .pista,body.dia-abierto .cartel{opacity:0;pointer-events:none}
+  .cartel{bottom:64px}body.con-pista .cartel{bottom:200px}
+  .pista{bottom:64px}.pista,.cartel{left:50%}
+
+  .logo{font-size:18px;padding:6px 12px 9px}.tiempo em{display:none}
+  .ico.texto{width:44px;padding:0}.ico.texto .txt{display:none}.ico.texto .ic{display:inline}.ayuda,.volver{display:none}.der{gap:6px}.ico{width:40px;height:40px}
+  .pista{padding:12px}.pista .btn{padding:7px 12px;min-height:36px;font-size:14px}
+  .velo{padding:0}.panel{border-radius:0;height:100%;max-height:none;padding:20px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="mundo" aria-hidden="true"></div><div id="solbrillo"></div>
+
+<div class="hud izq"><div class="logo cristal">Alumniverse</div><button class="tiempo cristal" id="tiempo" aria-label="El tiempo de la red"><span id="tIco">☀️</span><em id="tTxt">Sol</em></button></div>
+<div class="hud der">
+  <button class="ico cristal" id="bAvisos" aria-label="Avisos">🔔<b id="nAvisos" hidden>1</b></button>
+  <button class="ico cristal" id="bMapa" aria-label="Mapa del campus">🗺️</button>
+  <button class="ico cristal texto compartir" id="bCompartir" aria-label="Compartir"><span class="txt">Compartir</span><span class="ic" aria-hidden="true">＋</span></button>
+  <button class="ico cristal texto" id="bLista" aria-label="Lista: el inicio de siempre"><span class="txt">Lista</span><span class="ic" aria-hidden="true">☰</span></button>
+  <button class="ico cristal" id="bSonido" aria-label="Activar el sonido" aria-pressed="false">🔇</button>
+</div>
+<div class="etiqueta cristal" id="etiqueta" style="opacity:0"></div>
+<div class="flecha cristal" id="flecha" aria-hidden="true">➜</div>
+<div class="hud cartel cristal" id="cartel"><span id="cartelTxt"></span><button class="btn" id="cartelBtn">Entrar</button></div>
+<section class="hud pista cristal" id="pista" aria-live="polite"><div class="em" id="pEm">💬</div><div><small id="pTipo"></small><p id="pTxt"></p><div class="acc" id="pAcc"></div></div></section>
+<button class="hud aviso-breve cristal" id="avisoBreve" aria-live="polite"><span class="ic" id="abIc">💡</span><span id="abTxt"></span><span class="barrita"><i></i></span></button>
+<button class="hud chip-izq cristal" id="chipIzq">🏆 Equipo y retos ocultos</button>
+<button class="hud lengueta cristal" id="lengueta" aria-label="Sacar el panel «Tu día»"><span>🎒</span><span class="v">Tu día</span><b id="nLeng">4</b></button>
+<aside class="hud izqcol" aria-label="Tu equipo y los retos ocultos">
+  <section class="caja cristal abierta" id="cajaEq" data-pg="equipo"><div style="display:flex;align-items:center;gap:6px"><button class="cabeza" aria-expanded="true"><b>Equipo Morfema</b><span>2.º · este tema</span></button><button class="xpanel" id="xIzq" aria-label="Quitar el equipo y los retos ocultos">✕</button></div>
+    <div class="mas"><div class="equipos" id="equipos"></div><p class="mini">Tus apuntes suman para tu equipo. La clasificación por personas está apagada: aquí no se compara a nadie.</p></div></section>
+  <section class="caja cristal abierta" id="cajaOc" data-pg="equipo"><button class="cabeza" aria-expanded="true"><b>Retos ocultos</b><span id="ocCuenta">0 de 6</span></button>
+    <div class="mas"><div class="ocultos" id="ocultos"></div><p class="pista-oculta" id="ocPista">Toca una casilla para ver su pista.</p></div></section>
+</aside>
+<div class="persona-tip cristal" id="ptip"></div>
+<div class="ficha cristal" id="ficha" role="dialog" aria-label="Compañero"><button class="x" id="fichaX" aria-label="Cerrar">✕</button><div class="quien"><span class="av" id="fAv"></span><div><b id="fNom"></b><small id="fEq"></small></div></div>
+  <textarea id="fMsg" rows="2" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea><div class="acc"><button class="btn" id="fEnv">Mandar</button><button class="btn suave" id="fSal">👋 Saludar</button><button class="btn suave" id="fReg" hidden>🎁 Regalar</button></div></div>
+<aside class="hud dia cristal" id="dia" aria-label="Tu día en el campus">
+  <div class="cab"><b>Tu día en el campus</b><button class="nivel" id="nivel" title="Tu nivel">Nv <b id="nNivel">3</b><i><s id="nBarra"></s></i></button><span class="mochila" id="mochila" title="Tus apuntes (puntos)">🎒 <span id="nApuntes">14</span></span><button class="xpanel" id="xDia" aria-label="Quitar el panel «Tu día»">✕</button><nav class="paginas" role="tablist" aria-label="Páginas"><button role="tab" data-ir="dia" aria-selected="true">Tu día</button><button role="tab" data-ir="equipo">Tu equipo</button><button role="tab" data-ir="gente">Gente</button><button role="tab" data-ir="espacios">Espacios</button></nav></div>
+  <div class="mision" data-m="tema" data-pg="dia" hidden><button aria-expanded="false"><span class="ic" style="background:#dbe8f6">📚</span><span><b id="temaTit">Tema del mes</b><span class="s" id="temaSub">para todo el mundo</span></span><span class="estado nuevo" id="temaEst">0/4</span></button>
+    <div class="dentro" id="temaDentro"></div></div>
+  <div class="mision" data-m="sabias" data-pg="dia"><button aria-expanded="false"><span class="ic" style="background:#fdf0c8">💡</span><span><b>¿Sabías que…?</b><span class="s" id="sabTit">Un dato para descubrir hoy</span></span><span class="estado nuevo" id="sabEst">Nuevo</span></button>
+    <div class="dentro carrusel" id="carSab"><div class="hoja"><p id="sabTxt">La Nueva gramática de la lengua española la elaboraron entre las 22 academias de la lengua.</p><div class="acc" style="display:flex;gap:6px"><button class="btn suave" id="sabMe">♡ Me gusta</button></div><p class="peque" id="sabFuente">Fuente: RAE y ASALE (en la red, con su enlace).</p></div><div class="navc"><button data-dir="-1" aria-label="Dato anterior">‹</button><span class="pt"></span><button data-dir="1" aria-label="Dato siguiente">›</button></div></div></div>
+  <div class="mision" data-m="pregunta" data-pg="dia"><button aria-expanded="false"><span class="ic" style="background:#e6dcf2">💭</span><span><b>Cuéntanos</b><span class="s">¿Qué te habría ayudado en 1.º?</span></span><span class="estado nuevo" id="preEst">1 pregunta</span></button>
+    <div class="dentro carrusel" id="carPre"><div class="hoja"><p id="preQ">¿Hay algo que sientes que no aprendiste bien? ¿Qué te habría ayudado?</p><textarea id="preTxt" rows="3" aria-label="Tu respuesta"></textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="peque" style="margin:0">Solo la lee la coordinación.</span><button class="btn" id="preEnv">Enviar</button></div></div><div class="navc"><button data-dir="-1" aria-label="Pregunta anterior">‹</button><span class="pt"></span><button data-dir="1" aria-label="Pregunta siguiente">›</button></div></div></div>
+  <div class="mision" data-m="palabra" data-pg="dia"><button aria-expanded="false"><span class="ic" style="background:#d9ede4">🔤</span><span><b>La palabra del día</b><span class="s" id="palSub">8 letras · nadie la ha sacado aún</span></span><span class="estado nuevo" id="palEst">Jugar</span></button>
+    <div class="dentro"><div id="palTablero"></div><div class="fila-palabra"><input type="text" id="palIn" maxlength="8" aria-label="Escribe una palabra de 8 letras" placeholder="8 letras"><button class="btn" id="palOk">Probar</button></div><p class="peque" id="palMsg">Verde: letra en su sitio · amarillo: está, pero en otro sitio.</p></div></div>
+  <div class="mision" data-m="reto" data-pg="dia"><button aria-expanded="false"><span class="ic" style="background:#f9e3c8">⚡</span><span><b>Reto relámpago</b><span class="s" id="retSub">3 preguntas · también en El taller</span></span><span class="estado nuevo" id="retEst">0/3</span></button>
+    <div class="dentro" id="retoDia"></div></div>
+</aside>
+<button class="hud boton-dia cristal" id="botonDia" aria-controls="dia" aria-expanded="false">🎒 Tu día y tu equipo <span class="estado nuevo" id="nDia">4</span></button>
+<div class="hud ayuda cristal" id="ayuda">Toca el suelo para andar, o mantén pulsado · flechas en el ordenador</div>
+<a class="hud volver cristal" href="index.html">← Bocetos · actual</a><button class="hud piezas-btn cristal" id="bPiezas">🧩 Cómo está hecho</button>
+
+<div class="velo" id="velo" role="dialog" aria-modal="true" aria-labelledby="pTitulo"><div class="panel" id="panel"><button class="cerrar" id="cerrar" aria-label="Volver al campus">✕</button><div id="cuerpo"></div></div></div>
+
+<script type="module">
+import { crearCampus, webglOk, EDIFICIOS } from './campus.js';
+const $ = s => document.querySelector(s);
+const E = Object.fromEntries(EDIFICIOS.map(e => [e.id, e]));
+
+// ---- Memoria: dónde has estado y qué has visto (en la red, en el servidor) ----
+const MEM = 'campus-actual-v1';
+let mem; try { mem = JSON.parse(localStorage.getItem(MEM)) || {}; } catch { mem = {}; }
+mem.visitados = mem.visitados || {}; mem.vistas = mem.vistas || {}; mem.ahoraNo = mem.ahoraNo || {};
+const guardar = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch {} };
+
+// ---- Contenido inventado de cada espacio ----
+const ENTRADAS = {
+  cafe: [{ id: 'c1', quien: 'Morfema Curioso', cuando: 'hace 20 min', txt: 'Yo tengo los apuntes de Fonética del martes, te los paso por aquí.', paraTi: true }, { id: 'c2', quien: 'Prefijo Alegre', cuando: 'hace 2 h', txt: '¿Alguien sabe si la cafetería abre el sábado?' }, { id: 'c3', quien: 'Gerundio Ágil', cuando: 'ayer', txt: 'Hoy hay quedada a las 19 h en la terraza.' }],
+  biblio: [{ id: 'b1', quien: 'Tilde Discreta', cuando: 'hace 3 h', txt: '¿Qué manual de Fonética recomendáis para 2.º?', pregunta: true }, { id: 'b2', quien: 'Adverbio Sereno', cuando: 'ayer', txt: 'Dejo un resumen de los capítulos 3 y 4 del manual de Sintaxis.' }],
+  aula: [], taller: [], patio: [{ id: 'p1', quien: 'Sílaba Tónica', cuando: 'hoy', txt: '¡Voy por 12 puntos en la palabra del día!' }],
+  tfg: [{ id: 't1', quien: 'Elipsis Breve', cuando: 'hace 2 días', txt: '¿Alguien hace el TFG de análisis del discurso? Podemos compartir bibliografía.' }],
+  empleo: [{ id: 'e1', quien: 'Coordinación', cuando: 'hace 3 días', txt: 'Prácticas de corrección en una editorial de Cádiz. Plazo en la ficha de la oferta.' }],
+  conserjeria: [{ id: 'k1', quien: 'Conserjería', cuando: '', txt: 'Cómo funciona la red: los espacios son los edificios; la lista de siempre está en «Lista».' }], invest: [],
+};
+const VIDEOS = [['Lenguas de signos en el aula', 'Charla · 48 min', '#c8b3df'], ['Cómo se hace un corpus', 'Taller · 35 min', '#b8d9ce'], ['Escribir el TFG sin morir', 'Mesa redonda · 1 h', '#f4b37d'], ['Fonética para curiosos', 'Clase abierta · 25 min', '#b9cde0']];
+const RETO = [['¿Cuántas academias elaboraron la Nueva gramática?', ['10', '22', '35'], 1], ['¿Qué estudia la pragmática?', ['El uso del lenguaje en contexto', 'Los sonidos', 'El origen de las palabras'], 0], ['«Murciélago» tiene…', ['Todas las vocales', 'Solo tres vocales', 'Ninguna tilde'], 0]];
+const nuevas = id => (ENTRADAS[id] || []).filter(x => !mem.vistas[x.id]).length + (id === 'aula' && !mem.visitados.aula ? VIDEOS.length : 0) + (id === 'taller' && !mem.retoHecho ? 1 : 0);
+
+// ---- El guía: pistas con nota; gana una, sin abrumar ----
+function candidatas() {
+  const c = [];
+  if (!mem.vistas.c1) c.push({ id: 'aviso-c1', imp: true, nota: 100, ed: 'cafe', em: '💬', tipo: 'Te han respondido', txt: 'Morfema Curioso, en la Cafetería: «Yo tengo los apuntes de Fonética del martes…»' });
+  if (!mem.vistas.b1 && !mem.respondida) c.push({ id: 'preg-b1', pregunta: true, nota: 80, ed: 'biblio', em: '❓', tipo: 'Una pregunta para ti', txt: 'Tilde Discreta pregunta en la Biblioteca: «¿Qué manual de Fonética recomendáis para 2.º?»' });
+  if (!mem.retoHecho) c.push({ id: 'reto', nota: 60, ed: 'taller', em: '⚡', tipo: 'El reto de hoy', txt: 'Tres preguntas rápidas en El taller. Un punto por acierto.' });
+  for (const e of EDIFICIOS) if (!mem.visitados[e.id] && e.id !== 'conserjeria') c.push({ id: 'nuevo-' + e.id, nota: e.id === 'aula' ? 45 : 30, ed: e.id, em: '✨', tipo: 'Aún no has entrado aquí', txt: e.id === 'aula' ? 'En el Aula magna hay 4 charlas grabadas.' : e.name + ': échale un vistazo cuando quieras.' });
+  return c.filter(p => (mem.ahoraNo[p.id] || 0) < 2).sort((a, b) => b.nota - a.nota);
+}
+let campus = null, pistaActual = null, mostradas = 0, esperaPista = null;
+const MAX_POR_VISITA = 3;
+function programarPista(ms) { clearTimeout(esperaPista); if (mostradas >= MAX_POR_VISITA) return; esperaPista = setTimeout(mostrarPista, ms); }
+function mostrarPista() {
+  if (document.body.classList.contains('abierto')) return programarPista(8000);
+  const p = candidatas()[0]; if (!p) return;
+  pistaActual = p; mostradas++;
+  $('#pEm').textContent = p.em; $('#pTipo').textContent = p.tipo; $('#pTxt').textContent = p.txt;
+  const acc = $('#pAcc'); acc.innerHTML = '';
+  if (p.pregunta) {
+    const inp = document.createElement('input'); inp.placeholder = 'Responder aquí mismo…'; inp.setAttribute('aria-label', 'Tu respuesta'); acc.before(inp); acc.dataset.inp = '1';
+    acc.append(boton('Responder', () => { if (!inp.value.trim()) return inp.focus(); mem.respondida = true; mem.vistas.b1 = true; guardar(); inp.remove(); $('#pTxt').textContent = '¡Gracias! Tu respuesta se ha publicado en la Biblioteca.'; acc.innerHTML = ''; acc.append(boton('Vale', cerrarPista)); actualizarAvisos(); }), boton('Ver en la Biblioteca', () => llevar(p)), boton('Ahora no', () => ahoraNo(p), true));
+  } else acc.append(boton('Ir', () => llevar(p)), boton('Ahora no', () => ahoraNo(p), true));
+  $('#pista').classList.add('ver'); document.body.classList.add('con-pista');
+  campus && campus.señalar(p.ed);
+  // Si no la sigues, se apaga sola a los 20 s (sin contar como «Ahora no»)
+  clearTimeout(mostrarPista.t); mostrarPista.t = setTimeout(() => { if (pistaActual === p && !$('#pista').contains(document.activeElement)) cerrarPista(); }, 20000);
+}
+function boton(t, f, suave) { const b = document.createElement('button'); b.className = 'btn' + (suave ? ' suave' : ''); b.textContent = t; b.onclick = f; return b; }
+function cerrarPista() { const i = $('#pista input'); if (i) i.remove(); $('#pista').classList.remove('ver'); document.body.classList.remove('con-pista'); pistaActual = null; campus && campus.señalar(null); programarPista(25000); }
+function ahoraNo(p) { mem.ahoraNo[p.id] = (mem.ahoraNo[p.id] || 0) + 1; guardar(); cerrarPista(); }
+let destinoGuiado = null;
+function llevar(p) { const i = $('#pista input'); if (i) i.remove(); $('#pista').classList.remove('ver'); document.body.classList.remove('con-pista'); destinoGuiado = p.ed; campus && campus.ir(p.ed); }
+
+// ---- Avisos: solo lo importante (como mucho uno) ----
+function actualizarAvisos() { const imp = candidatas().filter(c => c.imp); $('#nAvisos').hidden = !imp.length; $('#nAvisos').textContent = imp.length; }
+
+// ---- El tiempo de la red (reglas comprobables; aquí, inventadas) ----
+const CLIMAS = { sol: ['☀️', 'Sol', 'Esta semana: 9 publicaciones y 5 respuestas en 4 espacios.'], nubes: ['⛅', 'Nubes', 'Hay movimiento, pero menos que otras semanas.'], lluvia: ['🌧️', 'Lluvia', '4 preguntas esperan respuesta desde hace más de 2 días.'], tormenta: ['⛈️', 'Tormenta', '8 preguntas esperan respuesta; algunas, desde hace una semana.'] };
+let climaAhora = 'sol';
+function ponerClima(c) { climaAhora = c; $('#tIco').textContent = CLIMAS[c][0]; $('#tTxt').textContent = CLIMAS[c][1]; $('#solbrillo').style.opacity = { sol: 1, nubes: .55, lluvia: .15, tormenta: 0 }[c]; campus && campus.tiempo(c); }
+
+// ---- Paneles delante del mundo ----
+let foco = null;
+function abrir(html, alAbrir) {
+  foco = document.activeElement; $('#cuerpo').innerHTML = html; document.body.classList.add('abierto'); campus && campus.congelar(true);
+  $('#cerrar').focus(); alAbrir && alAbrir($('#cuerpo'));
+}
+function cerrar() { document.body.classList.remove('abierto'); campus && campus.congelar(false); foco && foco.focus && foco.focus(); actualizarAvisos(); programarPista(15000); }
+$('#cerrar').onclick = cerrar; $('#velo').addEventListener('click', e => { if (e.target.id === 'velo') cerrar(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('abierto')) cerrar(); });
+const NOTA = '<p class="nota">En la red de verdad, aquí se abre la página del espacio en HumHub: se publica y se responde como siempre.</p>';
+function entrada(x) { return `<div class="entrada ${mem.vistas[x.id] ? '' : 'nueva'}"><b>${x.quien}</b> <span class="meta">${x.cuando ? '· ' + x.cuando : ''}${x.paraTi ? ' · te responde a ti' : ''}</span><p>${x.txt}</p><span class="meta">${x.pregunta ? 'Responder' : 'Comentar'} · Me gusta</span></div>`; }
+function entrar(id) {
+  const e = E[id]; const primera = !mem.visitados[id]; mem.visitados[id] = true;
+  if (EDIFICIOS.every(x => mem.visitados[x.id])) setTimeout(() => hallar('explorador'), 400);
+  const lista = ENTRADAS[id] || [], sinVer = lista.filter(x => !mem.vistas[x.id]), vistas = lista.filter(x => mem.vistas[x.id]);
+  let html = `<h2 id="pTitulo">${e.name}</h2><p class="sub">${primera ? 'Es tu primera vez aquí.' : 'Lo nuevo desde tu última visita va primero.'}</p>${NOTA}`;
+  if (id === 'aula') html += `<div id="rep"></div><div class="videos">` + VIDEOS.map((v, i) => `<button class="video" data-v="${i}"><div class="min" style="background:${v[2]}">▶</div><b>${v[0]}</b><span>${v[1]}</span></button>`).join('') + `</div><p class="visto">Solo se carga el vídeo que eliges; los demás son imágenes, para que nada se atasque.</p>`;
+  if (id === 'taller') html += `<div class="reto" id="reto"></div>`;
+  if (sinVer.length) html += sinVer.map(entrada).join('');
+  if (lista.length && !sinVer.length) html += '<p class="visto">Ya lo has visto todo. Esto es lo anterior:</p>';
+  if (vistas.length) html += vistas.map(entrada).join('');
+  if (!lista.length && id !== 'aula' && id !== 'taller') html += '<p class="visto">Todavía no hay nada aquí. ¿Empiezas tú?</p>';
+  abrir(html, c => {
+    lista.forEach(x => mem.vistas[x.id] = true); guardar();
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = VIDEOS[b.dataset.v]; c.querySelector('#rep').innerHTML = `<div class="reproductor"><div><b>${v[0]}</b><br><span style="opacity:.8">Aquí se reproduciría el vídeo del Aula magna (solo se carga este).</span></div></div>`; c.querySelector('#rep').scrollIntoView({ block: 'nearest' }); });
+    if (id === 'taller') { if (mem.retoHecho) c.querySelector('#reto').innerHTML = '<div class="entrada"><b>Reto de hoy: hecho ✓</b><p>Mañana habrá otro.</p></div>'; else pintarReto(c.querySelector('#reto'), 0, 0); }
+  });
+}
+function pintarReto(cont, i, aciertos) {
+  if (i >= RETO.length) { mem.retoHecho = true; guardar(); cont.innerHTML = `<div class="entrada nueva"><b>¡Reto hecho!</b><p>${aciertos} de ${RETO.length} aciertos · +${aciertos} apuntes para tu mochila.</p></div>`; mem.apuntes += aciertos; guardar(); pintarDia(); return; }
+  const [q, ops, ok] = RETO[i];
+  cont.innerHTML = `<p class="meta">Pregunta ${i + 1} de ${RETO.length}</p><p><b>${q}</b></p>` + ops.map((o, k) => `<button class="op" data-k="${k}">${o}</button>`).join('');
+  cont.querySelectorAll('.op').forEach(b => b.onclick = () => { const k = +b.dataset.k; b.classList.add(k === ok ? 'bien' : 'mal'); cont.querySelectorAll('.op').forEach(x => x.disabled = true); setTimeout(() => pintarReto(cont, i + 1, aciertos + (k === ok ? 1 : 0)), 700); });
+}
+
+// ---- Mapa y lista: llegar sin andar ----
+$('#bMapa').onclick = () => {
+  const tu = campus ? campus.cerca() : null;
+  const btns = EDIFICIOS.map(e => { const x = (e.x + 60) / 120 * 100, y = (e.z + 48) / 82 * 100; return `<button data-ed="${e.id}" class="${mem.visitados[e.id] ? '' : 'sin-ver'}" style="left:${x}%;top:${y}%">${e.name}</button>`; }).join('');
+  abrir(`<h2 id="pTitulo">El campus</h2><p class="sub">Toca un edificio para ir. El puntito naranja es lo que aún no has visto.</p>
+    <div class="mapa"><svg class="tierra" viewBox="0 0 120 82" preserveAspectRatio="none"><path d="M2 2 H116 V60 L 86 78 H2 Z" fill="#bcd59a"/><path d="M86 78 L116 60 V64 L 88 81 Z" fill="#f1dcae"/></svg>${btns}</div>
+    <div class="climas" aria-label="Probar el tiempo de la red (solo en el boceto)"><span class="meta" style="align-self:center;margin-right:4px">Probar el tiempo:</span>${Object.keys(CLIMAS).map(k => `<button data-c="${k}">${CLIMAS[k][0]}</button>`).join('')}</div>`, c => {
+    c.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { cerrar(); destinoGuiado = b.dataset.ed; campus && campus.teletransportar(b.dataset.ed); setTimeout(() => entrarCartel(E[b.dataset.ed]), 300); });
+    c.querySelectorAll('[data-c]').forEach(b => b.onclick = () => ponerClima(b.dataset.c));
+  });
+};
+$('#bLista').onclick = () => abrir(`<h2 id="pTitulo">Lista</h2><p class="sub">Todo, sin campus. Es el inicio de siempre.</p><div class="lista">` + EDIFICIOS.map(e => { const n = nuevas(e.id); return `<button class="fila" data-ent="${e.id}"><b>${e.name}</b>${n ? `<em>${n} sin ver</em>` : '<span>al día</span>'}</button>`; }).join('') + `</div><h3 style="font:700 18px 'Bricolage Grotesque',Inter;margin:20px 0 8px">Gente en la red ahora</h3><p class="visto" style="margin-top:0">En el campus se les reconoce por el aro de color y el puntito verde.</p><div class="lista">` + GENTE.map((g, i) => `<button class="fila" data-g="${i}"><b><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${g.color};margin-right:8px"></span>${g.alias}</b><span>${g.curso} · ${g.equipo} · ✉️ Mensaje</span></button>`).join('') + `</div>`, c => { c.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => entrar(b.dataset.ent)); c.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cerrar(); setTimeout(() => { const g = GENTE[+b.dataset.g]; abrirFicha(g, campus ? campus.pantallaPersona(g) || { x: innerWidth / 2, y: innerHeight / 2 } : { x: innerWidth / 2, y: innerHeight / 2 }); }, 350); }); });
+$('#bAvisos').onclick = () => { const imp = candidatas().filter(c => c.imp); abrir(`<h2 id="pTitulo">Avisos</h2><p class="sub">Solo lo importante.</p><div class="lista">` + (imp.length ? imp.map(p => `<button class="fila" data-ent="${p.ed}"><b>${p.tipo}</b><span>${p.txt}</span></button>`).join('') : '<p class="visto">No hay nada importante. Puedes pasear tranquilamente.</p>') + `</div>`, c => c.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => entrar(b.dataset.ent))); };
+$('#tiempo').onclick = () => abrir(`<h2 id="pTitulo">${CLIMAS[climaAhora][0]} El tiempo de la red: ${CLIMAS[climaAhora][1].toLowerCase()}</h2><p class="sub">${CLIMAS[climaAhora][2]}</p><p class="nota">El tiempo sale de reglas que se pueden comprobar: publicaciones y respuestas de la semana y preguntas que esperan. Nunca dice quién participa y quién no.</p>`);
+
+// ---- Sonido (apagado al principio): campana y chapuzón ----
+let ac = null, sonido = false;
+$('#bSonido').onclick = () => { sonido = !sonido; $('#bSonido').textContent = sonido ? '🔊' : '🔇'; $('#bSonido').setAttribute('aria-pressed', sonido); $('#bSonido').setAttribute('aria-label', sonido ? 'Quitar el sonido' : 'Activar el sonido'); };
+function campana() { if (!sonido) return; try { ac = ac || new AudioContext(); const t = ac.currentTime; for (const [f, v] of [[523, .2], [1046, .08], [1567, .05]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 2.5); } } catch {} }
+function chof() { if (!sonido) return; try { ac = ac || new AudioContext(); const t = ac.currentTime, n = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = n; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .5; s.connect(f).connect(g).connect(ac.destination); s.start(t); } catch {} }
+function bocadillo(p, t) { const d = document.createElement('div'); d.className = 'bocadillo'; d.textContent = t; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1300); }
+
+// ---- Cartel al acercarte ----
+let cercano = null;
+function entrarCartel(e) { cercano = e; if (!e) return $('#cartel').classList.remove('ver'); const n = nuevas(e.id); $('#cartelTxt').innerHTML = `<b>${e.name}</b>${n ? ` · <em style="font-style:normal;color:#c46a2c">${n} sin ver</em>` : ''}`; $('#cartel').classList.add('ver'); }
+$('#cartelBtn').onclick = () => cercano && entrar(cercano.id);
+
+// ---- Equipos (puntos de equipo) y retos ocultos ----
+mem.apuntes = mem.apuntes ?? 14;
+const EQUIPOS = [['Sintagma', 9, '#b9cde0'], ['Morfema', 7, '#f4b37d'], ['Fonema', 11, '#b8d9ce'], ['Lexema', 6, '#c8b3df']]; // participantes distintos este tema, de 15
+const MI_EQUIPO = 'Morfema';
+function misContribuciones() { const t = Object.values(mem.temas || {}).reduce((a, x) => a + x.length, 0), l = (mem.lecturas || []).filter(x => x.aprobada).length; return Math.min(3, t + l + (mem.retoHecho ? 1 : 0)); }
+function pintarEquipos() {
+  // El equipo avanza por AMPLITUD (cuántos distintos participan), no por la suma de puntos: nadie puede hacerlo todo solo
+  const mias = misContribuciones(), lista = EQUIPOS.map(([n, p, c]) => [n, p + (n === MI_EQUIPO && mias > 0 ? 1 : 0), c]);
+  $('#equipos').innerHTML = lista.map(([n, p, c]) => `<div class="eq ${n === MI_EQUIPO ? 'tuyo' : ''}"><span>${n === MI_EQUIPO ? '★ ' : ''}${n}</span><span class="barra" style="position:relative"><i style="width:${Math.round(p / 15 * 100)}%;background:${c}"></i><s style="position:absolute;left:60%;top:-2px;bottom:-2px;width:2px;background:#24213a;opacity:.35"></s></span><b>${p}/15</b></div>`).join('');
+  $('#cajaEq .cabeza span').textContent = 'tema: ' + (($('#temaTit') && $('#temaTit').textContent.replace('Tema del mes: ', '')) || 'este tema');
+  const mini = $('#cajaEq .mini'); if (mini) mini.innerHTML = `Cuenta cuántos <b>distintos</b> participáis (meta: 9 de 15, la rayita). Cada persona cuenta hasta 3 veces por tema; tú llevas <b>${mias}/3</b>. Lo demás suma a tu nivel. Equipos nuevos con cada tema.`;
+}
+const OCULTOS = [
+  ['campana', '🔔', 'Algo suena en lo alto si te atreves a tocarlo.'],
+  ['chapuzon', '🌊', 'El mar guarda un secreto para quien no tiene miedo a mojarse.'],
+  ['perdidos', '📓', 'Tres apuntes se han perdido por el campus. ¿Los encuentras?'],
+  ['explorador', '🧭', 'Quien entra en todos los edificios…'],
+  ['saludo', '👋', 'Un campus es su gente. Saluda a alguien.'],
+  ['madrugador', '🌅', 'Hay quien llega antes de que abra la cafetería.'],
+];
+mem.ocultos = mem.ocultos || {}; mem.perdidos = mem.perdidos || {};
+function pintarOcultos(nuevo) {
+  const n = OCULTOS.filter(o => mem.ocultos[o[0]]).length; $('#ocCuenta').textContent = n + ' de ' + OCULTOS.length;
+  $('#ocultos').innerHTML = OCULTOS.map(([id, ic]) => `<button class="oculto ${mem.ocultos[id] ? 'hallado' : ''} ${id === nuevo ? 'nuevo' : ''}" data-o="${id}" aria-label="${mem.ocultos[id] ? 'Reto oculto conseguido' : 'Reto oculto sin descubrir'}">${mem.ocultos[id] ? ic : '?'}</button>`).join('');
+  $('#ocultos').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const o = OCULTOS.find(x => x[0] === b.dataset.o); $('#ocPista').textContent = (mem.ocultos[o[0]] ? '¡Conseguido! ' : '') + o[2] + (o[0] === 'perdidos' && !mem.ocultos.perdidos ? ` (${Object.keys(mem.perdidos).length} de 3)` : ''); });
+}
+function hallar(id, p) {
+  if (mem.ocultos[id]) return; mem.ocultos[id] = true; guardar(); pintarOcultos(id);
+  const o = OCULTOS.find(x => x[0] === id); $('#ocPista').textContent = '¡Reto oculto conseguido! ' + o[2];
+  if (p) bocadillo(p, '+2 ' + o[1]); ganar(2, $('#cajaOc')); pintarEquipos();
+}
+document.querySelectorAll('.caja button.cabeza').forEach(b => b.onclick = () => { const c = b.closest('.caja'); c.classList.toggle('abierta'); b.setAttribute('aria-expanded', c.classList.contains('abierta')); });
+if (new Date().getHours() < 9) setTimeout(() => hallar('madrugador'), 3000);
+
+// ---- Gente: nombre al pasar; ficha para saludar o mandar un mensaje ----
+const GENTE = [
+  { alias: 'Morfema Curioso', equipo: 'Morfema', curso: '4.º', color: '#f4d8a5', cerca: 'cafe' },
+  { alias: 'Tilde Discreta', equipo: 'Fonema', curso: '2.º', color: '#a9c78a', cerca: 'biblio' },
+  { alias: 'Sílaba Tónica', equipo: 'Lexema', curso: '2.º', color: '#b8d9ce', cerca: 'patio' },
+  { alias: 'Gerundio Ágil', equipo: 'Sintagma', curso: 'egresada 2025 · mentora de prácticas', color: '#b9cde0', cerca: 'empleo' },
+  { alias: 'Elipsis Breve', equipo: 'Morfema', curso: 'egresado 2024 · mentor de TFG', color: '#c8b3df', cerca: 'tfg' },
+];
+let fichaDe = null;
+function abrirFicha(g, p) {
+  fichaDe = g; $('#ptip').classList.remove('ver'); $('#fAv').style.background = g.color; $('#fNom').textContent = g.alias; $('#fEq').textContent = g.curso + ' · equipo ' + g.equipo;
+  $('#fMsg').value = ''; $('#fEnv').textContent = 'Mandar'; $('#fSal').textContent = '👋 Saludar';
+  const f = $('#ficha'); f.style.left = Math.min(innerWidth - 135, Math.max(135, p.x)) + 'px'; f.style.top = Math.max(200, p.y) + 'px'; f.classList.add('ver');
+}
+const cerrarFicha = () => { $('#ficha').classList.remove('ver'); fichaDe = null; };
+$('#fichaX').onclick = cerrarFicha;
+$('#fMsg').addEventListener('keydown', e => e.stopPropagation());
+$('#fEnv').onclick = () => { if (!$('#fMsg').value.trim()) return $('#fMsg').focus(); $('#fEnv').textContent = 'Enviado ✓'; $('#fMsg').value = ''; setTimeout(cerrarFicha, 900); };
+$('#fSal').onclick = () => { $('#fSal').textContent = '¡Saludado!'; hallar('saludo'); setTimeout(cerrarFicha, 900); };
+pintarEquipos(); pintarOcultos();
+// En el móvil, equipo y retos ocultos van dentro de la misma hoja que «Tu día»
+function colocarColumnas() { const m = matchMedia('(max-width:760px)').matches, iz = $('.izqcol'), dia = $('#dia'); if (m && iz.parentElement !== dia) { dia.insertBefore(iz, dia.children[1]); iz.querySelectorAll('.caja').forEach(c => { c.classList.remove('abierta'); c.querySelector('button.cabeza').setAttribute('aria-expanded', 'false'); }); } if (!m && iz.parentElement === dia) document.body.insertBefore(iz, dia); }
+colocarColumnas(); addEventListener('resize', colocarColumnas);
+
+if (webglOk()) {
+  campus = crearCampus($('#mundo'), {
+    onPlaca: (d, pt) => abrirPlaca(d),
+    gente: GENTE, perdidos: [[44, 31, 'a'], [-12, -33, 'b'], [-52, 14, 'c']].filter(x => !mem.perdidos[x[2]]),
+    onPersona: (g, p) => { const t = $('#ptip'); if (!g || fichaDe) return t.classList.remove('ver'); t.innerHTML = `<b>${g.alias}</b> <span>· ${g.equipo}</span>`; t.style.left = p.x + 'px'; t.style.top = p.y + 'px'; t.classList.add('ver'); },
+    onPersonaClick: (g, p) => abrirFicha(g, p),
+    onHallazgo: (id, p) => { mem.perdidos[id] = true; guardar(); const n = Object.keys(mem.perdidos).length; bocadillo(p, '📓 ' + n + ' de 3'); if (n >= 3) hallar('perdidos', p); else { ganar(1, $('#cajaOc')); pintarOcultos(); } },
+    onPaso: () => $('#ayuda').classList.add('fuera'),
+    onCerca: e => { entrarCartel(e); if (e && pistaActual && e.id === pistaActual.ed) { $('#pista').classList.remove('ver'); document.body.classList.remove('con-pista'); } },
+    onLlegada: () => { if (destinoGuiado) { const id = destinoGuiado; destinoGuiado = null; entrarCartel(E[id]); campus.señalar(null); } },
+    onToque: e => { destinoGuiado = e.id; campus.ir(e.id); },
+    onCampana: p => { bocadillo(p, '¡Dong!'); campana(); hallar('campana', p); },
+    onChapuzon: p => { bocadillo(p, '¡Chof!'); chof(); hallar('chapuzon', p); },
+    onFrame: () => { if (!campus) return; if (fichaDe) { const p = campus.pantallaPersona(fichaDe); if (p) { $('#ficha').style.left = Math.min(innerWidth - 135, Math.max(135, p.x)) + 'px'; $('#ficha').style.top = Math.max(200, p.y) + 'px'; } }
+      // Etiqueta del edificio cercano o señalado; flecha si lo señalado no se ve
+      const obj = campus.objetivo(), cerca = campus.cerca(), et = $('#etiqueta'), fl = $('#flecha');
+      const mostrar = obj || cerca;
+      if (mostrar) { const p = campus.posEdificio(mostrar.id); if (p.dentro) { et.style.left = p.x + 'px'; et.style.top = p.y + 'px'; const n = nuevas(mostrar.id); et.innerHTML = mostrar.name + (n ? ` · <em>${n}</em>` : ''); et.style.opacity = 1; } else et.style.opacity = 0; } else et.style.opacity = 0;
+      if (obj) { const p = campus.posEdificio(obj.id); if (!p.dentro) { const cx = innerWidth / 2, cy = innerHeight / 2, a = Math.atan2(p.y - cy, p.x - cx), r = Math.min(innerWidth, innerHeight) / 2 - 40; fl.style.left = (cx + Math.cos(a) * Math.min(r * 1.6, innerWidth / 2 - 34)) + 'px'; fl.style.top = (cy + Math.sin(a) * Math.min(r, innerHeight / 2 - 34)) + 'px'; fl.style.transform = `translate(-50%,-50%) rotate(${a}rad)`; fl.classList.add('ver'); } else fl.classList.remove('ver'); } else fl.classList.remove('ver');
+    },
+  });
+}
+ponerClima('sol'); actualizarAvisos();
+
+
+
+// ---- «Tu día en el campus»: se juega sin parar el mundo ----
+mem.apuntes = mem.apuntes ?? 14; mem.dia = mem.dia || {};
+const SABIAS = [['La Nueva gramática de la lengua española la elaboraron entre las 22 academias de la lengua.', 'RAE y ASALE'], ['«Murciélago» es una de las pocas palabras del español con las cinco vocales.', 'curiosidad clásica'], ['En el mundo se hablan unas 7.000 lenguas; casi la mitad están en peligro.', 'Ethnologue y UNESCO']];
+const PALABRA = 'SINTAXIS';
+function ganar(n, desde) {
+  mem.apuntes += n; guardar(); $('#nApuntes').textContent = mem.apuntes;
+  const r = (desde || $('#dia')).getBoundingClientRect(), m = $('#mochila').getBoundingClientRect();
+  const v = document.createElement('div'); v.className = 'vuela'; v.textContent = '📓'; v.style.left = (r.left + r.width / 2) + 'px'; v.style.top = (r.top + 10) + 'px'; document.body.appendChild(v);
+  requestAnimationFrame(() => { v.style.transform = `translate(${m.left - r.left - r.width / 2}px, ${m.top - r.top - 10}px) scale(.6)`; v.style.opacity = '.2'; });
+  setTimeout(() => { v.remove(); $('#mochila').classList.remove('sube'); void $('#mochila').offsetWidth; $('#mochila').classList.add('sube'); }, 800);
+  pintarDia();
+}
+function pintarDia() {
+  $('#nApuntes').textContent = mem.apuntes;
+  const est = (id, txt, cls) => { const e = $(id); e.textContent = txt; e.className = 'estado ' + cls; };
+  mem.dia.sabias ? est('#sabEst', 'Visto', 'hecho') : est('#sabEst', 'Nuevo', 'nuevo');
+  mem.dia.pregunta ? est('#preEst', 'Enviada ✓', 'hecho') : est('#preEst', '1 pregunta', 'nuevo');
+  const pal = mem.dia.palabra; pal && pal.ok ? est('#palEst', 'Sacada ✓', 'hecho') : pal && pal.intentos && pal.intentos.length >= 6 ? est('#palEst', 'Mañana otra', 'medio') : pal && pal.intentos && pal.intentos.length ? est('#palEst', pal.intentos.length + '/6', 'medio') : est('#palEst', 'Jugar', 'nuevo');
+  mem.retoHecho ? est('#retEst', 'Hecho ✓', 'hecho') : est('#retEst', '0/3', 'nuevo');
+  const pend = [!mem.dia.sabias, !mem.dia.pregunta, !(pal && (pal.ok || (pal.intentos || []).length >= 6)), !mem.retoHecho].filter(Boolean).length;
+  $('#nDia').textContent = pend; $('#nDia').style.display = pend ? '' : 'none';
+}
+document.querySelectorAll('.mision>button').forEach(b => b.onclick = () => {
+  const m = b.parentElement, abrir = !m.classList.contains('abierta');
+  document.querySelectorAll('.mision').forEach(x => { x.classList.remove('abierta'); x.firstElementChild.setAttribute('aria-expanded', 'false'); });
+  if (abrir) { m.classList.add('abierta'); b.setAttribute('aria-expanded', 'true'); }
+  if (abrir && m.dataset.m === 'sabias' && !mem.dia.sabias) { mem.dia.sabias = true; guardar(); setTimeout(() => ganar(1, m), 600); }
+  if (abrir && m.dataset.m === 'reto' && !mem.retoHecho) pintarRetoDia($('#retoDia'), 0, 0);
+  if (abrir && m.dataset.m === 'palabra') { pintarPalabra(); if (!matchMedia('(max-width:760px)').matches) setTimeout(() => $('#palIn').focus(), 50); }
+});
+function carrusel(cont, n, pintar) {
+  let i = 0; const hoja = cont.querySelector('.hoja'), pt = cont.querySelector('.pt');
+  const puntitos = () => { pt.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join(''); };
+  function ir(dir) {
+    const sig = (i + dir + n) % n; hoja.classList.add(dir > 0 ? 'sale-izq' : 'sale-der');
+    setTimeout(() => { i = sig; pintar(i); puntitos(); hoja.classList.remove('sale-izq', 'sale-der'); hoja.classList.add(dir > 0 ? 'sale-der' : 'sale-izq'); void hoja.offsetWidth; hoja.classList.remove('sale-izq', 'sale-der'); try { clic(); } catch {} }, 180);
+  }
+  cont.querySelectorAll('.navc [data-dir]').forEach(b => b.onclick = e => { e.stopPropagation(); ir(+b.dataset.dir); });
+  let x0 = null, y0 = null;
+  cont.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.target.closest('textarea,input,button')) return; x0 = e.clientX; y0 = e.clientY; });
+  cont.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dy) < 40) ir(dx < 0 ? 1 : -1); });
+  cont.addEventListener('pointercancel', () => x0 = null);
+  pintar(0); puntitos(); return { ir, indice: () => i };
+}
+const carSab = carrusel($('#carSab'), SABIAS.length, k => { $('#sabTxt').textContent = SABIAS[k][0]; $('#sabFuente').textContent = 'Fuente: ' + SABIAS[k][1] + ' (en la red, con su enlace).'; $('#sabMe').textContent = '♡ Me gusta'; });
+const PREGUNTAS = ['¿Hay algo que sientes que no aprendiste bien? ¿Qué te habría ayudado?', '¿Qué asignatura te sorprendió más, para bien o para mal?', '¿Qué consejo le darías a quien empieza 1.º?', '¿Qué echas de menos en la red?'];
+mem.dia.preguntas = mem.dia.preguntas || {};
+const carPre = carrusel($('#carPre'), PREGUNTAS.length, k => { $('#preQ').textContent = PREGUNTAS[k]; const hecha = mem.dia.preguntas[k]; $('#preTxt').value = ''; $('#preTxt').disabled = !!hecha; $('#preTxt').placeholder = hecha ? 'Ya la has respondido. ¡Gracias!' : ''; $('#preEnv').disabled = !!hecha; $('#preEnv').textContent = hecha ? 'Enviada ✓' : 'Enviar'; });
+$('#sabMe').onclick = () => { $('#sabMe').textContent = '♥ Te gusta'; };
+$('#preEnv').onclick = () => { if (!$('#preTxt').value.trim()) return $('#preTxt').focus(); const k = carPre.indice(); mem.dia.preguntas[k] = true; mem.dia.pregunta = true; guardar(); $('#preTxt').value = ''; $('#preTxt').disabled = true; $('#preTxt').placeholder = '¡Gracias! La coordinación lo leerá.'; $('#preEnv').textContent = 'Enviada ✓'; $('#preEnv').disabled = true; ganar(2, $('[data-m=pregunta]')); if (Object.keys(mem.dia.preguntas).length < PREGUNTAS.length) setTimeout(() => carPre.ir(1), 1400); };
+function pintarPalabra() {
+  const pal = mem.dia.palabra = mem.dia.palabra || { intentos: [] };
+  $('#palTablero').innerHTML = pal.intentos.map(w => '<div class="casillas">' + [...w].map((ch, i) => `<i class="${PALABRA[i] === ch ? 'bien' : PALABRA.includes(ch) ? 'casi' : 'no'}">${ch}</i>`).join('') + '</div>').join('') + (pal.ok || pal.intentos.length >= 6 ? '' : '<div class="casillas">' + '<i></i>'.repeat(8) + '</div>');
+  const fin = pal.ok || pal.intentos.length >= 6; $('#palIn').disabled = $('#palOk').disabled = fin;
+  if (pal.ok) { $('#palMsg').textContent = '¡La has sacado! Eres la primera persona hoy.'; $('#palSub').textContent = '8 letras · la has sacado tú'; } else if (fin) $('#palMsg').textContent = 'Era «' + PALABRA.toLowerCase() + '». Mañana, otra.';
+}
+function probarPalabra() {
+  const w = $('#palIn').value.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (w.length !== 8) { $('#palMsg').textContent = 'Tiene que tener 8 letras.'; return; }
+  const pal = mem.dia.palabra; pal.intentos.push(w); $('#palIn').value = ''; if (w === PALABRA) { pal.ok = true; ganar(3, $('[data-m=palabra]')); } guardar(); pintarPalabra(); pintarDia();
+}
+$('#palOk').onclick = probarPalabra; $('#palIn').addEventListener('keydown', e => { if (e.key === 'Enter') probarPalabra(); e.stopPropagation(); });
+document.querySelectorAll('#dia textarea, #dia input').forEach(x => x.addEventListener('keydown', e => e.stopPropagation()));
+function pintarRetoDia(cont, i, aciertos) {
+  if (i >= RETO.length) { mem.retoHecho = true; guardar(); cont.innerHTML = `<p><b>¡Reto hecho!</b> ${aciertos} de ${RETO.length} aciertos.</p>`; $('#retSub').textContent = aciertos + ' de 3 aciertos'; ganar(aciertos, $('[data-m=reto]')); return; }
+  const [q, ops, ok] = RETO[i]; $('#retEst').textContent = i + '/3';
+  cont.innerHTML = `<p><b>${q}</b></p>` + ops.map((o, k) => `<button class="op" data-k="${k}">${o}</button>`).join('');
+  cont.querySelectorAll('.op').forEach(b => b.onclick = () => { const k = +b.dataset.k; b.classList.add(k === ok ? 'bien' : 'mal'); cont.querySelectorAll('.op').forEach(x => x.disabled = true); setTimeout(() => pintarRetoDia(cont, i + 1, aciertos + (k === ok ? 1 : 0)), 650); });
+}
+$('#botonDia').onclick = () => document.body.classList.contains('dia-abierto') ? cerrarHoja() : abrirHoja();
+document.addEventListener('pointerdown', e => { if (document.body.classList.contains('dia-abierto') && !e.target.closest('#dia,#botonDia')) cerrarHoja(); });
+pintarDia();
+
+// ---- Paneles en el ordenador: ✕ para quitar; «Tu día» se esconde solo y vuelve al acercar el ratón ----
+mem.paneles = mem.paneles || {};
+const esMovil = () => matchMedia('(max-width:760px)').matches;
+const dia = $('#dia'), izq = $('.izqcol'), leng = $('#lengueta'), chip = $('#chipIzq');
+let temporizador = null, encimaDia = false;
+function pendientes() { return +$('#nDia').textContent || 0; }
+function esconderDia() { if (esMovil()) return; if (encimaDia || dia.contains(document.activeElement) || dia.querySelector('.mision.abierta input:focus, .mision.abierta textarea:focus')) return programarEsconder(); dia.classList.add('escondido'); leng.classList.add('ver'); $('#nLeng').textContent = pendientes(); $('#nLeng').style.display = pendientes() ? '' : 'none'; }
+function programarEsconder(ms = 6000) { clearTimeout(temporizador); if (!esMovil() && !mem.paneles.diaQuitado) temporizador = setTimeout(esconderDia, ms); }
+function sacarDia() { dia.classList.remove('escondido'); leng.classList.remove('ver'); programarEsconder(); }
+dia.addEventListener('mouseenter', () => { encimaDia = true; clearTimeout(temporizador); });
+dia.addEventListener('mouseleave', () => { encimaDia = false; programarEsconder(2500); });
+dia.addEventListener('focusin', () => clearTimeout(temporizador));
+addEventListener('mousemove', e => { if (esMovil() || mem.paneles.diaQuitado) return; if (dia.classList.contains('escondido') && e.clientX > innerWidth - 36 && e.clientY > 60) sacarDia(); });
+leng.onclick = () => { mem.paneles.diaQuitado = false; guardar(); sacarDia(); };
+$('#xDia').onclick = () => { if (esMovil()) return cerrarHoja(); mem.paneles.diaQuitado = true; guardar(); clearTimeout(temporizador); dia.classList.add('escondido'); leng.classList.add('ver'); $('#nLeng').textContent = pendientes(); };
+$('#xIzq').onclick = () => { if (esMovil()) return cerrarHoja(); mem.paneles.izqQuitado = true; guardar(); izq.classList.add('quitado'); chip.classList.add('ver'); };
+chip.onclick = () => { mem.paneles.izqQuitado = false; guardar(); izq.classList.remove('quitado'); chip.classList.remove('ver'); };
+if (mem.paneles.izqQuitado) { izq.classList.add('quitado'); chip.classList.add('ver'); }
+if (mem.paneles.diaQuitado) { dia.classList.add('escondido'); leng.classList.add('ver'); } else programarEsconder(8000);
+
+// ---- En el móvil: deslizar desde el borde derecho abre la hoja; deslizar hacia abajo la cierra ----
+var abrirHoja = function () { document.body.classList.add('dia-abierto'); $('#botonDia').setAttribute('aria-expanded', 'true'); };
+function cerrarHoja() { document.body.classList.remove('dia-abierto'); $('#botonDia').setAttribute('aria-expanded', 'false'); }
+let toque = null;
+addEventListener('touchstart', e => { const t = e.touches[0]; toque = { x: t.clientX, y: t.clientY, borde: t.clientX > innerWidth - 28, enHoja: !!e.target.closest('#dia .cab') }; }, { passive: true });
+addEventListener('touchmove', e => { if (!toque || !esMovil()) return; const t = e.touches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
+  if (toque.borde && dx < -45 && Math.abs(dy) < 60) { abrirHoja(); toque = null; }
+  else if (toque.enHoja && dy > 60) { cerrarHoja(); toque = null; } }, { passive: true });
+addEventListener('touchend', () => toque = null, { passive: true });
+
+
+// ---- Móvil: baraja fluida. Las tarjetas no cambian de tamaño; la que se va se encoge y se apaga al moverla ----
+const puntos = document.createElement('div'); puntos.className = 'puntos-hoja'; puntos.setAttribute('aria-hidden', 'true');
+let actual = -1, pintando = false;
+function clic() {
+  try { navigator.vibrate && navigator.vibrate(6); } catch {}
+  if (!sonido) return;
+  try { ac = ac || new AudioContext(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(900, t + .03); g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .06); } catch {}
+}
+function activar(t) {
+  // Lo que pasa al llegar a una tarjeta: el dato cuenta como visto, el reto empieza, la palabra se pinta
+  if (t.classList.contains('mision') && !t.classList.contains('abierta')) {
+    t.classList.add('abierta'); const m = t.dataset.m;
+    if (m === 'sabias' && !mem.dia.sabias) { mem.dia.sabias = true; guardar(); setTimeout(() => ganar(1, t), 500); }
+    if (m === 'reto' && !mem.retoHecho) pintarRetoDia($('#retoDia'), 0, 0);
+    if (m === 'palabra') pintarPalabra();
+  }
+}
+function altoCab() { return (dia.querySelector('.cab').offsetHeight || 56) + 6; }
+function pintarBaraja() {
+  pintando = false; if (!esMovil() || !document.body.classList.contains('dia-abierto')) return;
+  const ts = tarjetasHoja(), tope = dia.getBoundingClientRect().top + altoCab(); let cerca = 0, dmin = 1e9;
+  ts.forEach((t, i) => {
+    const r = t.getBoundingClientRect(), d = r.top - tope, k = Math.min(1, Math.abs(d) / (r.height || 1));
+    // la que sube se encoge y se apaga; la que viene de abajo llega casi entera
+    const esc = d < 0 ? 1 - .1 * k : 1 - .03 * k, op = d < 0 ? 1 - .6 * k : 1 - .25 * k;
+    t.style.transform = `scale(${esc.toFixed(3)})`; t.style.opacity = op.toFixed(3);
+    if (Math.abs(d) < dmin) { dmin = Math.abs(d); cerca = i; }
+  });
+  if (cerca !== actual) { if (actual !== -1) clic(); actual = cerca; activar(ts[cerca]); puntos.querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i === cerca)); }
+}
+dia.addEventListener('scroll', () => { if (!pintando) { pintando = true; requestAnimationFrame(pintarBaraja); } }, { passive: true });
+// Tocar el título de una tarjeta en el móvil la trae arriba con suavidad
+dia.addEventListener('click', e => { if (!esMovil()) return; const cab = e.target.closest('.mision>button, button.cabeza'); if (!cab) return; e.stopImmediatePropagation(); cab.closest('.mision, .caja').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, true);
+
+// ---- Móvil: páginas de la hoja que se pasan deslizando de lado ----
+const PAGINAS = ['dia', 'equipo', 'gente', 'espacios'];
+dia.dataset.pagina = 'dia';
+function crearTarjetasPagina() {
+  if (dia.querySelector('[data-pg="gente"]')) return;
+  const frag = document.createDocumentFragment();
+  GENTE.forEach((g, i) => { const d = document.createElement('div'); d.className = 'mision tarjeta-pg'; d.dataset.pg = 'gente';
+    d.innerHTML = `<div class="quien"><span class="av" style="background:${g.color}"></span><div><b>${g.alias}</b><small>${g.curso} · equipo ${g.equipo} · cerca de ${E[g.cerca].name}</small></div></div><textarea rows="3" placeholder="Escribe un mensaje…" aria-label="Mensaje para ${g.alias}"></textarea><div class="acc"><button class="btn" data-a="mandar">Mandar</button><button class="btn suave" data-a="saludar">👋 Saludar</button><button class="btn suave" data-a="ver">Verle en el campus</button></div>`;
+    d.querySelector('textarea').addEventListener('keydown', e => e.stopPropagation());
+    d.querySelector('[data-a=mandar]').onclick = e => { const t = d.querySelector('textarea'); if (!t.value.trim()) return t.focus(); t.value = ''; e.target.textContent = 'Enviado ✓'; };
+    d.querySelector('[data-a=saludar]').onclick = e => { e.target.textContent = '¡Saludado!'; hallar('saludo'); };
+    d.querySelector('[data-a=ver]').onclick = () => { cerrarHoja(); campus && campus.ir(g.cerca); };
+    frag.appendChild(d); });
+  EDIFICIOS.forEach(e => { const d = document.createElement('div'); d.className = 'mision tarjeta-pg'; d.dataset.pg = 'espacios';
+    const n = nuevas(e.id); d.innerHTML = `<b>${e.name}</b><small>${n ? n + ' sin ver' : 'al día'}${mem.visitados[e.id] ? '' : ' · aún no has entrado'}</small><div class="acc" style="margin-top:12px"><button class="btn" data-a="entrar">Entrar</button><button class="btn suave" data-a="ir">Ir andando</button></div>`;
+    d.querySelector('[data-a=entrar]').onclick = () => { cerrarHoja(); entrar(e.id); };
+    d.querySelector('[data-a=ir]').onclick = () => { cerrarHoja(); destinoGuiado = e.id; campus && campus.ir(e.id); };
+    frag.appendChild(d); });
+  dia.insertBefore(frag, puntos.parentElement === dia ? puntos : null);
+}
+function irPagina(nombre, atras) {
+  if (dia.dataset.pagina === nombre) return;
+  dia.dataset.pagina = nombre; dia.classList.remove('cambia', 'atras'); void dia.offsetWidth; dia.classList.add('cambia'); if (atras) dia.classList.add('atras');
+  dia.querySelectorAll('.paginas [data-ir]').forEach(b => b.setAttribute('aria-selected', b.dataset.ir === nombre));
+  const tab = dia.querySelector(`.paginas [data-ir="${nombre}"]`); tab && tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  puntos.innerHTML = tarjetasHoja().map(() => '<i></i>').join(''); actual = -1; dia.scrollTop = 0; requestAnimationFrame(pintarBaraja);
+  try { clic(); } catch {}
+}
+dia.querySelectorAll('.paginas [data-ir]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const i = PAGINAS.indexOf(b.dataset.ir), j = PAGINAS.indexOf(dia.dataset.pagina); irPagina(b.dataset.ir, i < j); }));
+// Deslizar de lado: dentro de «¿Sabías que…?» y «Cuéntanos» cambia el dato o la pregunta; en el resto, la página
+let lado = null;
+dia.addEventListener('touchstart', e => { const t = e.touches[0]; lado = { x: t.clientX, y: t.clientY, car: e.target.closest('[data-m=sabias],[data-m=pregunta]'), campo: !!e.target.closest('textarea,input') }; }, { passive: true });
+dia.addEventListener('touchend', e => {
+  if (!lado || !esMovil()) return; const t = e.changedTouches[0], dx = t.clientX - lado.x, dy = t.clientY - lado.y, l = lado; lado = null;
+  if (Math.abs(dx) < 55 || Math.abs(dy) > 45 || l.campo) return;
+  if (l.car) { (l.car.dataset.m === 'sabias' ? carSab : carPre).ir(dx < 0 ? 1 : -1); return; }
+  const i = PAGINAS.indexOf(dia.dataset.pagina), j = Math.max(0, Math.min(PAGINAS.length - 1, i + (dx < 0 ? 1 : -1)));
+  if (j !== i) irPagina(PAGINAS[j], j < i);
+}, { passive: true });
+function tarjetasHoja() { return [...dia.querySelectorAll('.caja, .mision')].filter(t => t.offsetParent !== null || !esMovil()); }
+const abrirHojaAntes = abrirHoja;
+abrirHoja = function () {
+  abrirHojaAntes();
+  if (!puntos.parentElement) { dia.appendChild(puntos); }
+  crearTarjetasPagina();
+  puntos.innerHTML = tarjetasHoja().map(() => '<i></i>').join('');
+  const ts = tarjetasHoja(), pend = ts.find(t => t.querySelector('.estado.nuevo')) || ts[0];
+  actual = -1; requestAnimationFrame(() => { dia.scrollTop = pend.offsetTop - altoCab(); pintarBaraja(); });
+};
+
+// ---- Mensajes breves arriba: de vez en cuando, sin abrumar ----
+let breves = 0, abQue = null, abFuera = null;
+const MAX_BREVES = 4;
+function candidatosBreves() {
+  const c = [];
+  if (!mem.dia.sabias) c.push(['sabias', '💡', '¿Sabías que… ' + SABIAS[1][0].charAt(0).toLowerCase() + SABIAS[1][0].slice(1)]);
+  const pal = mem.dia.palabra; if (!(pal && (pal.ok || (pal.intentos || []).length >= 6))) c.push(['palabra', '🔤', 'Nadie ha sacado todavía la palabra del día. ¿Te atreves?']);
+  if (!mem.retoHecho) c.push(['reto', '⚡', 'El reto relámpago de hoy: 3 preguntas, un minuto.']);
+  if (!mem.dia.pregunta) c.push(['pregunta', '💭', 'Cuéntanos: ¿qué te habría ayudado en 1.º?']);
+  const eqs = EQUIPOS.map(([n, p]) => [n, p + (n === MI_EQUIPO ? mem.apuntes - 14 : 0)]).sort((a, b) => b[1] - a[1]), i = eqs.findIndex(x => x[0] === MI_EQUIPO);
+  if (i > 0) c.push(['equipo', '🏆', `${MI_EQUIPO} está a ${eqs[i - 1][1] - eqs[i][1]} apuntes de ${eqs[i - 1][0]}.`]);
+  const oc = OCULTOS.filter(o => !mem.ocultos[o[0]]); if (oc.length) c.push(['oculto', '❔', 'Hay ' + oc.length + ' retos ocultos por descubrir en el campus.']);
+  return c;
+}
+function mostrarBreve() {
+  if (breves >= MAX_BREVES) return;
+  const ocupado = document.body.classList.contains('abierto') || document.body.classList.contains('con-pista') || document.body.classList.contains('dia-abierto') || document.hidden;
+  if (ocupado) return setTimeout(mostrarBreve, 15000);
+  const c = candidatosBreves(); if (!c.length) return;
+  const [que, ic, txt] = c[breves % c.length]; breves++; abQue = que;
+  $('#abIc').textContent = ic; $('#abTxt').textContent = txt; const a = $('#avisoBreve'); a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver');
+  clearTimeout(abFuera); abFuera = setTimeout(() => { a.classList.remove('ver'); setTimeout(mostrarBreve, 50000); }, 12000);
+}
+$('#avisoBreve').onclick = () => {
+  $('#avisoBreve').classList.remove('ver'); clearTimeout(abFuera); setTimeout(mostrarBreve, 50000);
+  if (abQue === 'equipo' || abQue === 'oculto') { if (esMovil()) abrirHoja(); else { mem.paneles.izqQuitado = false; izq.classList.remove('quitado'); chip.classList.remove('ver'); } return; }
+  if (esMovil()) abrirHoja(); else { mem.paneles.diaQuitado = false; sacarDia(); }
+  const b = document.querySelector(`[data-m=${abQue}]>button`); if (b && !b.parentElement.classList.contains('abierta')) b.click(); b && b.scrollIntoView({ block: 'nearest' });
+};
+setTimeout(mostrarBreve, 30000);
+programarPista(5000);
+
+// =====================================================================
+// Boceto 11 · El campus por piezas
+// Todo lo nuevo llega como FICHAS (cartuchos/*.json). El motor no se toca:
+// cada molde tiene su validador; una ficha que no valida se ignora y no rompe nada.
+// =====================================================================
+const discreto = (txt) => { let d = $('#discreto'); if (!d) { d = document.createElement('div'); d.id = 'discreto'; d.className = 'discreto'; d.setAttribute('aria-live', 'polite'); document.body.appendChild(d); } d.textContent = txt; d.classList.add('ver'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove('ver'), 3200); };
+const fecha = s => new Date(s + 'T00:00:00');
+let HOY = new Date(); HOY.setHours(12);
+const MOLDES = {
+  evento: { validar: f => [!f.titulo && 'falta el título', !f.desde && 'falta «desde»', !f.hasta && 'falta «hasta»', !Array.isArray(f.decoracion) && 'falta la decoración'].filter(Boolean) },
+  tema: { validar: f => [!f.titulo && 'falta el título', !f.desde && 'falta «desde»', !f.hasta && 'falta «hasta»', !(Array.isArray(f.retos) && f.retos.length) && 'faltan los retos'].filter(Boolean) },
+  niveles: { validar: f => [!(f.abre && f.rangos) && 'faltan «abre» o «rangos»'].filter(Boolean) },
+};
+let FICHAS = []; // { archivo, ficha, estado: activa|espera|ignorada, motivo }
+async function cargarFichas() {
+  try {
+    const ind = await (await fetch('cartuchos/indice.json', { cache: 'no-store' })).json();
+    FICHAS = await Promise.all(ind.fichas.map(async a => {
+      try {
+        const f = await (await fetch('cartuchos/' + a, { cache: 'no-store' })).json();
+        const m = MOLDES[f.molde]; if (!m) return { archivo: a, ficha: f, estado: 'ignorada', motivo: `el motor no conoce el molde «${f.molde}»` };
+        const err = m.validar(f); if (err.length) return { archivo: a, ficha: f, estado: 'ignorada', motivo: err.join(', ') };
+        return { archivo: a, ficha: f, estado: 'valida' };
+      } catch { return { archivo: a, estado: 'ignorada', motivo: 'no se puede leer (formato roto)' }; }
+    }));
+  } catch { FICHAS = []; }
+  aplicarFichas();
+}
+function vigente(f) { return !f.desde || (fecha(f.desde) <= HOY && HOY <= fecha(f.hasta)); }
+function aplicarFichas() {
+  for (const x of FICHAS) if (x.estado !== 'ignorada') x.estado = vigente(x.ficha) ? 'activa' : 'espera';
+  const ev = FICHAS.find(x => x.estado === 'activa' && x.ficha.molde === 'evento');
+  if (campus) { campus.decorar(ev ? ev.ficha.decoracion : []); campus.nieve(ev && ev.ficha.nieve); }
+  const tm = FICHAS.find(x => x.estado === 'activa' && x.ficha.molde === 'tema');
+  pintarTema(tm && tm.ficha, ev && ev.ficha); pintarEquipos();
+  const nv = FICHAS.find(x => x.ficha && x.ficha.molde === 'niveles' && x.estado === 'activa'); NIVELES = nv ? nv.ficha : null; pintarNivel();
+}
+
+// ---- Tema del mes: igual para todos; cerrarlo da un regalo (los regalos se ganan con lingüística) ----
+mem.temas = mem.temas || {}; mem.regalos = mem.regalos ?? 0; mem.regalosEnviados = mem.regalosEnviados || 0;
+function pintarTema(t, ev) {
+  const card = $('[data-m=tema]'); if (!t) { card.hidden = true; return; } card.hidden = false;
+  const hechos = mem.temas[t.id] = mem.temas[t.id] || [];
+  $('#temaTit').textContent = 'Tema del mes: ' + t.titulo;
+  $('#temaSub').textContent = (ev ? ev.titulo + ' · ' : '') + 'para todo el mundo';
+  $('#temaEst').textContent = hechos.length + '/' + t.retos.length; $('#temaEst').classList.toggle('nuevo', hechos.length < t.retos.length);
+  const cerrado = hechos.length >= t.retos.length;
+  $('#temaDentro').innerHTML = t.retos.map((r, i) => `<div class="tema-reto ${hechos.includes(i) ? 'hecho' : ''}"><span style="flex:1">${r}</span><button data-r="${i}">${hechos.includes(i) ? 'Hecho ✓' : 'Responder'}</button></div>`).join('')
+    + `<p class="peque">${cerrado ? '🎁 ¡Tema cerrado! Has ganado un regalo para enviar, con un mensaje, a quien quieras.' : 'Premio al cerrarlo: ' + t.premio + '. Lo preparan ' + t.preparan + '.'}</p>`;
+  $('#temaDentro').querySelectorAll('[data-r]').forEach(b => b.onclick = e => {
+    e.stopPropagation(); const i = +b.dataset.r; if (hechos.includes(i)) return;
+    hechos.push(i); guardar(); ganar(1, b);
+    if (hechos.length === t.retos.length) { mem.regalos++; guardar(); setTimeout(() => discreto('🎁 Tema cerrado: tienes un regalo para enviar. Abre la ficha de alguien.'), 700); }
+    pintarTema(t, ev); actualizarRegalo(); pintarEquipos();
+  });
+}
+function actualizarRegalo() { $('#fReg').hidden = !(mem.regalos > 0); }
+actualizarRegalo();
+$('#fReg').onclick = () => {
+  const m = $('#fMsg').value.trim(); if (!m) { $('#fMsg').placeholder = 'Un regalo siempre lleva un mensaje…'; return $('#fMsg').focus(); }
+  if (mem.regalosEnviados >= 3) return discreto('Ya has enviado los 3 regalos de este cuatrimestre.');
+  mem.regalos--; mem.regalosEnviados++; guardar(); $('#fMsg').value = ''; $('#fReg').textContent = '🎁 Enviado'; actualizarRegalo();
+  setTimeout(() => { $('#fReg').textContent = '🎁 Regalar'; cerrarFicha(); }, 1000);
+};
+
+// ---- Nivel personal: sale solo de lo que haces tú; los niveles son una ficha que crece ----
+let NIVELES = null;
+const nivelDe = a => Math.floor(Math.sqrt(Math.max(0, a) / 2)) + 1;          // curva: el nivel n pide 2·(n−1)² apuntes
+const apuntesPara = n => 2 * (n - 1) * (n - 1);
+function rangoDe(n) { if (!NIVELES) return ''; let r = ''; for (const [d, nom] of NIVELES.rangos) if (n >= d) r = nom; return r; }
+function pintarNivel() { const n = nivelDe(mem.apuntes), a = apuntesPara(n), b = apuntesPara(n + 1); $('#nNivel').textContent = n; $('#nBarra').style.width = Math.round((mem.apuntes - a) / (b - a) * 100) + '%'; }
+const ganarAntes = ganar; ganar = function (n, desde) { const antes = nivelDe(mem.apuntes); ganarAntes(n, desde); pintarNivel(); const ahora = nivelDe(mem.apuntes); if (ahora > antes && !document.body.classList.contains('tranquilo')) { const abre = NIVELES && NIVELES.abre[ahora]; setTimeout(() => discreto(`Nivel ${ahora}${abre ? ' · se abre: ' + abre.toLowerCase() : ''}`), 1200); } };
+$('#nivel').onclick = e => {
+  e.stopPropagation(); const n = nivelDe(mem.apuntes), sig = Object.keys((NIVELES || {}).abre || {}).map(Number).filter(k => k > n).sort((a, b) => a - b).slice(0, 4);
+  abrir(`<h2 id="pTitulo">Nivel ${n}${rangoDe(n) ? ' · ' + rangoDe(n) : ''}</h2><p class="sub">Tu nivel sale solo de lo que haces tú. Lo que gana tu equipo no lo sube.</p>
+  <p>Te faltan <b>${apuntesPara(n + 1) - mem.apuntes} apuntes</b> para el nivel ${n + 1}.</p>
+  <h3 style="font:700 17px 'Bricolage Grotesque',Inter;margin:18px 0 6px">Lo que se abre después</h3><div class="lista">${sig.map(k => `<div class="fila"><b>Nivel ${k}</b><span>${NIVELES.abre[k]}</span></div>`).join('')}</div>
+  <p class="visto">La red, los espacios y los mensajes están siempre abiertos: los niveles abren el juego, no el grado. Los niveles son una ficha (<code>cartuchos/niveles.json</code>): cada temporada se añaden más sin programar.</p>`);
+};
+
+// ---- Uso serio: «Compartir» en dos toques; lo publicado se refleja solo en el mundo ----
+const LIBROS = [{ t: 'La lengua de los adolescentes', color: '#b9cde0' }, { t: 'Manual de fonética', color: '#f2a7a3' }, { t: 'Lingüística de corpus', color: '#a9c78a' }];
+mem.lecturas = mem.lecturas || [];
+function reflejarLibros() { campus && campus.reflejar(LIBROS.concat(mem.lecturas.filter(l => l.aprobada).map(l => ({ t: l.t, color: '#f6d36b', nuevo: true })))); }
+$('#bCompartir').onclick = () => abrir(`<h2 id="pTitulo">Compartir</h2><p class="sub">Sin juego: va a la red, a su espacio. Es el mismo «Contenidos» de siempre, con un atajo.</p>
+  <div class="opciones"><button data-o="lectura"><b>📖 Una lectura</b><small>un libro, un artículo, una web</small></button><button data-o="vivido"><b>💬 Una experiencia</b><small>«Lo vivido»</small></button><button data-o="pregunta"><b>❓ Una pregunta</b><small>para la comunidad</small></button><button data-o="dato"><b>💡 Un dato</b><small>«¿Sabías que…?», con fuente</small></button></div>`, c => {
+  c.querySelectorAll('[data-o]').forEach(b => b.onclick = () => b.dataset.o === 'lectura' ? formLectura(c) : (c.querySelector('.sub').textContent = 'En el boceto solo está hecha «Una lectura». En la red, este botón abre su sitio en «Contenidos».'));
+});
+function formLectura(c) {
+  c.innerHTML = `<h2 id="pTitulo">Una lectura</h2><p class="sub">Se publica en «Lecturas y recomendaciones».</p>
+  <div class="form-serio"><label>Título</label><input id="lT" placeholder="p. ej. «El español en contacto con otras lenguas»">
+  <label>Autor o autora, y año</label><input id="lA" placeholder="p. ej. Palacios, 2011">
+  <label>Enlace o DOI (la fuente)</label><input id="lE" placeholder="https://…">
+  <label>¿Por qué merece la pena? (1–3 frases)</label><textarea id="lP" rows="3"></textarea>
+  <label>Asignatura (opcional)</label><select id="lS"><option value="">—</option><option>Sociolingüística</option><option>Fonética y fonología</option><option>Morfología</option><option>Sintaxis</option><option>Semántica</option><option>Lingüística de corpus</option></select>
+  <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" id="lPub">Publicar</button></div>
+  <p class="peque">Lo revisa la moderación del espacio, que no ve tu nombre real. Cuando se apruebe, aparecerá como un libro en la biblioteca del campus. Si lleva fuente, suma 1 apunte a tu nivel (con un tope semanal).</p></div>`;
+  c.querySelectorAll('input,textarea').forEach(x => x.addEventListener('keydown', e => e.stopPropagation()));
+  $('#lPub').onclick = () => {
+    const t = $('#lT').value.trim(), p = $('#lP').value.trim(); if (!t) return $('#lT').focus(); if (!p) return $('#lP').focus();
+    const l = { t, fuente: !!$('#lE').value.trim(), aprobada: false }; mem.lecturas.push(l); guardar(); cerrar();
+    discreto('Publicado en «Lecturas y recomendaciones» · pendiente de revisión');
+    // Simulación: la moderación lo aprueba a los pocos segundos → aparece el libro (reflejo) y, si hay fuente, 1 apunte
+    setTimeout(() => { l.aprobada = true; guardar(); reflejarLibros(); pintarEquipos(); discreto('Tu lectura está aprobada: ya es un libro en la biblioteca' + (l.fuente && !document.body.classList.contains('tranquilo') ? ' · +1 apunte' : '')); if (l.fuente) ganar(1); if (campus) campus.señalar && campus.señalar('biblio'); }, 6000);
+  };
+}
+
+// ---- Modo tranquilo: el campus como paisaje, sin juego (en la Lista, que es la entrada seria) ----
+function ponerTranquilo(v) { mem.tranquilo = v; guardar(); document.body.classList.toggle('tranquilo', v); }
+ponerTranquilo(!!mem.tranquilo);
+const listaAntes = $('#bLista').onclick;
+$('#bLista').onclick = () => { listaAntes(); const c = $('#cuerpo'), div = document.createElement('div'); div.className = 'interruptor';
+  div.innerHTML = `<div><b>Modo tranquilo</b><br><small style="color:var(--suave)">Sin retos, puntos ni avisos de juego. Solo lo importante: te han respondido, hay algo nuevo en tu espacio.</small></div><button aria-pressed="${!!mem.tranquilo}">${mem.tranquilo ? 'Activado' : 'Activar'}</button>`;
+  c.insertBefore(div, c.querySelector('.lista')); const b = div.querySelector('button');
+  b.onclick = () => { ponerTranquilo(!mem.tranquilo); b.setAttribute('aria-pressed', mem.tranquilo); b.textContent = mem.tranquilo ? 'Activado' : 'Activar'; };
+};
+
+// ---- «Cómo está hecho»: las fichas cargadas, para ver que el mundo cambia sin programar ----
+$('#bPiezas').onclick = () => {
+  const ico = { activa: '✅', espera: '⏳', ignorada: '⛔' }, txt = { activa: 'activa', espera: 'en espera (fuera de fecha)', ignorada: 'ignorada' };
+  abrir(`<h2 id="pTitulo">Cómo está hecho</h2><p class="sub">El campus no sabe nada de Navidad ni de Carnaval. Lee fichas de datos (<code>cartuchos/</code>) y las pinta con piezas de su catálogo. Añadir un evento es añadir una ficha: no se programa.</p>
+  <div class="interruptor"><div><b>Ver el campus como si fuera…</b><br><small style="color:var(--suave)" id="hoyTxt">${HOY.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</small></div><div style="display:flex;gap:6px"><button data-f="hoy" aria-pressed="true">Hoy</button><button data-f="2027-02-10">10 feb 2027</button></div></div>
+  <div id="listaFichas"></div>
+  <p class="visto">Las dos fichas en rojo están mal a propósito: una no tiene fechas y la otra usa un molde que el motor no conoce. Se ignoran y el resto funciona. Piezas que sabe pintar el motor: ${campus ? campus.piezas().join(', ') : '—'}.</p>`, c => {
+    const pintar = () => { c.querySelector('#listaFichas').innerHTML = FICHAS.map(x => `<div class="cartucho ${x.estado}"><span class="e">${ico[x.estado]}</span><b>${(x.ficha && (x.ficha.titulo || x.ficha.id)) || x.archivo}</b><small>${x.archivo} · molde «${x.ficha ? x.ficha.molde : '?'}» · ${txt[x.estado]}${x.motivo ? ': ' + x.motivo : ''}${x.ficha && x.ficha.desde ? ' · del ' + x.ficha.desde + ' al ' + x.ficha.hasta : ''}</small></div>`).join(''); };
+    pintar();
+    c.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { HOY = b.dataset.f === 'hoy' ? new Date() : fecha(b.dataset.f); HOY.setHours(12); c.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); c.querySelector('#hoyTxt').textContent = HOY.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); aplicarFichas(); pintar(); discreto('Campus cambiado sin tocar el código: ' + (FICHAS.find(x => x.estado === 'activa' && x.ficha.molde === 'evento') || { ficha: { titulo: 'sin evento' } }).ficha.titulo); });
+  });
+};
+
+// Arranque: esperar a que exista el campus y cargar las fichas
+pintarNivel();
+{ const espera = setInterval(() => { if (campus) { clearInterval(espera); reflejarLibros(); cargarFichas(); } }, 200); setTimeout(() => clearInterval(espera), 20000); }
+if (!webglOk()) cargarFichas();
+
+// ---- Placas con historia: «Lo vivido» con un sitio en el mapa ----
+const PLACAS_BASE = [
+  { id: 'b1', hueco: 'biblio-1', en: 'biblio', color: '#f4d8a5', alias: 'Tilde Discreta', curso: '2.º', txt: 'Aquí preparé Fonética. Lo que me salvó fue transcribir 10 minutos al día audios de la radio.' },
+  { id: 'b2', hueco: 'tfg-3', en: 'tfg', color: '#d9ede4', alias: 'Elipsis Breve', curso: 'egresado 2024', txt: 'Mi TFG cambió de tema dos veces. Lo que aprendí: empieza por el corpus, no por la teoría.' },
+  { id: 'b3', hueco: 'cafe-0', en: 'cafe', color: '#e6dcf2', alias: 'Sílaba Tónica', curso: '2.º', txt: 'En esta mesa nos juntábamos a repasar Sintaxis. Si buscas grupo de estudio, pregunta aquí.' },
+];
+mem.placas = mem.placas || []; mem.sirvio = mem.sirvio || {};
+let PRUEBA = []; // placas de la prueba de carga
+const todasPlacas = () => PLACAS_BASE.concat(mem.placas.filter(x => x.aprobada), PRUEBA);
+function pintarPlacas() { campus && campus.placas(todasPlacas()); }
+function abrirPlaca(d) {
+  if (d.prueba) return discreto('Placa de la prueba de carga');
+  const E2 = E[d.en];
+  abrir(`<h2 id="pTitulo">Placa · ${E2 ? E2.name : ''}</h2><p class="sub">Es «Lo vivido»: el texto está en la red. Si se edita allí, la placa cambia; si se retira, desaparece.</p>
+  <p class="placa-txt">${d.txt}</p><p class="visto">— ${d.alias} · ${d.curso}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn suave" id="plSirve">${mem.sirvio[d.id] ? '✓ Me sirvió' : 'Me sirvió'}</button></div>
+  <label style="display:block;font:600 13px Inter;margin:16px 0 4px">Responder a ${d.alias}</label><textarea id="plResp" rows="2" style="width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit"></textarea>
+  <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="plEnv">Enviar</button></div>
+  <p class="peque">«Me sirvió» no muestra nombres ni cuántos lo han marcado.</p>`, c => {
+    c.querySelector('#plResp').addEventListener('keydown', e => e.stopPropagation());
+    c.querySelector('#plSirve').onclick = e => { mem.sirvio[d.id] = !mem.sirvio[d.id]; guardar(); e.target.textContent = mem.sirvio[d.id] ? '✓ Me sirvió' : 'Me sirvió'; };
+    c.querySelector('#plEnv').onclick = e => { const t = c.querySelector('#plResp'); if (!t.value.trim()) return t.focus(); t.value = ''; e.target.textContent = 'Enviado ✓'; };
+  });
+}
+// Mapa pequeño con los huecos libres; sugiere el más cercano al edificio del espacio
+function mapaHuecos(elegir, enId) {
+  // Girado como la cámara del campus, para que el mapa se vea igual que el mundo
+  const U = (x, z) => .84 * x - .54 * z, V = (x, z) => .54 * x + .84 * z, CORTO = { patio: 'Patio', conserjeria: 'Conserjería', cafe: 'Cafetería', biblio: 'Biblioteca', aula: 'Aula magna', tfg: 'TFG', taller: 'Taller', empleo: 'Empleo', invest: 'Investigación' };
+  const H = campus ? campus.huecos() : [], ocup = new Set(todasPlacas().map(x => x.hueco).filter(Boolean)), xs = EDIFICIOS.map(e => U(e.x, e.z)), zs = EDIFICIOS.map(e => V(e.x, e.z));
+  const x0 = Math.min(...xs) - 14, x1 = Math.max(...xs) + 14, z0 = Math.min(...zs) - 14, z1 = Math.max(...zs) + 14, W = 340, Hh = Math.round(W * (z1 - z0) / (x1 - x0));
+  const X = (x, z) => ((U(x, z) - x0) / (x1 - x0) * W).toFixed(1), Z = (x, z) => ((V(x, z) - z0) / (z1 - z0) * Hh).toFixed(1);
+  const e0 = E[enId] || E.patio, libres = H.filter(h => !ocup.has(h.id)).sort((a, b) => Math.hypot(a.x - e0.x, a.z - e0.z) - Math.hypot(b.x - e0.x, b.z - e0.z)), sug = libres[0];
+  const circ = EDIFICIOS.map(e => `<circle cx="${X(e.x, e.z)}" cy="${Z(e.x, e.z)}" r="${(e.r * W / (x1 - x0)).toFixed(1)}" fill="${e.id === e0.id ? '#f4d8a5' : '#d9d2c3'}"/>`).join('');
+  const nom = EDIFICIOS.map(e => `<text x="${X(e.x, e.z)}" y="${Z(e.x, e.z)}" font-size="8.5" font-weight="600" text-anchor="middle" dy="3" fill="#24213a" stroke="#eef3e6" stroke-width="3" paint-order="stroke" font-family="Inter" pointer-events="none">${CORTO[e.id] || e.name}</text>`).join('');
+  const pts = H.map(h => `<circle class="h ${ocup.has(h.id) ? 'ocupado' : ''}" data-h="${h.id}" cx="${X(h.x, h.z)}" cy="${Z(h.x, h.z)}" r="${h === sug ? 6 : 4.5}" fill="${ocup.has(h.id) ? '#9a958c' : h === sug ? '#ff8a6b' : '#ffffff'}" stroke="#24213a" stroke-width="${h === sug ? 2 : 1}"/>`).join('');
+  const svg = `<svg class="mapita" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Huecos libres para placas">${circ}${pts}${nom}</svg>`;
+  return { svg, sug };
+}
+function formExperiencia(c) {
+  if (mem.placas.length >= 3) { c.querySelector('.sub').textContent = 'Ya tienes 3 placas en el campus (el máximo por persona). Puedes quitar o mover una desde «Lo mío».'; return; }
+  let elegido = null;
+  c.innerHTML = `<h2 id="pTitulo">Una experiencia</h2><p class="sub">Es «Lo vivido» de siempre. Se publica en la red, con su moderación.</p>
+  <div class="form-serio"><label>¿De qué espacio es?</label><select id="xEsp">${EDIFICIOS.filter(e => e.id !== 'patio').map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</select>
+  <label>Tu experiencia (1–3 frases)</label><textarea id="xTxt" rows="3" placeholder="p. ej. «Aquí preparé Fonética. Lo que me salvó fue…»"></textarea>
+  <label class="casilla"><input type="checkbox" id="xPlaca" checked> Ponerla también en el campus como placa</label>
+  <div id="xMapa"></div><p class="peque" id="xMsg">Toca un hueco blanco para elegir otro sitio. En naranja, el que te sugerimos (el más cercano a su edificio).</p>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="xEnv">Enviar</button></div></div>`;
+  c.querySelectorAll('textarea').forEach(x => x.addEventListener('keydown', e => e.stopPropagation()));
+  const pintar = () => { const m = mapaHuecos(null, c.querySelector('#xEsp').value); if (!elegido || !m.sug || elegido.en !== c.querySelector('#xEsp').value) elegido = m.sug; c.querySelector('#xMapa').innerHTML = m.svg;
+    c.querySelectorAll('.h').forEach(n => { if (elegido && n.dataset.h === elegido.id) { n.setAttribute('fill', '#ff8a6b'); n.setAttribute('r', 6); } else if (!n.classList.contains('ocupado')) { n.setAttribute('fill', '#ffffff'); n.setAttribute('r', 4.5); }
+      n.onclick = () => { if (n.classList.contains('ocupado')) return; elegido = campus.huecos().find(h => h.id === n.dataset.h); pintarSel(); }; }); };
+  const pintarSel = () => { c.querySelectorAll('.h:not(.ocupado)').forEach(n => { const s2 = elegido && n.dataset.h === elegido.id; n.setAttribute('fill', s2 ? '#ff8a6b' : '#ffffff'); n.setAttribute('r', s2 ? 6 : 4.5); }); c.querySelector('#xMsg').textContent = elegido ? 'Irá junto a ' + E[elegido.en].name + '.' : 'No quedan huecos libres.'; };
+  c.querySelector('#xEsp').onchange = () => { elegido = null; pintar(); pintarSel(); }; c.querySelector('#xPlaca').onchange = e => { c.querySelector('#xMapa').style.display = e.target.checked ? '' : 'none'; };
+  pintar(); pintarSel();
+  c.querySelector('#xEnv').onclick = () => {
+    const t = c.querySelector('#xTxt').value.trim(); if (!t) return c.querySelector('#xTxt').focus();
+    const conPlaca = c.querySelector('#xPlaca').checked && elegido;
+    const pl = { id: 'm' + Date.now(), hueco: conPlaca ? elegido.id : null, en: conPlaca ? elegido.en : c.querySelector('#xEsp').value, color: '#ffd9a0', alias: 'Tú', curso: '2.º', txt: t, aprobada: false };
+    if (conPlaca) mem.placas.push(pl); guardar(); cerrar();
+    discreto('Publicado en «Lo vivido» · pendiente de revisión');
+    if (conPlaca) setTimeout(() => { pl.aprobada = true; guardar(); pintarPlacas(); discreto('Aprobada: tu placa ya está junto a ' + E[pl.en].name); campus && campus.señalar && campus.señalar(pl.en); }, 5000);
+  };
+}
+// Conectar «Una experiencia» en Compartir (antes decía que solo estaba hecha la lectura)
+const compartirAntes = $('#bCompartir').onclick;
+$('#bCompartir').onclick = () => { compartirAntes(); const b = $('#cuerpo [data-o=vivido]'); if (b) b.onclick = () => formExperiencia($('#cuerpo')); };
+
+// ---- ¿Sobrecarga? Prueba de carga con medidor (se mide con el mundo en marcha, no con el panel abierto) ----
+let medT = null;
+function pruebaCarga(n) {
+  const H = campus.huecos(); PRUEBA = [];
+  for (let i = 0; i < n; i++) { const e = EDIFICIOS[i % EDIFICIOS.length], a = i * 2.399, r = e.r + 4 + (i % 7) * 1.1; PRUEBA.push({ prueba: true, x: e.x + Math.cos(a) * r, z: e.z + Math.sin(a) * r, en: e.id, color: ['#f4d8a5', '#d9ede4', '#e6dcf2', '#dbe8f6'][i % 4] }); }
+  const total = campus.placas(todasPlacas()); cerrar();
+  const m = $('#medidor') || Object.assign(document.createElement('div'), { id: 'medidor', className: 'medidor' }); if (!m.parentElement) { document.body.appendChild(m); m.onclick = () => { m.classList.remove('ver'); clearInterval(medT); }; }
+  m.classList.add('ver'); clearInterval(medT); let k = 0;
+  medT = setInterval(() => { const r = campus.rendimiento(); m.textContent = `⏱ ${r.ms.toFixed(0)} ms por imagen · ${total} placas · calidad ${r.calidad}/2 ${r.ms <= 40 ? '✓ fluido' : '⚠ lento'} (toca para cerrar)`; if (++k > 60) { clearInterval(medT); m.classList.remove('ver'); } }, 500);
+}
+const piezasAntes = $('#bPiezas').onclick;
+$('#bPiezas').onclick = () => { piezasAntes(); const c = $('#cuerpo'), d = document.createElement('div'); d.className = 'interruptor';
+  d.innerHTML = `<div><b>¿Sobrecarga? Pruébalo</b><br><small style="color:var(--suave)">Todas las placas, sean 3 o 300, se dibujan como dos objetos (como los árboles). Pon muchas y mira el medidor arriba: por debajo de 40 ms por imagen va fluido.</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-n="0">Normal</button><button data-n="50">+50</button><button data-n="297">+300</button></div>`;
+  c.insertBefore(d, c.querySelector('#listaFichas')); d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => pruebaCarga(+b.dataset.n)); };
+{ const espera2 = setInterval(() => { if (campus) { clearInterval(espera2); pintarPlacas(); window.__campus = campus; } }, 250); setTimeout(() => clearInterval(espera2), 20000); }
+
+// ---- Guía de prueba (solo para Mario; los alumnos descubren el mundo sin guía) ----
+import('./guia.js').then(({ montarGuia, avisoVersion }) => {
+  avisoVersion('2026-11-28-1205');
+  const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
+  const ir = id => () => { const c = window.__campus || campus; c && c.teletransportar(id); };
+  montarGuia({ clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
+    { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. Pulsa «Ir» o «Ahora no».' },
+    { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Tema del mes', d: 'En «Tu día», toca «Tema del mes». Responde las 4 y ganas un regalo.', acc: [['Abrir Tu día', abrirDia]] },
+    { t: 'Regalar', d: 'Con el regalo ganado, abre la ficha de alguien (en la Lista, «Gente») y pulsa 🎁 Regalar. Pide un mensaje.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Tu nivel', d: 'En «Tu día», toca «Nv»: qué te falta y qué se abre después.', acc: [['Abrir Tu día', abrirDia]] },
+    { t: 'Compartir una lectura', d: 'Compartir → Una lectura. A los 6 s se «aprueba» y aparece un libro amarillo en la biblioteca.', acc: [['Compartir', () => $('#bCompartir').click()], ['Ir a la biblioteca', ir('biblio')]] },
+    { t: 'Poner una placa', d: 'Compartir → Una experiencia. Elige el espacio, escribe y mira el mapa de huecos. A los 5 s aparece.', acc: [['Compartir', () => $('#bCompartir').click()]] },
+    { t: 'Leer una placa', d: 'Hay tres de ejemplo (tablillas de madera). Ve a la cafetería y toca la tablilla.', acc: [['Ir a la cafetería', ir('cafe')], ['Ir a la biblioteca', ir('biblio')]] },
+    { t: 'El equipo cuenta personas', d: 'Panel de la izquierda: «7/15» son los que han participado; la rayita es la meta. Nadie puede hacerlo solo.' },
+    { t: 'Navidad y Carnaval sin programar', d: 'En «Cómo está hecho», pulsa «10 feb 2027»: el campus cambia a Carnaval. Las dos fichas rojas están rotas a propósito.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
+    { t: '¿Sobrecarga?', d: 'En «Cómo está hecho», pulsa «+300» y mira el medidor de arriba en tu móvil. Por debajo de 40 ms va fluido.', acc: [['Cómo está hecho', () => $('#bPiezas').click()]] },
+    { t: 'Modo tranquilo', d: 'En la Lista, actívalo: el campus queda como paisaje, sin juego. Vuelve a desactivarlo después.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Egresados como mentores', d: 'En la Lista, «Gente»: Gerundio Ágil y Elipsis Breve son egresados mentores.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
+    { t: 'Retos ocultos', d: 'Choca con la torre del reloj (campana), métete en el mar (chapuzón), busca libretas que brillan en el suelo, saluda a alguien…' },
+    { t: 'El tiempo de la red', d: 'En el mapa 🗺️ hay botones para probar sol, nubes, lluvia y tormenta (el tiempo es el estado de la comunidad).', acc: [['Abrir el mapa', () => $('#bMapa').click()]] },
+    { t: 'En el móvil', d: 'Botón «Tu día» abajo: desliza de lado para pasar Tu día · Equipo · Gente · Espacios, y hacia arriba entre tarjetas.' },
+  ] });
+});
+</script></body></html>
