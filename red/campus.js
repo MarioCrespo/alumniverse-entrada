@@ -143,8 +143,9 @@ export function crearCampus(host, o = {}) {
   // ---- Gente que pasea (sin nombre) y tú ----
   // Cada persona es un contenedor (aro, punto, zona de toque) con su figura dentro; la figura se cambia sin tocar lo demás
   let catalogoFig = o.catalogo || new Map();
-  const PELOS = ['corto', 'moño', 'largo', 'rizado', 'rapado'], CPELO = ['#4a3426', '#2b2622', '#8a5a36', '#c99a5b', '#6b6b6b'];
-  const aspectoAnonimo = i => ({ ropa: ROPA[i % ROPA.length], piel: PIELES[(i * 3) % PIELES.length], pelo: PELOS[(i * 2) % PELOS.length], colorPelo: CPELO[i % CPELO.length], acento: ROPA[(i + 3) % ROPA.length], espalda: i % 3 ? null : 'mochila' });
+  const PELOS = ['corto', 'moño', 'largo', 'rizado', 'rapado', 'coletas'], CPELO = ['#4a3426', '#2b2622', '#8a5a36', '#c99a5b', '#6b6b6b'], OJOS = ['redondos', 'grandes', 'alegres', 'pestañas'], BOCAS = ['sonrisa', 'risa', 'media-sonrisa'];
+  const ARRIBA = ['camiseta', 'sudadera', 'camisa', 'rayas'], ABAJO = ['vaqueros', 'falda', 'pantalon-corto', 'vaqueros'], PANT = ['#4f6d8f', '#2b2838', '#8a6a4a', '#c9b48a'], MANO = [null, 'cafe', null, 'libro', null, 'bocadillo'], BRAZO = [null, null, 'apuntes', null, 'portatil'];
+  const aspectoAnonimo = i => ({ ropa: ROPA[i % ROPA.length], pantalon: PANT[i % PANT.length], piel: PIELES[(i * 3) % PIELES.length], pelo: PELOS[(i * 2) % PELOS.length], colorPelo: CPELO[i % CPELO.length], acento: ROPA[(i + 3) % ROPA.length], ojos: OJOS[i % OJOS.length], boca: BOCAS[i % BOCAS.length], arriba: ARRIBA[(i * 3) % ARRIBA.length], abajo: ABAJO[(i * 5) % ABAJO.length], espalda: i % 3 ? null : 'mochila', mano: MANO[i % MANO.length], brazo: BRAZO[i % BRAZO.length] });
   const vestirUno = (g, asp) => { if (g.cuerpo) g.remove(g.cuerpo); g.cuerpo = figura(asp, catalogoFig); g.add(g.cuerpo); };
   const persona = asp => { const g = new THREE.Group(); vestirUno(g, asp); g.aspecto = asp; g.scale.setScalar(1.15); return g; };
   const paseantes = [], pickGente = [];
