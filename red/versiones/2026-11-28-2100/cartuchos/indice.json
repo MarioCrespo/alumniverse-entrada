@@ -1,0 +1,2 @@
+{ "nota": "Lista de fichas que carga el campus. Añadir una ficha = añadir su nombre aquí. No hace falta programar.",
+  "fichas": ["navidad-2026.json", "carnaval-2027.json", "verano-2027.json", "tema-diciembre.json", "tema-febrero.json", "niveles.json", "aspectos.json", "fiesta-sin-fecha.json", "cohete.json"] }

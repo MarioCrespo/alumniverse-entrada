@@ -1,0 +1,7 @@
+{ "molde": "evento", "version_molde": 1, "id": "verano-2027", "titulo": "Verano en el campus",
+  "desde": "2027-06-21", "hasta": "2027-09-15", "nieve": false, "sello": "Verano 2027",
+  "aspectos": ["sombrero-paja", "gafas-sol", "chanclas", "helado"],
+  "decoracion": [
+    { "pieza": "banderines", "en": "cafe" },
+    { "pieza": "farolillos", "en": "patio" }
+  ] }

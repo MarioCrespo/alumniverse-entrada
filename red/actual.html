@@ -110,7 +110,11 @@ body.abierto .panel{transform:none}
 .probador h4{margin:6px 0 4px;font:700 14px Inter,system-ui}.probador .tonos{display:flex;gap:8px;flex-wrap:wrap}.probador .tonos button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(36,33,58,.12);cursor:pointer}.probador .tonos button[aria-pressed=true]{outline:3px solid #24213a;outline-offset:2px}
 .probador .piezas{display:flex;gap:6px;flex-wrap:wrap}.probador .piezas button{border:1px solid var(--linea);background:#fff;border-radius:12px;padding:6px 10px;font:600 13px Inter,system-ui;cursor:pointer;text-align:left}.probador .piezas button[aria-pressed=true]{background:#24213a;color:#fff}
 .probador .piezas button.cerrada{background:rgba(36,33,58,.05);color:#6b6780;cursor:help}.probador .piezas small{display:block;font-weight:500;font-size:11.5px;opacity:.85}
-.probador .malas{font-size:12.5px;color:#a33}.todo{display:flex;gap:8px;align-items:flex-start;margin:-4px 0 12px;font-size:13px;background:#fff6e0;border-radius:12px;padding:8px 10px}
+.probador .malas{font-size:12.5px;color:#a33}
+.rueda{display:flex;align-items:center;gap:4px}.flecha-t{flex:none;border:0;background:rgba(36,33,58,.07);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:12px;color:#24213a}
+.tambor{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - 72px);scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);overscroll-behavior-x:contain;touch-action:pan-x}.tambor::-webkit-scrollbar{display:none}
+.tambor button{flex:0 0 144px;scroll-snap-align:center;border:1px solid var(--linea);background:#fff;border-radius:14px;padding:8px 10px;font:600 13px Inter,system-ui;cursor:pointer;text-align:center;opacity:.5;transform:scale(.86);transition:transform .15s,opacity .15s,background .15s}
+.tambor button.centro{opacity:1;transform:scale(1);box-shadow:0 4px 14px rgba(36,33,58,.14)}.tambor button[aria-selected=true]{background:#24213a;color:#fff}.tambor button.cerrada{background:#f1eee8;color:#6b6780}.tambor small{display:block;font-weight:500;font-size:11px;opacity:.85}.todo{display:flex;gap:8px;align-items:flex-start;margin:-4px 0 12px;font-size:13px;background:#fff6e0;border-radius:12px;padding:8px 10px}
 .probador .pest{display:flex;gap:6px;margin-bottom:4px;flex-wrap:wrap}.probador .pest button{border:0;border-radius:999px;padding:7px 14px;font:700 13.5px Inter,system-ui;background:rgba(36,33,58,.07);cursor:pointer}.probador .pest button[aria-selected=true]{background:#24213a;color:#fff}
 @media (min-width:761px){.probador{grid-template-columns:300px minmax(0,1fr);align-items:start}.probador canvas{height:340px;position:sticky;top:0}}
 .nuevo-aspecto{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;border:0;border-radius:999px;padding:10px 18px;font:14px Inter,system-ui;color:#24213a;cursor:pointer;box-shadow:0 10px 30px rgba(36,33,58,.25);max-width:calc(100% - 24px)}
@@ -228,8 +232,10 @@ body.tranquilo .izqcol,body.tranquilo #chipIzq,body.tranquilo .nivel,body.tranqu
   .dia{height:62vh;height:62dvh;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding-top:0;padding-bottom:0;gap:10px}
   .dia .cab{position:sticky;top:0;z-index:2;background:rgba(251,248,242,.97);margin:0 -12px;padding:12px 16px 8px;border-radius:22px 22px 0 0}
   .dia .izqcol{display:contents}
-  .dia .mision,.dia .caja{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:118px;height:calc(62dvh - 190px);overflow:auto;transform-origin:50% 0;will-change:transform,opacity;flex-shrink:0}
+  .dia .mision,.dia .caja{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:118px;height:calc(62dvh - 190px);overflow:auto;transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity;flex-shrink:0}
   .dia .mision .dentro,.dia .caja .mas{display:block!important}
+  body.abierto .guia-btn,body.abierto .notas-btn,body.abierto .reco-abrir{display:none}
+  .dia .paginas button{transition:opacity .15s,transform .15s}.dia .paginas button[aria-selected=false]{opacity:.5;transform:scale(.9)}
   .dia .mision>button .estado{display:none}
   .dia .mision,.dia .caja{opacity:1}
   .dia::after{content:"";flex:none;height:60px}
@@ -623,9 +629,8 @@ addEventListener('touchend', () => toque = null, { passive: true });
 const puntos = document.createElement('div'); puntos.className = 'puntos-hoja'; puntos.setAttribute('aria-hidden', 'true');
 let actual = -1, pintando = false;
 function clic() {
-  try { navigator.vibrate && navigator.vibrate(6); } catch {}
-  if (!sonido) return;
-  try { ac = ac || new AudioContext(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(900, t + .03); g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .06); } catch {}
+  try { navigator.vibrate && navigator.vibrate(5); } catch {}
+  try { ac = ac || new AudioContext(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(700, t + .03); g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .045); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .05); } catch {}
 }
 function activar(t) {
   // Lo que pasa al llegar a una tarjeta: el dato cuenta como visto, el reto empieza, la palabra se pinta
@@ -642,9 +647,9 @@ function pintarBaraja() {
   const ts = tarjetasHoja(), tope = dia.getBoundingClientRect().top + altoCab(); let cerca = 0, dmin = 1e9;
   ts.forEach((t, i) => {
     const r = t.getBoundingClientRect(), d = r.top - tope, k = Math.min(1, Math.abs(d) / (r.height || 1));
-    // la que sube se encoge y se apaga; la que viene de abajo llega casi entera
-    const esc = d < 0 ? 1 - .1 * k : 1 - .03 * k, op = d < 0 ? 1 - .6 * k : 1 - .25 * k;
-    t.style.transform = `scale(${esc.toFixed(3)})`; t.style.opacity = op.toFixed(3);
+    // Tambor giratorio: la del centro, de frente; las demás se tumban hacia atrás como en una rueda
+    const giro = Math.max(-1.3, Math.min(1.3, d / (r.height || 1))), ang = giro * 34, esc = 1 - .08 * Math.min(1, Math.abs(giro)), op = 1 - .55 * Math.min(1, Math.abs(giro));
+    t.style.transform = `perspective(800px) rotateX(${(-ang).toFixed(1)}deg) scale(${esc.toFixed(3)})`; t.style.opacity = op.toFixed(3);
     if (Math.abs(d) < dmin) { dmin = Math.abs(d); cerca = i; }
   });
   if (cerca !== actual) { if (actual !== -1) clic(); actual = cerca; activar(ts[cerca]); puntos.querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i === cerca)); }
@@ -831,28 +836,50 @@ let pestañaProbador = 'cara';
 function abrirProbador() {
   const tranquilo = document.body.classList.contains('tranquilo');
   const todas = [...CATALOGO.values()].filter(p => p.gana.tipo !== 'rama'), tengo = todas.filter(p => !faltaPara(p, true)).length;
-  abrir(`<h2 id="pTitulo">Tu aspecto</h2><p class="sub">${tranquilo ? 'Modo tranquilo: solo lo que ya tienes.' : `Empiezas sencillo y vas consiguiendo cosas: con el nivel, con retos y con apuntes. Tienes <b>${tengo} de ${todas.length}</b>. Te quedan <b id="pLibres">${libres()}</b> apuntes para gastar (gastar no baja el nivel).`}</p>${VISTA_ALUMNO ? '' : `<label class="todo"><input type="checkbox" id="pTodo" ${mem.todo ? 'checked' : ''}> Boceto: probar con <b>todo desbloqueado</b> (debajo de cada cosa pone cómo se conseguirá)</label>`}
+  abrir(`<h2 id="pTitulo">Tu aspecto</h2><p class="sub">${tranquilo ? 'Modo tranquilo: solo lo que ya tienes.' : `Empiezas sencillo y vas consiguiendo cosas: con el nivel, con retos y con apuntes. Tienes <b>${tengo} de ${todas.length}</b>. Te quedan <b id="pLibres">${libres()}</b> apuntes para gastar (gastar no baja el nivel).`}</p>${VISTA_ALUMNO ? '' : `<label class="todo"><input type="checkbox" id="pTodo" ${mem.todo ? 'checked' : ''}><span>Boceto: probar con <b>todo desbloqueado</b> (debajo de cada cosa pone cómo se conseguirá)</span></label>`}
     <div class="probador"><canvas id="pEsc" aria-hidden="true"></canvas><div><nav class="pest" role="tablist">${PESTAÑAS.map(([k, n]) => `<button role="tab" data-pest="${k}" aria-selected="${k === pestañaProbador}">${n}</button>`).join('')}</nav><div id="pCont"></div>
     <p class="visto" id="pAviso" aria-live="polite"></p>
     ${PIEZAS_MALAS.length ? `<p class="malas">Piezas ignoradas por estar mal hechas: ${PIEZAS_MALAS.map(m => `«${m.nombre || m.id}» (${m.motivo})`).join('; ')}.</p>` : ''}</div></div>`, c => {
     const es = escena(c.querySelector('#pEsc'));
     const repintar = () => { es.poner([mem.aspecto], CATALOGO); es.vista(pestañaProbador === 'cara' || pestañaProbador === 'pelo' ? 'cara' : 'cuerpo'); es.girar(pestañaProbador === 'cara' ? 0 : .5); guardar(); campus && campus.vestir && campus.vestir({ yo: mem.aspecto }); };
     const tonos = k => `<h4>${NOMBRE_TONO[k]}</h4><div class="tonos">` + (k === 'piel' ? PIELES : TONOS[k]).map(col => `<button data-k="${k}" data-c="${col}" style="background:${col}" aria-label="${NOMBRE_TONO[k]} ${col}" aria-pressed="${mem.aspecto[k] === col}"></button>`).join('') + `</div>`;
-    const piezas = h => { let l = [...CATALOGO.values()].filter(p => p.hueco === h); if (!l.length) return '';
+    // Cada parte es un tambor: se desliza con el dedo (o la rueda del ratón, o ◀ ▶) y se pone la pieza que queda en el centro
+    const tambor = h => { let l = [...CATALOGO.values()].filter(p => p.hueco === h); if (!l.length) return '';
       if (tranquilo) l = l.filter(p => !faltaPara(p)); l.sort((x, y) => !!faltaPara(x) - !!faltaPara(y));
-      return `<h4>${NOMBRE_HUECO[h]}</h4><div class="piezas">` + (OBLIGATORIOS.includes(h) ? '' : `<button data-h="${h}" data-p="" aria-pressed="${!mem.aspecto[h]}">Nada</button>`) + l.map(p => { const f = faltaPara(p);
-        const regla = !f && mem.todo && !VISTA_ALUMNO && p.gana.tipo !== 'libre' ? faltaPara(p, true) : null;
-        return `<button data-h="${h}" data-p="${p.id}" ${f ? 'class="cerrada"' : ''} aria-pressed="${mem.aspecto[h] === p.id}">${f ? '🔒 ' : ''}${p.nombre}${f ? `<small>${f}</small>` : regla ? `<small>${regla}</small>` : ''}</button>`; }).join('') + `</div>`; };
+      const ops = (OBLIGATORIOS.includes(h) ? [] : [null]).concat(l);
+      return `<h4>${NOMBRE_HUECO[h]}</h4><div class="rueda"><button class="flecha-t" data-dir="-1" aria-label="Anterior">◀</button><div class="tambor" data-hueco="${h}" role="listbox" aria-label="${NOMBRE_HUECO[h]}">` + ops.map(p => { const f = p && faltaPara(p);
+        const regla = p && !f && mem.todo && !VISTA_ALUMNO && p.gana.tipo !== 'libre' ? faltaPara(p, true) : null;
+        return `<button role="option" data-h="${h}" data-p="${p ? p.id : ''}" ${f ? 'class="cerrada"' : ''} aria-selected="${(mem.aspecto[h] || '') === (p ? p.id : '')}">${f ? '🔒 ' : ''}${p ? p.nombre : 'Nada'}${f ? `<small>${f}</small>` : regla ? `<small>${regla}</small>` : ''}</button>`; }).join('') + `</div><button class="flecha-t" data-dir="1" aria-label="Siguiente">▶</button></div>`; };
+    // Un «clic» de tambor, muy bajito, y una vibración mínima en el móvil
+    let acT = null, ultimoClic = 0;
+    const clic = () => { const t0 = performance.now(); if (t0 - ultimoClic < 35) return; ultimoClic = t0;
+      try { navigator.vibrate && navigator.vibrate(4); } catch {}
+      try { acT = acT || new AudioContext(); const t = acT.currentTime, o = acT.createOscillator(), g = acT.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(700, t + .03); g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .045); o.connect(g).connect(acT.destination); o.start(t); o.stop(t + .05); } catch {} };
+    const elegir = (b, comprar) => { const h = b.dataset.h, id = b.dataset.p, pz = CATALOGO.get(id), av = c.querySelector('#pAviso');
+      if (pz) { const f = faltaPara(pz);
+        if (f && pz.gana.tipo === 'puntos') { if (!comprar) { av.textContent = `«${pz.nombre}»: ${f}. Tócalo para conseguirlo.`; return; } if (libres() < pz.gana.puntos) { av.textContent = `Te faltan ${pz.gana.puntos - libres()} apuntes para «${pz.nombre}».`; return; } mem.gastado += pz.gana.puntos; mem.tengo[pz.id] = true; b.classList.remove('cerrada'); b.textContent = pz.nombre; const pl = c.querySelector('#pLibres'); if (pl) pl.textContent = libres(); av.textContent = `Conseguido: ${pz.nombre} (−${pz.gana.puntos} apuntes). Es tuyo para siempre.`; }
+        else if (f) { av.textContent = `«${pz.nombre}»: ${f}.`; return; } else av.textContent = ''; }
+      if ((mem.aspecto[h] || '') === (id || '')) return;
+      mem.aspecto[h] = id || null; c.querySelectorAll(`[data-h="${h}"]`).forEach(x => x.setAttribute('aria-selected', x === b)); repintar(); };
+    const montarTambor = t => {
+      const bs = [...t.querySelectorAll('button')]; let centro = -1, quieto = null, listo = false;
+      const medio = () => { const r = t.getBoundingClientRect(), m = r.left + r.width / 2; let k = 0, d = 1e9; bs.forEach((b, i) => { const q = b.getBoundingClientRect(), dd = Math.abs(q.left + q.width / 2 - m); if (dd < d) { d = dd; k = i; } }); return k; };
+      const marcar = k => { if (k === centro) return; centro = k; bs.forEach((b, i) => b.classList.toggle('centro', i === k)); if (listo) clic(); };
+      const ir = (k, suave) => { k = Math.max(0, Math.min(bs.length - 1, k)); const b = bs[k]; t.scrollTo({ left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' }); };
+      const sel = Math.max(0, bs.findIndex(b => b.getAttribute('aria-selected') === 'true'));
+      ir(sel, false); marcar(sel); setTimeout(() => { listo = true; }, 250);
+      t.addEventListener('scroll', () => { marcar(medio()); clearTimeout(quieto); quieto = setTimeout(() => { if (listo) elegir(bs[centro], false); }, 140); }, { passive: true });
+      t.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); ir(centro + Math.sign(e.deltaY), true); } }, { passive: false });
+      bs.forEach((b, i) => b.onclick = () => { if (i !== centro) ir(i, true); else elegir(b, true); });
+      t.parentElement.querySelectorAll('.flecha-t').forEach(f => f.onclick = () => ir(centro + +f.dataset.dir, true));
+      t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); ir(centro + (e.key === 'ArrowRight' ? 1 : -1), true); } });
+    };
     const pintar = () => {
       const [, , ts, hs] = PESTAÑAS.find(x => x[0] === pestañaProbador);
-      c.querySelector('#pCont').innerHTML = ts.map(tonos).join('') + hs.map(piezas).join('');
+      c.querySelector('#pCont').innerHTML = ts.map(tonos).join('') + hs.map(tambor).join('');
       c.querySelectorAll('[data-pest]').forEach(b => b.setAttribute('aria-selected', b.dataset.pest === pestañaProbador));
       c.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { mem.aspecto[b.dataset.k] = b.dataset.c; c.querySelectorAll(`[data-k=${b.dataset.k}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); repintar(); });
-      c.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const h = b.dataset.h, id = b.dataset.p, pz = CATALOGO.get(id), av = c.querySelector('#pAviso');
-        if (pz) { const f = faltaPara(pz);
-          if (f && pz.gana.tipo === 'puntos') { if (libres() < pz.gana.puntos) { av.textContent = `Te faltan ${pz.gana.puntos - libres()} apuntes para «${pz.nombre}».`; return; } mem.gastado += pz.gana.puntos; mem.tengo[pz.id] = true; b.classList.remove('cerrada'); b.textContent = pz.nombre; const pl = c.querySelector('#pLibres'); if (pl) pl.textContent = libres(); av.textContent = `Conseguido: ${pz.nombre} (−${pz.gana.puntos} apuntes). Es tuyo para siempre.`; }
-          else if (f) { av.textContent = `«${pz.nombre}»: ${f}.`; return; } }
-        mem.aspecto[h] = id || null; c.querySelectorAll(`[data-h=${h}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); repintar(); });
+      c.querySelectorAll('.tambor').forEach(montarTambor);
     };
     c.querySelectorAll('[data-pest]').forEach(b => b.onclick = () => { pestañaProbador = b.dataset.pest; pintar(); repintar(); });
     const tt = c.querySelector('#pTodo'); if (tt) tt.onchange = () => { mem.todo = tt.checked; if (!mem.todo) for (const h of HUECOS_ASPECTO) { const pz = CATALOGO.get(mem.aspecto[h]); if (pz && faltaPara(pz, true)) mem.aspecto[h] = ASPECTO_BASE[h]; } guardar(); abrirProbador(); campus && campus.vestir && campus.vestir({ yo: mem.aspecto }); };
@@ -1050,7 +1077,7 @@ if (VISTA_ALUMNO) { const p = $('#bPiezas'); p && p.remove(); }
 // ---- Recorrido explicado (actual.html#recorrido): para quien no ha estado en la conversación, como Hanae ----
 const RECORRIDO = /recorrido/.test(location.search + location.hash);
 if (RECORRIDO && !VISTA_ALUMNO) Promise.all([import('./recorrido.js'), import('./guia.js')]).then(([{ montarRecorrido }, { avisoVersion }]) => {
-  avisoVersion('2026-11-28-2000'); window.__versionBoceto = '2026-11-28-2000';
+  avisoVersion('2026-11-28-2100'); window.__versionBoceto = '2026-11-28-2100';
   const c = () => window.__campus || campus;
   const ir = id => { const k = c(); if (k) { k.teletransportar(id); k.señalar(id); } };
   const movil = () => matchMedia('(max-width:760px)').matches;
@@ -1076,10 +1103,10 @@ if (RECORRIDO && !VISTA_ALUMNO) Promise.all([import('./recorrido.js'), import('.
   ] });
 });
 if (!VISTA_ALUMNO && !RECORRIDO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
-  avisoVersion('2026-11-28-2000'); window.__versionBoceto = '2026-11-28-2000';
+  avisoVersion('2026-11-28-2100'); window.__versionBoceto = '2026-11-28-2100';
   const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
   const ir = id => () => { const c = window.__campus || campus; c && c.teletransportar(id); };
-  montarGuia({ version: '2026-11-28-2000', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
+  montarGuia({ version: '2026-11-28-2100', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
     { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. Pulsa «Ir» o «Ahora no».' },
     { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar: es el inicio de siempre, para quien no quiere jugar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
     { t: 'Avisos', d: 'La campana 🔔 enseña solo lo importante (como mucho uno a la vez): te han respondido, hay algo nuevo en tu espacio.', acc: [['Abrir los avisos', () => $('#bAvisos').click()]] },
