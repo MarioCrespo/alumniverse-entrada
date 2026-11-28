@@ -942,10 +942,10 @@ $('#bPiezas').onclick = () => { piezasAntes(); const c = $('#cuerpo'), d = docum
 const VISTA_ALUMNO = /alumno/.test(location.search + location.hash);
 if (VISTA_ALUMNO) { const p = $('#bPiezas'); p && p.remove(); }
 if (!VISTA_ALUMNO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
-  avisoVersion('2026-11-28-1253'); window.__versionBoceto = '2026-11-28-1253';
+  avisoVersion('2026-11-28-1315'); window.__versionBoceto = '2026-11-28-1315';
   const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
   const ir = id => () => { const c = window.__campus || campus; c && c.teletransportar(id); };
-  montarGuia({ version: '2026-11-28-1253', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
+  montarGuia({ version: '2026-11-28-1315', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
     { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. Pulsa «Ir» o «Ahora no».' },
     { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
     { t: 'Tema del mes', d: 'En «Tu día», toca «Tema del mes». Responde las 4 y ganas un regalo.', acc: [['Abrir Tu día', abrirDia]] },
@@ -979,7 +979,8 @@ if (!VISTA_ALUMNO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
   .notas .fila button{border:0;border-radius:999px;padding:8px 14px;font:700 13.5px Inter,system-ui;cursor:pointer;background:#24213a;color:#fff}.notas .fila button.suave{background:rgba(36,33,58,.08);color:#24213a}
   .notas ul{list-style:none;margin:0;padding:6px 14px 14px;overflow:auto;border-top:1px solid rgba(36,33,58,.1)}
   .notas li{padding:9px 0;border-bottom:1px solid rgba(36,33,58,.07)}.notas li small{display:block;color:#8a8698;font-size:11.5px}.notas li .resp{margin-top:6px;background:#e8f3ee;border-radius:10px;padding:7px 10px;font-size:13.5px}
-  @media (max-width:760px){.notas-btn{bottom:auto;top:100px;padding:6px 11px;font-size:12px}}`;
+  .notas .escribir{grid-template-columns:minmax(0,1fr)}.notas .fila{flex-wrap:wrap}.notas .fila span{flex:1 1 100%;min-width:0;white-space:normal;overflow-wrap:anywhere}.notas .fila button{flex:1 1 auto}
+  @media (max-width:760px){.notas-btn{bottom:auto;top:100px;padding:6px 11px;font-size:12px}.notas{top:8px;bottom:auto;max-height:55vh;max-height:55dvh;overflow:auto}.notas ul{overflow:visible}}`;
   document.head.appendChild(st);
   const btn = document.createElement('button'); btn.className = 'notas-btn'; btn.textContent = '📝 Apuntar';
   const pan = document.createElement('section'); pan.className = 'notas'; pan.setAttribute('aria-label', 'Notas para Claude');
