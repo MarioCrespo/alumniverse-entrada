@@ -24,12 +24,13 @@ body.abierto .hud{opacity:0;pointer-events:none}
 .ico b{position:absolute;top:-3px;right:-3px;background:#e2553f;color:#fff;font-size:11px;border-radius:999px;padding:1px 6px;border:2px solid #fff}
 .ico.texto{width:auto;border-radius:999px;padding:0 14px;font-weight:600;font-size:13.5px}.ico.texto .ic{display:none}
 /* Etiqueta del edificio cercano o señalado */
-.etiqueta{position:fixed;z-index:4;transform:translate(-50%,-100%);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+.etiqueta{position:fixed;z-index:4;transform:translate(-50%,-100%);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;pointer-events:none;cursor:pointer;white-space:nowrap;transition:opacity .3s}
 .etiqueta em{font-style:normal;color:#c46a2c}
 /* Flecha en el borde cuando lo señalado no se ve */
 .flecha{position:fixed;z-index:4;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;transform:translate(-50%,-50%);opacity:0;transition:opacity .4s;pointer-events:none}
 .flecha.ver{opacity:1}
-body.abierto .etiqueta,body.abierto .flecha{opacity:0!important}
+body.abierto .etiqueta,body.abierto .flecha{opacity:0!important;pointer-events:none!important}
+.etiqueta.toca{pointer-events:auto}
 /* Pista del guía: una cada vez */
 .pista{left:calc(50% - 15px);bottom:22px;transform:translateX(-50%) translateY(14px);width:min(480px,calc(100% - 28px));border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:42px 1fr;gap:12px;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s cubic-bezier(.2,.9,.3,1.2)}
 .pista.ver{opacity:1;transform:translateX(-50%);pointer-events:auto}
@@ -122,8 +123,8 @@ body.abierto .panel{transform:none}
 .ficha .quien{display:flex;gap:10px;align-items:center;margin-bottom:8px}.ficha .av{width:34px;height:34px;border-radius:50%;flex:none}
 .ficha b{display:block}.ficha small{color:var(--suave);font-size:12px}
 .ficha textarea{width:100%;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;resize:none;background:#fff}
-.ficha .acc{display:flex;gap:6px;margin-top:6px}.ficha .btn{padding:6px 12px;min-height:34px;font-size:13px}
-.ficha .x{position:absolute;top:6px;right:8px;border:0;background:none;cursor:pointer;font-size:15px;color:var(--suave);width:28px;height:28px}
+.ficha .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ficha .btn{padding:6px 12px;min-height:34px;font-size:13px}
+.ficha .x{position:absolute;z-index:3;top:10px;right:12px;border:0;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(0,0,0,.15);cursor:pointer;font-size:15px;color:var(--suave);width:28px;height:28px}
 
 /* Quitar, esconder y volver a sacar los paneles */
 .dia,.izqcol{transition:transform .45s cubic-bezier(.2,.9,.3,1.05),opacity .35s}
@@ -286,7 +287,7 @@ body.tranquilo .izqcol,body.tranquilo #chipIzq,body.tranquilo .nivel,body.tranqu
 </aside>
 <div class="persona-tip cristal" id="ptip"></div>
 <div class="ficha cristal" id="ficha" role="dialog" aria-label="Compañero"><button class="x" id="fichaX" aria-label="Cerrar">✕</button><div class="encuentro"><canvas id="fEsc" aria-hidden="true"></canvas><span class="n1">Tú</span><span class="n2" id="fN2"></span></div><p class="rama" id="fRama" hidden></p><div class="quien"><span class="av" id="fAv"></span><div><b id="fNom"></b><small id="fEq"></small></div></div>
-  <textarea id="fMsg" rows="2" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea><div class="acc"><button class="btn" id="fEnv">Mandar</button><button class="btn suave" id="fSal">👋 Saludar</button><button class="btn suave" id="fReg" hidden>🎁 Regalar</button></div></div>
+  <textarea id="fMsg" rows="2" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea><div class="acc"><button class="btn" id="fEnv">Mandar</button><button class="btn suave" id="fSal">👋 Saludar</button><button class="btn suave" id="fReg" hidden>🎁 Regalar</button><button class="btn suave" id="fAhora" style="margin-left:auto">Ahora no</button></div></div>
 <aside class="hud dia cristal" id="dia" aria-label="Tu día en el campus">
   <div class="cab"><b>Tu día en el campus</b><button class="nivel" id="nivel" title="Tu nivel">Nv <b id="nNivel">3</b><i><s id="nBarra"></s></i></button><span class="mochila" id="mochila" title="Tus apuntes (puntos)">🎒 <span id="nApuntes">14</span></span><button class="xpanel" id="xDia" aria-label="Quitar el panel «Tu día»">✕</button><nav class="paginas" role="tablist" aria-label="Páginas"><button role="tab" data-ir="dia" aria-selected="true">Tu día</button><button role="tab" data-ir="equipo">Tu equipo</button><button role="tab" data-ir="gente">Gente</button><button role="tab" data-ir="espacios">Espacios</button></nav></div>
   <div class="mision" data-m="tema" data-pg="dia" hidden><button aria-expanded="false"><span class="ic" style="background:#dbe8f6">📚</span><span><b id="temaTit">Tema del mes</b><span class="s" id="temaSub">para todo el mundo</span></span><span class="estado nuevo" id="temaEst">0/4</span></button>
@@ -433,6 +434,8 @@ function bocadillo(p, t) { const d = document.createElement('div'); d.className 
 let cercano = null;
 function entrarCartel(e) { cercano = e; if (!e) return $('#cartel').classList.remove('ver'); const n = nuevas(e.id); $('#cartelTxt').innerHTML = `<b>${e.name}</b>${n ? ` · <em style="font-style:normal;color:#c46a2c">${n} sin ver</em>` : ''}`; $('#cartel').classList.add('ver'); }
 $('#cartelBtn').onclick = () => cercano && entrar(cercano.id);
+// La etiqueta del edificio también abre: pincharla entra directamente (nota de Mario, 1/12)
+$('#etiqueta').setAttribute('role', 'button'); $('#etiqueta').onclick = () => { const id = $('#etiqueta').dataset.id; if (id && E[id]) entrar(id); };
 
 // ---- Equipos (puntos de equipo) y retos ocultos ----
 mem.apuntes = mem.apuntes ?? 14;
@@ -486,7 +489,8 @@ function abrirFicha(g, p) {
   const f = $('#ficha'); f.style.left = Math.min(innerWidth - 135, Math.max(135, p.x)) + 'px'; f.style.top = Math.max(200, p.y) + 'px'; f.classList.add('ver');
 }
 const cerrarFicha = () => { $('#ficha').classList.remove('ver'); fichaDe = null; if (escFicha) { escFicha.destruir(); escFicha = null; } };
-$('#fichaX').onclick = cerrarFicha;
+$('#fichaX').onclick = cerrarFicha; $('#fAhora').onclick = cerrarFicha;
+addEventListener('keydown', e => { if (e.key === 'Escape' && fichaDe) cerrarFicha(); });
 $('#fMsg').addEventListener('keydown', e => e.stopPropagation());
 $('#fEnv').onclick = () => { if (!$('#fMsg').value.trim()) return $('#fMsg').focus(); $('#fEnv').textContent = 'Enviado ✓'; $('#fMsg').value = ''; escFicha && escFicha.saludar(0); setTimeout(cerrarFicha, 900); };
 $('#fSal').onclick = () => { $('#fSal').textContent = '¡Saludado!'; hallar('saludo'); if (escFicha) { escFicha.saludar(0); setTimeout(() => escFicha && escFicha.saludar(1), 800); } setTimeout(cerrarFicha, 2600); };
@@ -513,7 +517,7 @@ if (webglOk()) {
       // Etiqueta del edificio cercano o señalado; flecha si lo señalado no se ve
       const obj = campus.objetivo(), cerca = campus.cerca(), et = $('#etiqueta'), fl = $('#flecha');
       const mostrar = obj || cerca;
-      if (mostrar) { const p = campus.posEdificio(mostrar.id); if (p.dentro) { et.style.left = p.x + 'px'; et.style.top = p.y + 'px'; const n = nuevas(mostrar.id); et.innerHTML = mostrar.name + (n ? ` · <em>${n}</em>` : ''); et.style.opacity = 1; } else et.style.opacity = 0; } else et.style.opacity = 0;
+      if (mostrar) { const p = campus.posEdificio(mostrar.id); if (p.dentro) { et.style.left = p.x + 'px'; et.style.top = p.y + 'px'; const n = nuevas(mostrar.id); if (et.dataset.id !== mostrar.id || et.dataset.n !== String(n)) { et.innerHTML = mostrar.name + (n ? ` · <em>${n}</em>` : '') + ' <span aria-hidden="true">›</span>'; et.dataset.id = mostrar.id; et.dataset.n = n; } et.style.opacity = 1; et.classList.add('toca'); } else { et.style.opacity = 0; et.classList.remove('toca'); } } else { et.style.opacity = 0; et.classList.remove('toca'); }
       if (obj) { const p = campus.posEdificio(obj.id); if (!p.dentro) { const cx = innerWidth / 2, cy = innerHeight / 2, a = Math.atan2(p.y - cy, p.x - cx), r = Math.min(innerWidth, innerHeight) / 2 - 40; fl.style.left = (cx + Math.cos(a) * Math.min(r * 1.6, innerWidth / 2 - 34)) + 'px'; fl.style.top = (cy + Math.sin(a) * Math.min(r, innerHeight / 2 - 34)) + 'px'; fl.style.transform = `translate(-50%,-50%) rotate(${a}rad)`; fl.classList.add('ver'); } else fl.classList.remove('ver'); } else fl.classList.remove('ver');
     },
   });
@@ -1077,7 +1081,7 @@ if (VISTA_ALUMNO) { const p = $('#bPiezas'); p && p.remove(); }
 // ---- Recorrido explicado (actual.html#recorrido): para quien no ha estado en la conversación, como Hanae ----
 const RECORRIDO = /recorrido/.test(location.search + location.hash);
 if (RECORRIDO && !VISTA_ALUMNO) Promise.all([import('./recorrido.js'), import('./guia.js')]).then(([{ montarRecorrido }, { avisoVersion }]) => {
-  avisoVersion('2026-11-28-2100'); window.__versionBoceto = '2026-11-28-2100';
+  avisoVersion('2026-12-01-1335'); window.__versionBoceto = '2026-12-01-1335';
   const c = () => window.__campus || campus;
   const ir = id => { const k = c(); if (k) { k.teletransportar(id); k.señalar(id); } };
   const movil = () => matchMedia('(max-width:760px)').matches;
@@ -1103,10 +1107,10 @@ if (RECORRIDO && !VISTA_ALUMNO) Promise.all([import('./recorrido.js'), import('.
   ] });
 });
 if (!VISTA_ALUMNO && !RECORRIDO) import('./guia.js').then(({ montarGuia, avisoVersion }) => {
-  avisoVersion('2026-11-28-2100'); window.__versionBoceto = '2026-11-28-2100';
+  avisoVersion('2026-12-01-1335'); window.__versionBoceto = '2026-12-01-1335';
   const abrirDia = () => { if (matchMedia('(max-width:760px)').matches) $('#botonDia').click(); else { const l = $('#lengueta'); l && l.click(); $('#dia').classList.remove('escondido'); } };
   const ir = id => () => { const c = window.__campus || campus; c && c.teletransportar(id); };
-  montarGuia({ version: '2026-11-28-2100', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
+  montarGuia({ version: '2026-12-01-1335', clave: 'guia-actual', borrar: ['campus-actual-v1'], titulo: 'Guía de prueba · boceto actual', intro: 'Solo para probar. Los alumnos no tendrán guía: descubrirán el mundo poco a poco. Marca cada cosa al probarla.', pasos: [
     { t: 'La gaviota guía', d: 'Espera unos segundos: una gaviota te propone ir a un sitio. Pulsa «Ir» o «Ahora no».' },
     { t: 'Entrar en un espacio', d: 'Toca un edificio o acércate: abajo sale «Entrar». La Lista ☰ abre cualquier espacio sin andar: es el inicio de siempre, para quien no quiere jugar.', acc: [['Abrir la Lista', () => $('#bLista').click()]] },
     { t: 'Avisos', d: 'La campana 🔔 enseña solo lo importante (como mucho uno a la vez): te han respondido, hay algo nuevo en tu espacio.', acc: [['Abrir los avisos', () => $('#bAvisos').click()]] },

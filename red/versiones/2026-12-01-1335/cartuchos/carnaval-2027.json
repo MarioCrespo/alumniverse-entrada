@@ -1,0 +1,8 @@
+{ "molde": "evento", "version_molde": 1, "id": "carnaval-2027", "titulo": "Carnaval de Cádiz",
+  "desde": "2027-02-04", "hasta": "2027-02-16", "nieve": false, "sello": "Carnaval 2027", "tema": "tema-febrero", "aspectos": ["antifaz", "sombrero-chirigota", "peluca-colores", "matasuegras"],
+  "decoracion": [
+    { "pieza": "farolillos", "en": "patio" },
+    { "pieza": "banderines", "en": "cafe" },
+    { "pieza": "banderines", "en": "taller" },
+    { "pieza": "antifaz", "en": "patio", "dx": 3.5, "dz": -3 }
+  ] }
